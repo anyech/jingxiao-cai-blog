@@ -6,7 +6,15 @@
     <link>https://anyech.github.io/jingxiao-cai-blog/</link>
     <atom:link href="https://anyech.github.io/jingxiao-cai-blog/feed.xml" rel="self" type="application/rss+xml"/>
     <language>en-us</language>
-    <lastBuildDate>Wed, 07 Oct 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 27 Nov 2026 00:00:00 GMT</lastBuildDate>
+
+    <item>
+      <title>A Newline in a File Name Made a Valid Backup Fail Verification</title>
+      <description>An OpenClaw backup failed verification with a duplicate-path error. The archive was valid: node-tar 7.5.22 splits PAX headers on newlines, so a long path containing one is replaced by its truncated 100-byte fallback.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/newline-in-file-name-valid-backup-failed-verification.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/newline-in-file-name-valid-backup-failed-verification.html</guid>
+      <pubDate>Fri, 27 Nov 2026 00:00:00 +0000</pubDate>
+    </item>
 
     <item>
       <title>A Bounded Cost Report Should Not Wake an Old Transcript</title>

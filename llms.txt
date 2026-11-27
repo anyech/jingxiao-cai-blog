@@ -17,6 +17,11 @@ Search page: https://anyech.github.io/jingxiao-cai-blog/search.html
 
 ## Posts
 
+- [A Newline in a File Name Made a Valid Backup Fail Verification](https://anyech.github.io/jingxiao-cai-blog/newline-in-file-name-valid-backup-failed-verification.html)
+  - Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/newline-in-file-name-valid-backup-failed-verification.html.md
+  - Date: 2026-11-27
+  - Summary: An OpenClaw backup failed verification with a duplicate-path error. The archive was valid: node-tar 7.5.22 splits PAX headers on newlines, so a long path containing one is replaced by its truncated 100-byte fallback.
+  - Tags: openclaw, backup, tar, node-tar, reliability
 - [A Bounded Cost Report Should Not Wake an Old Transcript](https://anyech.github.io/jingxiao-cai-blog/bounded-cost-report-should-not-wake-an-old-transcript.html)
   - Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/bounded-cost-report-should-not-wake-an-old-transcript.html.md
   - Date: 2026-10-07
