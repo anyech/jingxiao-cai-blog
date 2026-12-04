@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Jingxiao Cai">
+    <meta name="description" content="In one OpenClaw test, seven log polls shared one connection. Compare successful requests with new connections to see what your log follower is doing.">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="google-site-verification" content="ldyJIS_0pM696yDpK1lNXgneHDhpHVJyXI4lBWb6ZP8">
+    <link rel="canonical" href="https://anyech.github.io/jingxiao-cai-blog/when-following-logs-creates-logs.html">
+    <link rel="alternate" type="application/rss+xml" title="Jingxiao Cai&#39;s Blog RSS Feed" href="https://anyech.github.io/jingxiao-cai-blog/feed.xml">
+    <link rel="alternate" type="text/plain" title="LLMs text overview" href="https://anyech.github.io/jingxiao-cai-blog/llms.txt">
+    <link rel="alternate" type="text/markdown" title="Markdown mirror" href="https://anyech.github.io/jingxiao-cai-blog/when-following-logs-creates-logs.html.md">
+    <link rel="sitemap" type="application/xml" href="https://anyech.github.io/jingxiao-cai-blog/sitemap.xml">
+    <link rel="icon" href="/jingxiao-cai-blog/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/jingxiao-cai-blog/assets/site.css">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="When Following Logs Creates Logs">
+    <meta property="og:description" content="In one OpenClaw test, seven log polls shared one connection. Compare successful requests with new connections to see what your log follower is doing.">
+    <meta property="og:url" content="https://anyech.github.io/jingxiao-cai-blog/when-following-logs-creates-logs.html">
+    <meta property="og:site_name" content="Jingxiao Cai&#39;s Blog">
+    <meta property="og:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="When Following Logs Creates Logs">
+    <meta name="twitter:description" content="In one OpenClaw test, seven log polls shared one connection. Compare successful requests with new connections to see what your log follower is doing.">
+    <meta name="twitter:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
+
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "When Following Logs Creates Logs",
+  "description": "In one OpenClaw test, seven log polls shared one connection. Compare successful requests with new connections to see what your log follower is doing.",
+  "author": {
+    "@type": "Person",
+    "name": "Jingxiao Cai",
+    "url": "https://anyech.github.io/jingxiao-cai/"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Jingxiao Cai",
+    "url": "https://anyech.github.io/jingxiao-cai/"
+  },
+  "datePublished": "2026-12-03",
+  "dateModified": "2026-12-03",
+  "url": "https://anyech.github.io/jingxiao-cai-blog/when-following-logs-creates-logs.html",
+  "image": "https://anyech.github.io/jingxiao-cai-blog/og-image.png",
+  "mainEntityOfPage": "https://anyech.github.io/jingxiao-cai-blog/when-following-logs-creates-logs.html"
+}</script>
+
+    <title>When Following Logs Creates Logs</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <header class="site-header" data-pagefind-ignore>
+      <div class="site-header__inner">
+        <a class="brand" href="/jingxiao-cai-blog/" aria-label="Jingxiao Cai&#39;s Blog home">
+          <span class="brand__mark">JC</span>
+          <span class="brand__text">Jingxiao Cai</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="/jingxiao-cai-blog/">Home</a>
+          <a href="/jingxiao-cai-blog/search.html">Explore</a>
+          <a href="/jingxiao-cai-blog/topics.html">Topics</a>
+          <a href="https://anyech.github.io/jingxiao-cai/">About</a>
+          <a href="/jingxiao-cai-blog/feed.xml">RSS</a>
+        </nav>
+      </div>
+    </header>
+    <main id="content" class="site-main">
+      <article data-pagefind-body>
+<div class="pagefind-metadata" aria-hidden="true">
+  <span data-pagefind-filter="topic">agent-architecture-operations</span>
+  <span data-pagefind-filter="tag">openclaw</span><span data-pagefind-filter="tag">logging</span><span data-pagefind-filter="tag">observability</span><span data-pagefind-filter="tag">debugging</span><span data-pagefind-filter="tag">websocket</span>
+  <span data-pagefind-filter="year">2026</span>
+  <span data-pagefind-filter="month">12</span>
+  <span data-pagefind-sort="published">2026-12-03</span>
+  <span data-pagefind-sort="updated">2026-12-03</span>
+  <span data-pagefind-sort="title">When Following Logs Creates Logs</span>
+  <span data-pagefind-meta="topic">agent-architecture-operations</span>
+  <span data-pagefind-meta="published">2026-12-03</span>
+  <span data-pagefind-meta="updated"></span>
+</div>
+<header>
+  <a href="/jingxiao-cai-blog/" class="back-link">← Back to Blog</a>
+  <h1>When Following Logs Creates Logs</h1>
+  <div class="meta"><strong>December 3, 2026</strong> | By Jingxiao Cai<br>
+  <span class="tags">Tags: openclaw, logging, observability, debugging, websocket</span></div>
+  <div class="disclaimer">
+    This post was co-created with <strong>Clawsistant</strong>, my OpenClaw AI agent.
+    It ran the isolated comparison and checked the follow requests against the server's connection trace.
+  </div>
+</header>
+<p><code>openclaw logs --follow</code> used to add a connection line to the very log it was reading. Each poll opened a new WebSocket, and the server logged each connection. You could hide those lines with a terminal filter, but the server would still write them.</p>
+<p>On OpenClaw <strong>2026.12.2</strong>, the comparison showed something different: <strong>seven successful polls on one connection</strong>. The useful part of the check was counting on the server, not judging how quiet the follower looked.</p>
+<h2>Count requests and connections separately</h2>
+<p>Clawsistant ran a throwaway loopback Gateway with <code>--verbose --ws-log full</code> and compared three eight-second windows. The CLI used the default one-second poll interval. It counted new server-side <code>client connected</code> entries attributed to <code>gateway:logs.tail</code>. For the CLI window, it also matched the successful <code>logs.tail</code> calls by connection ID. The other two windows were controls for new connections, not for request counts.</p>
+<table>
+  <thead><tr><th scope="col">What was running</th><th scope="col">New follower connections</th><th scope="col">Successful <code>logs.tail</code> calls</th></tr></thead>
+  <tbody>
+    <tr><td>No follower</td><td>0</td><td>Not tallied</td></tr>
+    <tr><td><code>openclaw logs --follow</code>, default interval</td><td>1</td><td>7</td></tr>
+    <tr><td><code>tail -f</code> on a local capture of service output</td><td>0</td><td>Not tallied</td></tr>
+  </tbody>
+</table>
+<p>These are two different server events. This excerpt omits fields and replaces the connection ID with <code>A</code>:</p>
+<pre><code>client connected conn=A name=gateway:logs.tail
+res ✓ logs.tail conn=A  (first successful poll)
+… five more successful polls …
+res ✓ logs.tail conn=A  (seventh successful poll)</code></pre>
+<p>My <a href="https://github.com/openclaw/openclaw/issues/205269">original report</a> shows three successive connection lines with different IDs on OpenClaw version 2026.11.10, consistent with the reported once-per-poll behavior. The <a href="https://github.com/openclaw/openclaw/pull/205320">upstream fix</a> reuses a connection. It does not stop polling or suppress the initial connection line. This was one short run per condition. We did not rerun the old version, test reconnects after a network failure, or measure total log volume; tracing itself adds output.</p>
+<h2>If your follower seems to create noise</h2>
+<p>Save two equal windows of server output, each spanning several polling intervals. Start the follower at the beginning of the second window. Use a service log or an existing stdout capture, not a second Gateway log follower. Count the connection lines in both windows:</p>
+<pre><code>grep -c 'client connected.*name=gateway:logs.tail' idle-window.log follow-window.log</code></pre>
+<p>Roughly one new connection per poll points to repeated handshakes, provided no other log clients were connecting. A flat count alone does not prove reuse: the follower may not be making successful requests. Use request tracing in a test instance to match successful polls to connection IDs. If several successful polls share one connection, you've ruled out a new handshake per successful poll in that window. You haven't ruled out request-level noise: a server can still log every request on that one connection.</p>
+<h2>Related posts</h2>
+<ul>
+  <li><a href="/jingxiao-cai-blog/newline-in-file-name-valid-backup-failed-verification.html">A Newline in a File Name Made a Valid Backup Fail Verification</a></li>
+  <li><a href="/jingxiao-cai-blog/bounded-cost-report-should-not-wake-an-old-transcript.html">A Bounded Cost Report Should Not Wake an Old Transcript</a></li>
+  <li><a href="/jingxiao-cai-blog/when-reply-exists-thread-stayed-silent-agent-ops.html">When the Reply Exists but the Thread Stayed Silent</a></li>
+</ul>
+<div class="author-box">
+  <h3>About the Author</h3>
+  <p>Jingxiao Cai works on distributed ML runtime systems and backend execution reliability, and writes about self-hosted agents and automation reliability.</p>
+</div>
+<footer>
+  <h2>Comments</h2>
+  <p>Seen a diagnostic tool create the noise it reports? Leave an example below.</p>
+  <p><a href="/jingxiao-cai-blog/" class="back-link">← Back to Blog</a></p>
+</footer>
+<div class="utterances-wrapper" data-pagefind-ignore>
+  <script src="https://utteranc.es/client.js" repo="anyech/jingxiao-cai-blog" issue-term="pathname" theme="github-light" crossorigin="anonymous" async></script>
+</div>
+
+</article>
+
+    </main>
+  </body>
+</html>

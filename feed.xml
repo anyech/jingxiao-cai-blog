@@ -6,7 +6,15 @@
     <link>https://anyech.github.io/jingxiao-cai-blog/</link>
     <atom:link href="https://anyech.github.io/jingxiao-cai-blog/feed.xml" rel="self" type="application/rss+xml"/>
     <language>en-us</language>
-    <lastBuildDate>Fri, 27 Nov 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 03 Dec 2026 00:00:00 GMT</lastBuildDate>
+
+    <item>
+      <title>When Following Logs Creates Logs</title>
+      <description>OpenClaw used to open a new connection on every log poll. In a fresh test, seven polls used one connection. Count on the server to tell a real fix from a quieter screen.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/when-following-logs-creates-logs.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/when-following-logs-creates-logs.html</guid>
+      <pubDate>Thu, 03 Dec 2026 00:00:00 +0000</pubDate>
+    </item>
 
     <item>
       <title>A Newline in a File Name Made a Valid Backup Fail Verification</title>
