@@ -1,14 +1,14 @@
 {
-  "mergedPrCount": 28,
+  "mergedPrCount": 29,
   "scope": "Runtime reliability · delivery · document tooling",
   "latest": {
-    "number": 185774,
-    "label": "ChatGPT tool continuations omit unverifiable reasoning replay",
-    "url": "https://github.com/openclaw/openclaw/pull/185774",
-    "mergedAt": "2026-10-27T11:19:05Z"
+    "number": 220043,
+    "label": "post-commit index reset timeout fix for large Git backups",
+    "url": "https://github.com/openclaw/openclaw/pull/220043",
+    "mergedAt": "2026-12-21T17:02:24Z"
   },
   "contributionsUrl": "https://github.com/openclaw/openclaw/pulls?q=is%3Apr+author%3Aanyech+is%3Amerged",
   "writingUrl": "/jingxiao-cai-blog/topics/openclaw-self-hosting.html",
-  "verifiedDate": "2026-12-13",
+  "verifiedDate": "2026-12-22",
   "source": "personal-site OpenClaw contribution updater"
 }
