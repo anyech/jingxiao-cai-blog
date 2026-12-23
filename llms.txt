@@ -17,6 +17,11 @@ Search page: https://anyech.github.io/jingxiao-cai-blog/search.html
 
 ## Posts
 
+- [Who Returns the Connection When a Waiter Is Cancelled?](https://anyech.github.io/jingxiao-cai-blog/who-returns-the-connection-when-await-is-cancelled.html)
+  - Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/who-returns-the-connection-when-await-is-cancelled.html.md
+  - Date: 2026-12-23
+  - Summary: Cancel a waiter after assignment. Can the next caller borrow exactly once? An asyncio model of python-oracledb #638. The maintainer reported a fix in 26.2.0; this is not a retest.
+  - Tags: python, asyncio, connection-pools, cancellation
 - [When Following Logs Creates Logs](https://anyech.github.io/jingxiao-cai-blog/when-following-logs-creates-logs.html)
   - Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/when-following-logs-creates-logs.html.md
   - Date: 2026-12-03

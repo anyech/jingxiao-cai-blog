@@ -6,7 +6,15 @@
     <link>https://anyech.github.io/jingxiao-cai-blog/</link>
     <atom:link href="https://anyech.github.io/jingxiao-cai-blog/feed.xml" rel="self" type="application/rss+xml"/>
     <language>en-us</language>
-    <lastBuildDate>Thu, 03 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 00:00:00 GMT</lastBuildDate>
+
+    <item>
+      <title>Who Returns the Connection When a Waiter Is Cancelled?</title>
+      <description>Cancel a waiter after assignment. Can the next caller borrow exactly once? An asyncio model of python-oracledb #638. The maintainer reported a fix in 26.2.0; this is not a retest.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/who-returns-the-connection-when-await-is-cancelled.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/who-returns-the-connection-when-await-is-cancelled.html</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 +0000</pubDate>
+    </item>
 
     <item>
       <title>When Following Logs Creates Logs</title>
