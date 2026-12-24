@@ -17,6 +17,11 @@ Search page: https://anyech.github.io/jingxiao-cai-blog/search.html
 
 ## Posts
 
+- [Why a Model Probe Passed and the Next Check Failed](https://anyech.github.io/jingxiao-cai-blog/why-a-model-probe-passed-and-the-next-check-failed.html)
+  - Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/why-a-model-probe-passed-and-the-next-check-failed.html.md
+  - Date: 2026-12-24
+  - Summary: OpenClaw lost the verifier, not the binding. A local test of an early patch distinguishes missing evidence from a mismatch. No hosted model or persistent apply.
+  - Tags: openclaw, runtime-plugins, verification
 - [Who Returns the Connection When a Waiter Is Cancelled?](https://anyech.github.io/jingxiao-cai-blog/who-returns-the-connection-when-await-is-cancelled.html)
   - Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/who-returns-the-connection-when-await-is-cancelled.html.md
   - Date: 2026-12-23

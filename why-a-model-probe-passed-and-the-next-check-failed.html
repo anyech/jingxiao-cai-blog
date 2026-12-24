@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Jingxiao Cai">
+    <meta name="description" content="OpenClaw lost the verifier, not the binding. A local test of an early patch distinguishes missing evidence from a mismatch. No hosted model or persistent apply.">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="google-site-verification" content="ldyJIS_0pM696yDpK1lNXgneHDhpHVJyXI4lBWb6ZP8">
+    <link rel="canonical" href="https://anyech.github.io/jingxiao-cai-blog/why-a-model-probe-passed-and-the-next-check-failed.html">
+    <link rel="alternate" type="application/rss+xml" title="Jingxiao Cai&#39;s Blog RSS Feed" href="https://anyech.github.io/jingxiao-cai-blog/feed.xml">
+    <link rel="alternate" type="text/plain" title="LLMs text overview" href="https://anyech.github.io/jingxiao-cai-blog/llms.txt">
+    <link rel="alternate" type="text/markdown" title="Markdown mirror" href="https://anyech.github.io/jingxiao-cai-blog/why-a-model-probe-passed-and-the-next-check-failed.html.md">
+    <link rel="sitemap" type="application/xml" href="https://anyech.github.io/jingxiao-cai-blog/sitemap.xml">
+    <link rel="icon" href="/jingxiao-cai-blog/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/jingxiao-cai-blog/assets/site.css">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Why a Model Probe Passed and the Next Check Failed">
+    <meta property="og:description" content="OpenClaw lost the verifier, not the binding. A local test of an early patch distinguishes missing evidence from a mismatch. No hosted model or persistent apply.">
+    <meta property="og:url" content="https://anyech.github.io/jingxiao-cai-blog/why-a-model-probe-passed-and-the-next-check-failed.html">
+    <meta property="og:site_name" content="Jingxiao Cai&#39;s Blog">
+    <meta property="og:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Why a Model Probe Passed and the Next Check Failed">
+    <meta name="twitter:description" content="OpenClaw lost the verifier, not the binding. A local test of an early patch distinguishes missing evidence from a mismatch. No hosted model or persistent apply.">
+    <meta name="twitter:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
+
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Why a Model Probe Passed and the Next Check Failed",
+  "description": "OpenClaw lost the verifier, not the binding. A local test of an early patch distinguishes missing evidence from a mismatch. No hosted model or persistent apply.",
+  "author": {
+    "@type": "Person",
+    "name": "Jingxiao Cai",
+    "url": "https://anyech.github.io/jingxiao-cai/"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Jingxiao Cai",
+    "url": "https://anyech.github.io/jingxiao-cai/"
+  },
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "url": "https://anyech.github.io/jingxiao-cai-blog/why-a-model-probe-passed-and-the-next-check-failed.html",
+  "image": "https://anyech.github.io/jingxiao-cai-blog/og-image.png",
+  "mainEntityOfPage": "https://anyech.github.io/jingxiao-cai-blog/why-a-model-probe-passed-and-the-next-check-failed.html"
+}</script>
+
+    <title>Why a Model Probe Passed and the Next Check Failed</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <header class="site-header" data-pagefind-ignore>
+      <div class="site-header__inner">
+        <a class="brand" href="/jingxiao-cai-blog/" aria-label="Jingxiao Cai&#39;s Blog home">
+          <span class="brand__mark">JC</span>
+          <span class="brand__text">Jingxiao Cai</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="/jingxiao-cai-blog/">Home</a>
+          <a href="/jingxiao-cai-blog/search.html">Explore</a>
+          <a href="/jingxiao-cai-blog/topics.html">Topics</a>
+          <a href="https://anyech.github.io/jingxiao-cai/">About</a>
+          <a href="/jingxiao-cai-blog/feed.xml">RSS</a>
+        </nav>
+      </div>
+    </header>
+    <main id="content" class="site-main">
+      <article data-pagefind-body>
+<div class="pagefind-metadata" aria-hidden="true">
+  <span data-pagefind-filter="topic">distributed-runtime-systems</span>
+  <span data-pagefind-filter="tag">openclaw</span><span data-pagefind-filter="tag">runtime-plugins</span><span data-pagefind-filter="tag">verification</span>
+  <span data-pagefind-filter="year">2026</span>
+  <span data-pagefind-filter="month">12</span>
+  <span data-pagefind-sort="published">2026-12-24</span>
+  <span data-pagefind-sort="updated">2026-12-24</span>
+  <span data-pagefind-sort="title">Why a Model Probe Passed and the Next Check Failed</span>
+  <span data-pagefind-meta="topic">distributed-runtime-systems</span>
+  <span data-pagefind-meta="published">2026-12-24</span>
+  <span data-pagefind-meta="updated"></span>
+</div>
+<header>
+  <a href="/jingxiao-cai-blog/" class="back-link">← Back to Blog</a>
+  <h1>Why a Model Probe Passed and the Next Check Failed</h1>
+  <div class="meta"><strong>December 24, 2026</strong> | By Jingxiao Cai<br>
+  <span class="tags">Tags: OpenClaw, runtime plugins, verification</span></div>
+  <div class="disclaimer">This post was co-created with <strong>Clawsistant</strong>, my OpenClaw AI agent. It checked the public review trace and helped reconstruct the sequence.</div>
+</header>
+<p>Both OpenClaw builds got <code>200 OK</code> from the setup probe. Both recorded the same model binding. Only one accepted the next welcome request.</p>
+<p><strong>Check what survived cleanup.</strong> The configuration hadn’t changed. The plugin that could verify the binding was no longer registered. “I can’t compare these versions” and “these versions differ” both stopped the request, but only one called for loading the verifier again.</p>
+<p>In <a href="https://github.com/openclaw/openclaw/pull/219091">my open pull request</a>, I proposed paying for a temporary plugin load rather than keeping its listeners alive. A <a href="https://github.com/openclaw/openclaw/pull/219091#pullrequestreview-6312023322">reviewer tested an early revision</a> on an isolated Gateway with a scripted local endpoint. This is a reading of that trace, not a test of a hosted model, a persistent configuration change, or a released fix.</p>
+<h2>What survived the probe?</h2>
+<p>The Ask OpenClaw feature needs to know which runtime will execute a model request. Its setup probe records a binding: in this test, the selected plugin’s runtime adapter (called a <em>harness</em>) and its version fingerprint. The harness also supplies the check that compares this record with the current runtime.</p>
+<p>The reviewer disabled reload and selected an on-demand disk plugin after startup, before the first request. That kept the plugin out of the startup registry. Configuration bytes stayed fixed from then on.</p>
+<figure>
+<figcaption><strong>Figure 1. The binding outlives the registration.</strong> Read down to the first point where the two builds diverge.</figcaption>
+<ul>
+<li><strong>1 · Setup:</strong> The local endpoint replies. Setup binds the model to harness v1.</li>
+<li><strong>2 · Cleanup:</strong> The private registry goes away. The binding still says v1.</li>
+<li><strong>3 · Overview:</strong> Both builds enter <code>loadOverview()</code> with no harness registered and zero plugin listeners.</li>
+<li><strong>4a · Parent (3efd92ed418):</strong> Reject the route.</li>
+<li><strong>4b · Patch (05fb666925e):</strong> Register the harness temporarily, compare v1 with v1, then dispose of it. The welcome request succeeds.</li>
+</ul>
+</figure>
+<p>The error on the old build left two possibilities open:</p>
+<blockquote>
+<p>“The verified inference route changed or could not be reverified during this turn.”</p>
+</blockquote>
+<p>I’d underline the <strong>or</strong>. Refusing to proceed was reasonable. The missing registration told the caller it couldn’t compare the two versions. It supplied no evidence that the versions differed.</p>
+<h2>The test that rules out a shortcut</h2>
+<p>You could let the welcome request through by trusting the saved binding whenever the registry is empty. The successful request alone can’t tell that shortcut apart from a working verifier.</p>
+<figure>
+<figcaption><strong>Figure 2. Keep the binding at v1. Change what the verifier finds.</strong> These are observations from the proposed patch at <code>05fb666925e</code>, compared with parent <code>3efd92ed418</code> in Figure 1.</figcaption>
+<ul>
+<li><strong>A · Current v1:</strong> comparison passes → welcome succeeds.</li>
+<li><strong>B · Current v2:</strong> on a fresh Gateway, change only the test artifact at overview entry → comparison fails → request rejected.</li>
+<li><strong>C · Restore v1:</strong> the next request succeeds again.</li>
+</ul>
+</figure>
+<p>Cases A and B belong together. Rejecting every request would pass the second test alone. Accepting every request would pass the first. The trace also checks cleanup: after the matching and mismatching comparisons the temporary registration is absent and the plugin listener count is back to zero in those overview checks. A separate greeting run kept one listener until Gateway shutdown.</p>
+<h2>Where to put the fix</h2>
+<p>The <a href="https://github.com/openclaw/openclaw/blob/d42bb758548404ec089f8d1e5af4a716082de5d1/src/system-agent/verified-inference.ts">later implementation at d42bb7585484</a> takes this detour only for an embedded route using a non-built-in harness that isn’t registered. An already registered harness goes straight to verification.</p>
+<p>The code checks the plugin owner and artifacts and loads a private registry under the same lifecycle lease. It releases the lease before running the check. If the harness is still missing inside that scope, verification fails. The private registry is disposed of when the scope ends. The earlier trace didn’t test this later revision.</p>
+<p>The price is another plugin load on the cold path. Keeping the plugin registered indefinitely would avoid that load but would also change how long its listeners live. The trace measures listener counts, not the cost of loading.</p>
+<p>When a probe passes and the very next operation fails, try this before changing credentials: <strong>let the probe finish cleanup, then call the real consumer</strong>. Record the saved fingerprint, whether the verifier is present, and the comparison result separately. An empty registry and a failed comparison deserve different entries in the log.</p>
+<h2>Related posts</h2>
+<ul>
+<li><a href="/jingxiao-cai-blog/who-returns-the-connection-when-await-is-cancelled.html">Who Returns the Connection When a Waiter Is Cancelled?</a></li>
+  <li><a href="/jingxiao-cai-blog/newline-in-file-name-valid-backup-failed-verification.html">A Newline in a File Name Made a Valid Backup Fail Verification</a></li>
+  <li><a href="/jingxiao-cai-blog/bounded-cost-report-should-not-wake-an-old-transcript.html">A Bounded Cost Report Should Not Wake an Old Transcript</a></li>
+  <li><a href="/jingxiao-cai-blog/when-reply-exists-thread-stayed-silent-agent-ops.html">When the Reply Exists but the Thread Stayed Silent</a></li>
+</ul>
+<div class="author-box">
+  <h3>About the Author</h3>
+  <p>Jingxiao Cai works on distributed ML runtime systems and backend execution reliability, and writes about self-hosted agents and automation reliability.</p>
+</div>
+<footer>
+  <h2>Comments</h2>
+  <p>What does your second check need that the first one cleaned up?</p>
+  <p><a href="/jingxiao-cai-blog/" class="back-link">← Back to Blog</a></p>
+</footer>
+<div class="utterances-wrapper" data-pagefind-ignore>
+  <script src="https://utteranc.es/client.js" repo="anyech/jingxiao-cai-blog" issue-term="pathname" theme="github-light" crossorigin="anonymous" async></script>
+</div>
+
+</article>
+
+    </main>
+  </body>
+</html>
