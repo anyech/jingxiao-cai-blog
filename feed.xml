@@ -9,6 +9,14 @@
     <lastBuildDate>Thu, 24 Dec 2026 00:00:00 GMT</lastBuildDate>
 
     <item>
+      <title>When the Best Recovery Strategy Is to Stop Waiting</title>
+      <description>OpenClaw kept waiting on a pending reply no worker was retrying. Follow the session reference. Historical incident and source review, not a runtime retest.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/when-the-best-recovery-strategy-is-to-stop-waiting.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/when-the-best-recovery-strategy-is-to-stop-waiting.html</guid>
+      <pubDate>Thu, 24 Dec 2026 00:00:00 +0000</pubDate>
+    </item>
+
+    <item>
       <title>Why a Model Probe Passed and the Next Check Failed</title>
       <description>OpenClaw lost the verifier, not the binding. A local test of an early patch distinguishes missing evidence from a mismatch. No hosted model or persistent apply.</description>
       <link>https://anyech.github.io/jingxiao-cai-blog/why-a-model-probe-passed-and-the-next-check-failed.html</link>

@@ -17,6 +17,11 @@ Search page: https://anyech.github.io/jingxiao-cai-blog/search.html
 
 ## Posts
 
+- [When the Best Recovery Strategy Is to Stop Waiting](https://anyech.github.io/jingxiao-cai-blog/when-the-best-recovery-strategy-is-to-stop-waiting.html)
+  - Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/when-the-best-recovery-strategy-is-to-stop-waiting.html.md
+  - Date: 2026-12-24
+  - Summary: OpenClaw kept waiting on a pending reply no worker was retrying. Follow the session reference. Historical incident and source review, not a runtime retest.
+  - Tags: openclaw, session-recovery, liveness
 - [Why a Model Probe Passed and the Next Check Failed](https://anyech.github.io/jingxiao-cai-blog/why-a-model-probe-passed-and-the-next-check-failed.html)
   - Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/why-a-model-probe-passed-and-the-next-check-failed.html.md
   - Date: 2026-12-24
