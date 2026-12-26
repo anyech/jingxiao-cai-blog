@@ -6,7 +6,15 @@
     <link>https://anyech.github.io/jingxiao-cai-blog/</link>
     <atom:link href="https://anyech.github.io/jingxiao-cai-blog/feed.xml" rel="self" type="application/rss+xml"/>
     <language>en-us</language>
-    <lastBuildDate>Thu, 24 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 00:00:00 GMT</lastBuildDate>
+
+    <item>
+      <title>Same Text, Wrong Output Item</title>
+      <description>A LiteLLM test checks which items open. A plain Python counterexample shows why it also matters where the text lands.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/same-text-wrong-output-item.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/same-text-wrong-output-item.html</guid>
+      <pubDate>Fri, 25 Dec 2026 00:00:00 +0000</pubDate>
+    </item>
 
     <item>
       <title>When the Best Recovery Strategy Is to Stop Waiting</title>

@@ -17,6 +17,11 @@ Search page: https://anyech.github.io/jingxiao-cai-blog/search.html
 
 ## Posts
 
+- [Same Text, Wrong Output Item](https://anyech.github.io/jingxiao-cai-blog/same-text-wrong-output-item.html)
+  - Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/same-text-wrong-output-item.html.md
+  - Date: 2026-12-25
+  - Summary: A LiteLLM test checks which items open. A plain Python counterexample shows why it also matters where the text lands.
+  - Tags: litellm, streaming, testing
 - [When the Best Recovery Strategy Is to Stop Waiting](https://anyech.github.io/jingxiao-cai-blog/when-the-best-recovery-strategy-is-to-stop-waiting.html)
   - Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/when-the-best-recovery-strategy-is-to-stop-waiting.html.md
   - Date: 2026-12-24
