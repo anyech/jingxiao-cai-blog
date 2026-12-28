@@ -17,10 +17,10 @@ Search page: https://anyech.github.io/jingxiao-cai-blog/search.html
 
 ## Posts
 
-- [I Automated the Work. I Kept All the Decisions.](https://anyech.github.io/jingxiao-cai-blog/i-automated-the-work-i-kept-all-the-decisions.html)
+- [The Work Hidden Inside “Ready to Publish?”](https://anyech.github.io/jingxiao-cai-blog/i-automated-the-work-i-kept-all-the-decisions.html)
   - Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/i-automated-the-work-i-kept-all-the-decisions.html.md
   - Date: 2026-12-28
-  - Summary: Eight AI reviews of one draft taught me what to ask for instead of a vote: the evidence, a recommendation and the choice only I can make.
+  - Summary: I handed an article to an AI assistant and got back a counting puzzle. Here’s the question I wish it had asked me before publishing.
   - Tags: ai-agents, human-judgment, automation
 - [Same Text, Wrong Output Item](https://anyech.github.io/jingxiao-cai-blog/same-text-wrong-output-item.html)
   - Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/same-text-wrong-output-item.html.md

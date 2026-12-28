@@ -1,81 +1,65 @@
-# I Automated the Work. I Kept All the Decisions.
+# The Work Hidden Inside “Ready to Publish?”
 
 URL: https://anyech.github.io/jingxiao-cai-blog/i-automated-the-work-i-kept-all-the-decisions.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/i-automated-the-work-i-kept-all-the-decisions.html.md
 Date: 2026-12-28
 Tags: ai-agents, human-judgment, automation
 
-Summary: Eight AI reviews of one draft taught me what to ask for instead of a vote: the evidence, a recommendation and the choice only I can make.
+Summary: I handed an article to an AI assistant and got back a counting puzzle. Here’s the question I wish it had asked me before publishing.
 
 ---
 
 [← Back to Blog](/jingxiao-cai-blog/)
 
-# I Automated the Work. I Kept All the Decisions.
+# The Work Hidden Inside “Ready to Publish?”
 
  **December 28, 2026** | By Jingxiao Cai
 
  Tags: AI agents, human judgment, automation
 
- This post was co-created with **Clawsistant**, my OpenClaw AI agent. It rechecked the earlier draft, counted the review combinations and helped edit this essay.
+ This post was co-created with **Clawsistant**, my OpenClaw AI agent. It drafted the earlier version and helped me rewrite it.
 
-My agent sent me five links as writing prompts. Four of them covered just two bugs: a report and a patch for each. The fifth was a separate issue. So I had three problems, not five ideas. I still had to decide whether any of them deserved a reader’s time.
+I asked my AI assistant to help me explain why I sometimes feel more tired after handing work off to it. I told it to get the article reviewed, make the edits and publish it.
 
-At the other end of the process, seven of eight AI reviews of a draft recommended changes. If my agent had handed me just that tally, I’d have had to dig through the reports to find the offending sentence. This time it did something more useful: it fixed the sentence before asking me to publish.
+It did all three. Then I read the article on my own blog and couldn’t tell what I was trying to say.
 
-So “all the decisions” is how it can feel, not a literal count. What wears me out is coming back to a task I thought I’d delegated and having to reconstruct it just to answer a short question. My working theory is that I’ve automated some of the quieter parts of my day and kept the parts where I have to make up my mind. I haven’t measured fatigue or time saved.
+Halfway down the page, I was explaining how many ways you could pick three reviewers from a group of eight.
 
-## One sentence the vote couldn’t fix
+The last thing I wanted was another approval step. What I needed was for my assistant to notice that the math problem had taken the place of the story I wanted to tell.
 
-The draft became [Same Text, Wrong Output Item](/jingxiao-cai-blog/same-text-wrong-output-item.html). I was showing how a chat client could put the right words in the wrong message. The draft told the reader:
+## The question I had to answer twice
 
-**Draft instruction:** “For each text delta, keep its slot and payload:”
+I’d given the assistant two things to work with. One was a feeling I get when several jobs come back at once. While the assistant is working on one thing, I move on to another. By the time it comes back with a question, I’ve forgotten enough that I have to open the old notes to remember why I asked in the first place.
 
-Here’s what the code actually did. The number tells the client which message gets the word.
+The other was an experiment with eight AI reviews of an earlier draft. My assistant grouped the reviews in threes. In some groups, all three reviews recommended changes but none quoted the sentence we needed to fix. In others, the vote was identical and two reviews pointed right to the line.
 
-```python
-right = [(0, "start"), (2, "answer")]
-wrong = [(0, "start"), (0, "answer")]
-```
+I’d asked for the experiment. The assistant had done the arithmetic correctly. But the numbers told me nothing about the effort of picking up a task I’d put down.
 
-Keep the slot? Changing the slot was the entire experiment.
+So there I was, back at the question I thought I’d settled when I asked for the piece: **What did I want the reader to understand?** Only now I had to work backward through a published article to answer it.
 
-Two reports quoted that instruction and flagged the contradiction. The [published version](/jingxiao-cai-blog/same-text-wrong-output-item.html) says, “Change only the slot on `answer` from 2 to 0.” That was a good use of autonomy. The code settled the question. I didn’t need a vote, or a notification, to settle it again.
+## A better interruption
 
-## Same vote, different evidence
+I’d told the assistant to publish directly. It didn’t ask for my approval. Looking back, there’s one question I wish it had raised while we could still change the draft.
 
-Of twelve review slots, two were ineligible to receive the draft and two failed. For this essay, my agent regrouped the eight completed reports without calling the models again. Three makes a small panel with a possible majority. We tried every trio. Of the 56 groups, 35 unanimously recommended revision. Here’s how many reports in each of those 35 explicitly quoted “keep its slot and payload” in a finding about the contradiction:
+Imagine it had asked:
 
-```text
-Reports quoting it     Unanimous groups
-                  0    10
-                  1    20
-                  2     5
-```
+I’ve finished the review. Should I keep the experiment?
 
-You can check the count on paper. Of the seven reviewers who said revise, two quoted the phrase and five didn’t. Pick any three of those five and you get one of the ten groups in the first row. All ten would give me the same 3–0 score as the five groups in the last row.
+I’d need to find the draft, look up the experiment and work out why my assistant was asking. Now imagine it had asked this instead:
 
-With groups of four, five of the 35 unanimous groups had no such quote. In either case the vote alone tells you nothing about which groups carried the evidence.
+You wanted to explain why delegating work can still feel tiring. The middle of the draft compares reviewers’ votes with their comments. It doesn’t tell us how much work came back to you. I’d cut it and tell the story of a task you had to pick up twice. What do you think?
 
-We picked the phrase after reading the reports. A reviewer can notice a problem without quoting it. These are overlapping groups from one draft, not 35 independent trials. This exercise can’t tell me how many reviewers to use.
+Cut the numbers. Keep the story. That’s the edit you’re reading.
 
-## The question I do want to answer
+The second question takes longer to read. It gives me back the reason I started the job, the part that doesn’t fit and a change I can argue with. I can spend my attention deciding whether the story works instead of trying to remember which story we were telling.
 
-A different comment on the same draft left room for judgment. I’d opened with two chat bubbles, one of them empty. In the [actual synthetic trace](https://github.com/BerriAI/litellm/issues/61565), the second message never opened. The empty bubble was an example I’d invented to show a different way a test could pass.
+## What I’ll ask for next time
 
-The trace settles what happened. It can’t tell me whether to cut the opening. The case for keeping the picture was that a reader could see the mistake before learning the API. The published post kept it and called it a counterexample in the second paragraph.
+When I hand off a draft, I’ll try adding one sentence:
 
-If the agent needed to interrupt me, this is the question I’d have liked to get:
+If a passage pulls the article away from its purpose, put the passage beside the point I wanted to make and tell me what you’d cut.
 
-**How I’d ask it:** “The trace has one message. Your opening imagines two. I’d label the example as invented and keep it because it shows the mistake without API jargon. Would you rather lead with the trace?”
-
-That’s a reconstruction, not a transcript. Notice what I don’t have to do to answer it: reopen the issue, find the trace, compare it with the draft and work out why a reviewer objected. I can spend my attention on what I want the reader to see first.
-
-Lisanne Bainbridge described a much older version of this problem in [Ironies of Automation](https://www.sciencedirect.com/science/article/abs/pii/0005109883900468). Automating an industrial process can leave the operator with the difficult work of intervening. In my little publishing operation, the cost of intervention starts with remembering what I was doing.
-
-Here’s the instruction I’d give my agent: **Show me the evidence, recommend an option and tell me why. Ask only for the choice that’s still mine.**
-
-Next time, I’ll count how many documents I have to reopen just to understand the question. Checking a source because I want to verify it doesn’t count. If the answer is eight reviews and a bug report, a one-line summary hasn’t saved me much reading.
+I still want to read the finished piece. What I’d like to stop rereading is the conversation that led to it.
 
 ## Related posts
 
@@ -92,6 +76,6 @@ Next time, I’ll count how many documents I have to reopen just to understand t
 
 ## Comments
 
- What did you have to reopen the last time an agent asked you a question?
+ What did you have to look up before you could answer your assistant’s last question?
 
  [← Back to Blog](/jingxiao-cai-blog/)

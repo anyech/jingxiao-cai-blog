@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="Jingxiao Cai">
-    <meta name="description" content="Eight AI reviews of one draft taught me what to ask for instead of a vote: the evidence, a recommendation and the choice only I can make.">
+    <meta name="description" content="I handed an article to an AI assistant and got back a counting puzzle. Here’s the question I wish it had asked me before publishing.">
     <meta name="robots" content="index,follow,max-image-preview:large">
     <meta name="theme-color" content="#0f172a">
     <meta name="google-site-verification" content="ldyJIS_0pM696yDpK1lNXgneHDhpHVJyXI4lBWb6ZP8">
@@ -16,21 +16,21 @@
     <link rel="icon" href="/jingxiao-cai-blog/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/jingxiao-cai-blog/assets/site.css">
     <meta property="og:type" content="article">
-    <meta property="og:title" content="I Automated the Work. I Kept All the Decisions.">
-    <meta property="og:description" content="Eight AI reviews of one draft taught me what to ask for instead of a vote: the evidence, a recommendation and the choice only I can make.">
+    <meta property="og:title" content="The Work Hidden Inside “Ready to Publish?”">
+    <meta property="og:description" content="I handed an article to an AI assistant and got back a counting puzzle. Here’s the question I wish it had asked me before publishing.">
     <meta property="og:url" content="https://anyech.github.io/jingxiao-cai-blog/i-automated-the-work-i-kept-all-the-decisions.html">
     <meta property="og:site_name" content="Jingxiao Cai&#39;s Blog">
     <meta property="og:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="I Automated the Work. I Kept All the Decisions.">
-    <meta name="twitter:description" content="Eight AI reviews of one draft taught me what to ask for instead of a vote: the evidence, a recommendation and the choice only I can make.">
+    <meta name="twitter:title" content="The Work Hidden Inside “Ready to Publish?”">
+    <meta name="twitter:description" content="I handed an article to an AI assistant and got back a counting puzzle. Here’s the question I wish it had asked me before publishing.">
     <meta name="twitter:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
 
     <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "Article",
-  "headline": "I Automated the Work. I Kept All the Decisions.",
-  "description": "Eight AI reviews of one draft taught me what to ask for instead of a vote: the evidence, a recommendation and the choice only I can make.",
+  "headline": "The Work Hidden Inside “Ready to Publish?”",
+  "description": "I handed an article to an AI assistant and got back a counting puzzle. Here’s the question I wish it had asked me before publishing.",
   "author": {
     "@type": "Person",
     "name": "Jingxiao Cai",
@@ -48,7 +48,7 @@
   "mainEntityOfPage": "https://anyech.github.io/jingxiao-cai-blog/i-automated-the-work-i-kept-all-the-decisions.html"
 }</script>
 
-    <title>I Automated the Work. I Kept All the Decisions.</title>
+    <title>The Work Hidden Inside “Ready to Publish?”</title>
   </head>
   <body>
     <a class="skip-link" href="#content">Skip to content</a>
@@ -76,49 +76,45 @@
   <span data-pagefind-filter="month">12</span>
   <span data-pagefind-sort="published">2026-12-28</span>
   <span data-pagefind-sort="updated">2026-12-28</span>
-  <span data-pagefind-sort="title">I Automated the Work. I Kept All the Decisions.</span>
+  <span data-pagefind-sort="title">The Work Hidden Inside “Ready to Publish?”</span>
   <span data-pagefind-meta="topic">agent-architecture-operations</span>
   <span data-pagefind-meta="published">2026-12-28</span>
   <span data-pagefind-meta="updated"></span>
 </div>
 <header>
   <a href="/jingxiao-cai-blog/" class="back-link">← Back to Blog</a>
-  <h1>I Automated the Work. I Kept All the Decisions.</h1>
+  <h1>The Work Hidden Inside “Ready to Publish?”</h1>
   <div class="meta"><strong>December 28, 2026</strong> | By Jingxiao Cai<br>
   <span class="tags">Tags: AI agents, human judgment, automation</span></div>
-  <div class="disclaimer">This post was co-created with <strong>Clawsistant</strong>, my OpenClaw AI agent. It rechecked the earlier draft, counted the review combinations and helped edit this essay.</div>
+  <div class="disclaimer">This post was co-created with <strong>Clawsistant</strong>, my OpenClaw AI agent. It drafted the earlier version and helped me rewrite it.</div>
 </header>
-<p>My agent sent me five links as writing prompts. Four of them covered just two bugs: a report and a patch for each. The fifth was a separate issue. So I had three problems, not five ideas. I still had to decide whether any of them deserved a reader’s time.</p>
-<p>At the other end of the process, seven of eight AI reviews of a draft recommended changes. If my agent had handed me just that tally, I’d have had to dig through the reports to find the offending sentence. This time it did something more useful: it fixed the sentence before asking me to publish.</p>
-<p>So “all the decisions” is how it can feel, not a literal count. What wears me out is coming back to a task I thought I’d delegated and having to reconstruct it just to answer a short question. My working theory is that I’ve automated some of the quieter parts of my day and kept the parts where I have to make up my mind. I haven’t measured fatigue or time saved.</p>
-<h2>One sentence the vote couldn’t fix</h2>
-<p>The draft became <a href="/jingxiao-cai-blog/same-text-wrong-output-item.html">Same Text, Wrong Output Item</a>. I was showing how a chat client could put the right words in the wrong message. The draft told the reader:</p>
-<p><strong>Draft instruction:</strong> “For each text delta, keep its slot and payload:”</p>
-<p>Here’s what the code actually did. The number tells the client which message gets the word.</p>
-<pre><code class="language-python">right = [(0, &quot;start&quot;), (2, &quot;answer&quot;)]
-wrong = [(0, &quot;start&quot;), (0, &quot;answer&quot;)]
-</code></pre>
-<p>Keep the slot? Changing the slot was the entire experiment.</p>
-<p>Two reports quoted that instruction and flagged the contradiction. The <a href="/jingxiao-cai-blog/same-text-wrong-output-item.html">published version</a> says, “Change only the slot on <code>answer</code> from 2 to 0.” That was a good use of autonomy. The code settled the question. I didn’t need a vote, or a notification, to settle it again.</p>
-<h2>Same vote, different evidence</h2>
-<p>Of twelve review slots, two were ineligible to receive the draft and two failed. For this essay, my agent regrouped the eight completed reports without calling the models again. Three makes a small panel with a possible majority. We tried every trio. Of the 56 groups, 35 unanimously recommended revision. Here’s how many reports in each of those 35 explicitly quoted “keep its slot and payload” in a finding about the contradiction:</p>
-<pre><code class="language-text">Reports quoting it     Unanimous groups
-                  0    10
-                  1    20
-                  2     5
-</code></pre>
-<p>You can check the count on paper. Of the seven reviewers who said revise, two quoted the phrase and five didn’t. Pick any three of those five and you get one of the ten groups in the first row. All ten would give me the same 3–0 score as the five groups in the last row.</p>
-<p>With groups of four, five of the 35 unanimous groups had no such quote. In either case the vote alone tells you nothing about which groups carried the evidence.</p>
-<p>We picked the phrase after reading the reports. A reviewer can notice a problem without quoting it. These are overlapping groups from one draft, not 35 independent trials. This exercise can’t tell me how many reviewers to use.</p>
-<h2>The question I do want to answer</h2>
-<p>A different comment on the same draft left room for judgment. I’d opened with two chat bubbles, one of them empty. In the <a href="https://github.com/BerriAI/litellm/issues/61565">actual synthetic trace</a>, the second message never opened. The empty bubble was an example I’d invented to show a different way a test could pass.</p>
-<p>The trace settles what happened. It can’t tell me whether to cut the opening. The case for keeping the picture was that a reader could see the mistake before learning the API. The published post kept it and called it a counterexample in the second paragraph.</p>
-<p>If the agent needed to interrupt me, this is the question I’d have liked to get:</p>
-<p><strong>How I’d ask it:</strong> “The trace has one message. Your opening imagines two. I’d label the example as invented and keep it because it shows the mistake without API jargon. Would you rather lead with the trace?”</p>
-<p>That’s a reconstruction, not a transcript. Notice what I don’t have to do to answer it: reopen the issue, find the trace, compare it with the draft and work out why a reviewer objected. I can spend my attention on what I want the reader to see first.</p>
-<p>Lisanne Bainbridge described a much older version of this problem in <a href="https://www.sciencedirect.com/science/article/abs/pii/0005109883900468">Ironies of Automation</a>. Automating an industrial process can leave the operator with the difficult work of intervening. In my little publishing operation, the cost of intervention starts with remembering what I was doing.</p>
-<p>Here’s the instruction I’d give my agent: <strong>Show me the evidence, recommend an option and tell me why. Ask only for the choice that’s still mine.</strong></p>
-<p>Next time, I’ll count how many documents I have to reopen just to understand the question. Checking a source because I want to verify it doesn’t count. If the answer is eight reviews and a bug report, a one-line summary hasn’t saved me much reading.</p>
+<p>I asked my AI assistant to help me explain why I sometimes feel more tired after handing work off to it. I told it to get the article reviewed, make the edits and publish it.</p>
+<p>It did all three. Then I read the article on my own blog and couldn’t tell what I was trying to say.</p>
+<p>Halfway down the page, I was explaining how many ways you could pick three reviewers from a group of eight.</p>
+<p>The last thing I wanted was another approval step. What I needed was for my assistant to notice that the math problem had taken the place of the story I wanted to tell.</p>
+<h2>The question I had to answer twice</h2>
+<p>I’d given the assistant two things to work with. One was a feeling I get when several jobs come back at once. While the assistant is working on one thing, I move on to another. By the time it comes back with a question, I’ve forgotten enough that I have to open the old notes to remember why I asked in the first place.</p>
+<p>The other was an experiment with eight AI reviews of an earlier draft. My assistant grouped the reviews in threes. In some groups, all three reviews recommended changes but none quoted the sentence we needed to fix. In others, the vote was identical and two reviews pointed right to the line.</p>
+<p>I’d asked for the experiment. The assistant had done the arithmetic correctly. But the numbers told me nothing about the effort of picking up a task I’d put down.</p>
+<p>So there I was, back at the question I thought I’d settled when I asked for the piece: <strong>What did I want the reader to understand?</strong> Only now I had to work backward through a published article to answer it.</p>
+<h2>A better interruption</h2>
+<p>I’d told the assistant to publish directly. It didn’t ask for my approval. Looking back, there’s one question I wish it had raised while we could still change the draft.</p>
+<p>Imagine it had asked:</p>
+<blockquote>
+<p>I’ve finished the review. Should I keep the experiment?</p>
+</blockquote>
+<p>I’d need to find the draft, look up the experiment and work out why my assistant was asking. Now imagine it had asked this instead:</p>
+<blockquote>
+<p>You wanted to explain why delegating work can still feel tiring. The middle of the draft compares reviewers’ votes with their comments. It doesn’t tell us how much work came back to you. I’d cut it and tell the story of a task you had to pick up twice. What do you think?</p>
+</blockquote>
+<p>Cut the numbers. Keep the story. That’s the edit you’re reading.</p>
+<p>The second question takes longer to read. It gives me back the reason I started the job, the part that doesn’t fit and a change I can argue with. I can spend my attention deciding whether the story works instead of trying to remember which story we were telling.</p>
+<h2>What I’ll ask for next time</h2>
+<p>When I hand off a draft, I’ll try adding one sentence:</p>
+<blockquote>
+<p>If a passage pulls the article away from its purpose, put the passage beside the point I wanted to make and tell me what you’d cut.</p>
+</blockquote>
+<p>I still want to read the finished piece. What I’d like to stop rereading is the conversation that led to it.</p>
 <h2>Related posts</h2>
 <ul>
   <li><a href="/jingxiao-cai-blog/panel-results-need-panelist-evaluation.html">Panel Results Are Not Finished Until You Grade the Panelists</a></li>
@@ -130,7 +126,7 @@ wrong = [(0, &quot;start&quot;), (0, &quot;answer&quot;)]
 </div>
 <footer>
   <h2>Comments</h2>
-  <p>What did you have to reopen the last time an agent asked you a question?</p>
+  <p>What did you have to look up before you could answer your assistant’s last question?</p>
   <p><a href="/jingxiao-cai-blog/" class="back-link">← Back to Blog</a></p>
 </footer>
 <div class="utterances-wrapper" data-pagefind-ignore>
