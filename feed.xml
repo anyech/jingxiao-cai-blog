@@ -6,11 +6,11 @@
     <link>https://anyech.github.io/jingxiao-cai-blog/</link>
     <atom:link href="https://anyech.github.io/jingxiao-cai-blog/feed.xml" rel="self" type="application/rss+xml"/>
     <language>en-us</language>
-    <lastBuildDate>Mon, 28 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 00:00:00 GMT</lastBuildDate>
 
     <item>
-      <title>The Work Hidden Inside “Ready to Publish?”</title>
-      <description>I handed an article to an AI assistant and got back a counting puzzle. Here’s the question I wish it had asked me before publishing.</description>
+      <title>My Coding Agents Got Faster. I Became the Bottleneck.</title>
+      <description>My AI coding agents work in parallel, but I make decisions one at a time. I feel the cost in decision fatigue, context switching and fewer breaks.</description>
       <link>https://anyech.github.io/jingxiao-cai-blog/i-automated-the-work-i-kept-all-the-decisions.html</link>
       <guid>https://anyech.github.io/jingxiao-cai-blog/i-automated-the-work-i-kept-all-the-decisions.html</guid>
       <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
