@@ -57,7 +57,14 @@ function htmlTableToMarkdown(tableHtml) {
   ].join('\n');
 }
 
-function htmlToMarkdownish(value) {
+function htmlToMarkdownish(value, citationUrl) {
+  if (citationUrl) {
+    // Keep figure descriptions, not the fragments used to draw each label.
+    value = String(value).replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/gi, svg => {
+      const desc = svg.match(/<desc\b[^>]*>([\s\S]*?)<\/desc>/i);
+      return desc ? `\n${desc[1]}\n` : svg;
+    }).replace(/href="#([\w-]+)"/g, `href="${citationUrl}#$1"`);
+  }
   const protectedBlocks = [];
   const protect = block => {
     const token = `MARKDOWNISH_BLOCK_${protectedBlocks.length}_TOKEN`;

@@ -18,4 +18,4 @@ Summary: {{ post.data.summary or post.data.description }}
 
 ---
 
-{{ post.templateContent | markdownish | safe }}
+{{ post.templateContent | markdownish(post.data.citationUrl) | safe }}
