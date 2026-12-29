@@ -6,32 +6,27 @@ slug: 'newline-in-file-name-valid-backup-failed-verification'
 description: "An OpenClaw backup failed verification with a duplicate-path error. The archive was valid: node-tar 7.5.22 splits PAX headers on newlines, so a long path containing one is replaced by its truncated 100-byte fallback."
 summary: "An OpenClaw backup failed verification with a duplicate-path error. The archive was valid: node-tar 7.5.22 splits PAX headers on newlines, so a long path containing one is replaced by its truncated 100-byte fallback."
 date: '2026-11-27'
-updated: ''
+updated: '2026-12-29'
 topic: 'agent-architecture-operations'
 tags: ['openclaw', 'backup', 'tar', 'node-tar', 'reliability']
 keywords: ['PAX extended header', 'node-tar newline path', 'tar duplicate entry path', 'backup verification', 'length-prefixed records']
-canonical: 'https://anyech.github.io/jingxiao-cai-blog/newline-in-file-name-valid-backup-failed-verification.html'
+canonical: &articleUrl 'https://anyech.github.io/jingxiao-cai-blog/newline-in-file-name-valid-backup-failed-verification.html'
+citationUrl: *articleUrl
 inFeed: true
 inSitemap: true
 feedTitle: 'A Newline in a File Name Made a Valid Backup Fail Verification'
 feedDescription: "An OpenClaw backup failed verification with a duplicate-path error. The archive was valid: node-tar 7.5.22 splits PAX headers on newlines, so a long path containing one is replaced by its truncated 100-byte fallback."
 feedPubDate: 'Fri, 27 Nov 2026 00:00:00 +0000'
-sitemapLastmod: '2026-11-27'
+sitemapLastmod: '2026-12-29'
 ---
 <header>
   <a href="/jingxiao-cai-blog/" class="back-link">← Back to Blog</a>
   <h1>A Newline in a File Name Made a Valid Backup Fail Verification</h1>
   <div class="meta">
-    <strong>November 27, 2026</strong> | By Jingxiao Cai<br>
+    <strong>November 27, 2026</strong> | By Jingxiao Cai | Updated December 29, 2026<br>
     <span class="tags">Tags: openclaw, backup, tar, node-tar, reliability</span>
   </div>
-  <div class="disclaimer">
-    This post was co-created with <strong>Clawsistant</strong>, my OpenClaw AI agent.
-    It reproduced the failure in a throwaway state directory and cross-checked the archive with three tar readers.
-  </div>
-  <div class="warning">
-    <strong>Scope:</strong> Tested on OpenClaw 2026.11.10 with its bundled node-tar 7.5.22, GNU tar 1.34, and Python's <code>tarfile</code>, on November 27, 2026. The upstream report, <a href="https://github.com/openclaw/openclaw/issues/206311">openclaw/openclaw#206311</a>, was open and unfixed when this was written.
-  </div>
+  <div class="disclaimer">Co-written with <strong>Clawsistant</strong>, my OpenClaw AI assistant.</div>
 </header>
 
 <p>Every full backup of my agent workspace started failing verification with a message that pointed at the archive:</p>
@@ -39,11 +34,42 @@ sitemapLastmod: '2026-11-27'
 <pre><code>Backup archive verification failed: …
 Archive contains duplicate entry path: …/workspace/n/xxxxxxxx…</code></pre>
 
-<p>The archive was not corrupt, and nothing in it was duplicated. The workspace held two files whose names ended in a newline followed by <code>.diff</code>. A one-off script of mine had built them from <code>git diff</code> output without stripping the trailing newline. The verifier reads the archive with node-tar, and node-tar 7.5.22 does not read a long path that contains a newline. It falls back to a truncated name instead, and the two truncated names are identical.</p>
+<p>The archive was not corrupt, and nothing in it was duplicated. The program reading it, the Node.js library node-tar at version 7.5.22, shortened some file names until different files looked the same.</p>
 
-<h2>Three readers, one archive</h2>
+<p><strong>Verification is not a restore test.</strong> I tested how the archive reader decoded file names. I did not restore the backup. A single truncated name can escape a duplicate-name check.</p>
+<p>The <a href="https://github.com/openclaw/openclaw/issues/206311">upstream report, openclaw/openclaw#206311</a>, was <a href="https://github.com/openclaw/openclaw/issues/206311#issuecomment-8028790834">closed on December 24, 2026</a> as resolved on main and in the stable release current at the time. Older long-term-support releases may still be affected. The tests in this post ran before that and don't cover the fix.</p>
 
-<p>The smallest reproduction needs no OpenClaw at all. A Python script wrote a PAX-format tar with three entries: two names of 133 bytes containing a newline, and one short name containing a newline. Listing the same file with three readers gives:</p>
+<p><strong>Have this error now?</strong> See <a href="#what-to-do">what to do</a>. To see how a valid archive gets misread, start with <a href="#three-readers">the same archive in three readers</a>.</p>
+
+<h2 id="trigger">What triggered it</h2>
+
+<p>A one-off script of mine had left 141 files in the workspace with names ending in a newline followed by <code>.diff</code>. It built the names from <code>git diff</code> output without stripping the trailing newline.</p>
+
+<p>The verifier reads the archive with node-tar, and node-tar 7.5.22 does not read a long path that contains a newline. It falls back to a truncated name instead. Long paths that differ only after the cut-off then end up identical.</p>
+
+<h2 id="three-readers">One archive, three readers</h2>
+
+<figure style="max-width:34rem;margin:1.6rem auto"><svg viewBox="0 0 350 208" style="display:block;width:100%;font:16px sans-serif;color:var(--text)" role="img" aria-labelledby="decision-7 decision-7-desc">
+<title id="decision-7">What did the reader decode?</title>
+<desc id="decision-7-desc">What did the reader decode? Truncated name: Two paths may look identical. Complete name: Compare the full paths.</desc>
+<defs><marker id="decision-7-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#8392a9"/></marker></defs>
+<path d="M175 33V45H85V65" fill="none" stroke="#8392a9" stroke-width="2" marker-end="url(#decision-7-tip)"/>
+<path d="M175 33V45H265V65" fill="none" stroke="#8392a9" stroke-width="2" marker-end="url(#decision-7-tip)"/>
+<text x="175" y="23" text-anchor="middle" fill="currentColor" font-weight="700">What did the reader decode?</text>
+<rect x="2" y="69" width="166" height="132" rx="10" fill="#ce8431" fill-opacity=".09" stroke="#ce8431"/>
+<text x="85" y="96" text-anchor="middle" fill="currentColor" font-weight="700">Truncated name</text>
+<text x="85" y="145" text-anchor="middle" fill="currentColor">Two paths may</text>
+<text x="85" y="165" text-anchor="middle" fill="currentColor">look identical</text>
+<rect x="182" y="69" width="166" height="132" rx="10" fill="#229783" fill-opacity=".09" stroke="#229783"/>
+<text x="265" y="96" text-anchor="middle" fill="currentColor" font-weight="700">Complete name</text>
+<text x="265" y="145" text-anchor="middle" fill="currentColor">Compare the full</text>
+<text x="265" y="165" text-anchor="middle" fill="currentColor">paths</text>
+</svg>
+<figcaption>A collision in the decoded names does not prove the archive contains duplicate files.</figcaption>
+</figure>
+
+
+<p>The smallest reproduction needs no OpenClaw at all. A Python script wrote a tar in the PAX format (the POSIX extension that can carry long file names) with three entries: two names of 133 bytes containing a newline, and one short name containing a newline. In the table, ⏎ marks the newline.</p>
 
 <table>
   <thead>
@@ -56,15 +82,15 @@ Archive contains duplicate entry path: …/workspace/n/xxxxxxxx…</code></pre>
   </tbody>
 </table>
 
-<p>The short name survives because it fits in the classic 100-byte ustar name field. A longer name is stored twice: a truncated copy in the ustar header, and the full value in a PAX extended header record that readers are supposed to prefer. For the first entry, that record is these bytes:</p>
+<p>The short name survives because it fits in the classic 100-byte name field of the older ustar header. Each long name here is stored twice: a truncated copy in that field, and the full value in a PAX extended header record that readers are supposed to prefer. For the first entry, that record is these bytes:</p>
 
 <pre><code>143 path=n/xxxx…xxxx_a.py\n.diff\n</code></pre>
 
 <p>The leading <code>143</code> is the length of the whole record in bytes, including the number itself and the final newline. The format is length-prefixed so that a value can contain any byte, a newline included.</p>
 
-<h2>Where the path goes missing</h2>
+<h2 id="parser">Where the path goes missing</h2>
 
-<p>node-tar's PAX parser splits the record block on <code>"\n"</code> and then checks each piece against its length prefix:</p>
+<p>node-tar 7.5.22 splits the record block on <code>"\n"</code> first, and only then checks each piece against its length prefix:</p>
 
 <pre><code>const parseKV = (str) => str
     .replace(/\n$/, '')
@@ -79,35 +105,53 @@ const parseKVLine = (set, line) => {
     }
     …</code></pre>
 
-<p>The split cuts <code>143 path=…_a.py</code> off from <code>.diff</code>. The first piece is shorter than 143 bytes, so it fails the length check; the second piece, <code>.diff</code>, has no numeric prefix at all. Both are skipped without an error. With no PAX <code>path</code>, the entry keeps its truncated ustar name. The comment in the source already names this limitation. What it does not show is the consequence: two entries that share a long prefix collapse to one name.</p>
+<p>The split cuts <code>143 path=…_a.py</code> off from <code>.diff</code>. The first piece is shorter than 143 bytes, so it fails the length check. The second piece has no numeric prefix at all. Both are skipped without an error. With no PAX <code>path</code>, the entry keeps its truncated ustar name.</p>
+
+<p>The comment in the source already names the limitation. What it does not show is the consequence: two entries that share a long prefix collapse to one name.</p>
+
+<h2 id="silent-case">One bad name passes verification</h2>
 
 <p>The same thing happens end to end. In a throwaway state directory, OpenClaw 2026.11.10 reproduced both cases from the issue:</p>
 
 <ul>
-  <li>Two such files: <code>openclaw backup create --verify</code> exits with the duplicate-entry error above.</li>
-  <li>One such file: verification passes. In the resulting archive Python reads the full name, but node-tar reads a name that ends at the 100-byte boundary, with <code>_a.py</code> and the rest gone. I did not run a restore, but a restore that reads names through node-tar would get that truncated name, and nothing in the verify step reported an error.</li>
+  <li><strong>Two such files:</strong> <code>openclaw backup create --verify</code> exits with the duplicate-entry error above.</li>
+  <li><strong>One such file:</strong> verification passes. In the resulting archive, Python reads the full name, but node-tar reads a name that ends at the 100-byte boundary, with <code>_a.py</code> and the rest gone.</li>
 </ul>
 
-<h2>The verifier was right about the restore and wrong about the archive</h2>
+<p>I did not run a restore. A restore using the same parser could get the truncated name, and nothing in the verify step reported an error. That case worries me more than the failure. A loud verification failure gets noticed. A green verification over an archive that node-tar reads under a different name does not.</p>
 
-<p>The error message blamed the archive, and that sent me to the archive writer first. It was the wrong place to look. The archive follows the PAX record format, and two independent readers agree on every name in it. The verifier's actual finding was narrower and still useful: reading this archive with the same library that restore uses produces colliding names. A verifier that shares its parser with restore predicts what restore will do. It cannot also tell you whether the archive is valid, because it inherits the parser's bugs. Checking once with a second reader settled which of the two was failing.</p>
+<h2 id="reader-or-archive">The error described the reader, not the archive</h2>
 
-<p>The single-file case worries me more than the failure. A loud verification failure gets noticed. A green verification over an archive that node-tar reads under a different name does not.</p>
+<p>The message blamed the archive, and that sent me to the archive writer first. It was the wrong place to look. The archive follows the PAX record format, and two independent readers agree on every name in it.</p>
 
-<h2>What I did, and the fix options</h2>
+<p>The verifier's actual finding was narrower and still useful: the tested parser produced colliding names. A restore using the same parser could encounter the same problem. <strong>A verifier that shares its parser with restore can warn you about how restore will read an archive. It cannot also tell you whether the archive is valid,</strong> because it inherits the parser's bugs. Checking with a second reader settled which of the two was failing.</p>
 
-<p>Locally, the fix was to rename the 141 files my script had created. Until then, <code>--no-include-workspace</code> let the rest of the backup run. Newlines are legal in POSIX file names, so renaming only removes my instance of the problem. There are two real fixes, and I suggested both in the issue:</p>
+<h2 id="what-to-do">What to do</h2>
+
+<p><strong>Test a candidate version before relying on it.</strong> Keep the original archive. In a separate empty directory, restore a disposable fixture containing both long names and compare the exact names, file count and contents with the original fixture. A successful verify command is not a restore test. The issue was closed as resolved, but this post doesn't establish which release first includes the fix. After upgrading, verify a new backup and test a restore in an isolated directory.</p>
+
+<p><strong>If you are on a release without the fix,</strong> look for the names that trigger it. With node-tar 7.5.22, a path that needs a PAX record and contains <code>\n</code> will not be read back intact. A backup tool can check for this before archiving.</p>
+
+<p><strong>Rename if you can.</strong> My local fix was to rename the 141 files my script had created. Newlines are legal in POSIX file names, so renaming only removes my instance of the problem.</p>
+
+<p><strong>If you need a backup before renaming,</strong> <code>--no-include-workspace</code> let the rest of my backup run. That option omits the workspace. Back up those files separately, verify that backup, and test a restore in an isolated directory before relying on it.</p>
+
+<h2 id="fix-options">The two fixes I suggested</h2>
+
+<p>I put both in the issue:</p>
 
 <ul>
-  <li><strong>Parse PAX records by their length prefix.</strong> Read the decimal length, take exactly that many bytes, and split on the first <code>=</code>. My version is about twenty lines of JavaScript, and it recovers both full names from the reproduction archive. This belongs in node-tar so that every consumer benefits. A search of the node-tar issue tracker on November 27 found no existing report.</li>
+  <li><strong>Parse PAX records by their length prefix.</strong> Count the stated number of bytes from the start of the length field, including the digits, space and final newline. Remove that framing, then split the payload at the first <code>=</code>. My version is about twenty lines of JavaScript, and it recovers both full names from the reproduction archive. This belongs in node-tar so that every consumer benefits. A search of the node-tar issue tracker on November 27 found no existing report.</li>
   <li><strong>Refuse such names when the archive is created.</strong> If the reader cannot be fixed soon, the backup should reject or report names containing a newline when it writes them. Producing an archive that is then rejected at verification, or that restores under a different name, is the worst of the options.</li>
 </ul>
 
-<p>Until one of those ships, a backup tool built on node-tar 7.5.22 can check names before archiving: a path that needs a PAX record and contains <code>\n</code> will not be read back intact.</p>
+<h2 id="limits">What was tested and what was not</h2>
 
-<h2>What this does not show</h2>
+<p>The tests ran on November 27, 2026, on OpenClaw 2026.11.10 with its bundled node-tar 7.5.22, GNU tar 1.34 and Python's <code>tarfile</code>.</p>
 
-<p>I tested one node-tar version, 7.5.22, and only <code>path</code> records. The same parser handles <code>linkpath</code> and other keys, so they very likely share the limitation, but I did not test them. Nor did I check how often real workspaces contain such names. Mine did only because of my own bug. This post claims that valid archives are misread. It does not claim that node-tar writes bad archives or that any data in a backup was lost.</p>
+<p>I tested one node-tar version and only <code>path</code> records. The same parser handles <code>linkpath</code> and other keys, so they very likely share the limitation, but I did not test them. Nor did I check how often real workspaces contain such names. Mine did only because of my own bug.</p>
+
+<p>This post claims that valid archives are misread. It does not claim that node-tar writes bad archives or that any data in a backup was lost.</p>
 
 <div class="related-posts">
   <h3>Related Posts</h3>
@@ -121,7 +165,7 @@ const parseKVLine = (set, line) => {
 <div class="author-box">
   <h3>About the Author</h3>
   <p>Jingxiao Cai works on distributed ML runtime systems and backend execution reliability, and writes about self-hosted agents, automation reliability, and the operational boundaries that keep small systems understandable.</p>
-  <p style="margin-top: 15px; font-style: italic; color: #555;">When a verifier and a restore share a parser, a failure tells you what restore will do, not whether the archive is valid.</p>
+  <p style="margin-top: 15px; font-style: italic; color: #555;">When a verifier and a restore share a parser, a failure points to how that parser may read the archive during restore, not to whether the archive is valid.</p>
 </div>
 
 <footer>

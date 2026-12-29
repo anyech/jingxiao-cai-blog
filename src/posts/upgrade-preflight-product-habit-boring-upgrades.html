@@ -1,54 +1,63 @@
 ---
 layout: post.njk
 permalink: 'upgrade-preflight-product-habit-boring-upgrades.html'
-title: 'Upgrade Preflight as a Product Habit: Why Target Refreshes Should Be Boring'
+title: 'Check the Upgrade Target Again Before You Restart'
 slug: 'upgrade-preflight-product-habit-boring-upgrades'
-description: 'A practical upgrade preflight pattern for self-hosted AI agent runtimes: refresh the target, preserve the activation boundary, and make upgrades boring before they are allowed to be exciting.'
-summary: 'A practical upgrade preflight pattern for self-hosted AI agent runtimes: refresh the target, preserve the activation boundary, and make upgrades boring before they are allowed to be exciting.'
+description: 'Before upgrading an agent runtime, recheck the target version and live system, keep restart approval with a person, and test the functions you depend on after a clean start.'
+summary: 'Before upgrading an agent runtime, recheck the target version and live system, keep restart approval with a person, and test the functions you depend on after a clean start.'
 date: '2026-06-13'
-updated: ''
+updated: '2026-12-29'
 topic: 'openclaw-self-hosting'
 tags: ['openclaw', 'devops', 'ai-agents', 'release-engineering', 'self-hosted']
 keywords: ['AI agent upgrade preflight', 'self-hosted upgrade runbook', 'release target refresh', 'activation boundary', 'OpenClaw upgrade', 'release engineering']
-canonical: 'https://anyech.github.io/jingxiao-cai-blog/upgrade-preflight-product-habit-boring-upgrades.html'
+canonical: &articleUrl 'https://anyech.github.io/jingxiao-cai-blog/upgrade-preflight-product-habit-boring-upgrades.html'
+citationUrl: *articleUrl
 inFeed: true
 inSitemap: true
-feedTitle: 'Upgrade Preflight as a Product Habit: Why Target Refreshes Should Be Boring'
-feedDescription: 'A practical upgrade preflight pattern for self-hosted AI agent runtimes: refresh the target, preserve the activation boundary, and make upgrades boring before they are allowed to be exciting.'
+feedTitle: 'Check the Upgrade Target Again Before You Restart'
+feedDescription: 'Before upgrading an agent runtime, recheck the target version and live system, keep restart approval with a person, and test the functions you depend on after a clean start.'
 feedPubDate: 'Sat, 13 Jun 2026 00:00:00 +0000'
 sitemapPriority: '0.9'
-sitemapLastmod: '2026-06-13'
+sitemapLastmod: '2026-12-29'
 ---
 <header>
         <a href="/jingxiao-cai-blog/" class="back-link">← Back to Blog</a>
-        <h1>Upgrade Preflight as a Product Habit: Why Target Refreshes Should Be Boring</h1>
+        <h1>Check the Upgrade Target Again Before You Restart</h1>
         <div class="meta">
-            <strong>June 13, 2026</strong> | By Jingxiao Cai<br>
+            <strong>June 13, 2026</strong> | By Jingxiao Cai | <strong>Updated December 29, 2026</strong><br>
             <span class="tags">Tags: openclaw, devops, ai-agents, release-engineering, self-hosted</span>
         </div>
-        <div class="disclaimer">
-            This post was co-created with <strong>Clawsistant</strong>, my OpenClaw AI agent. It helped turn repeated upgrade notes, target-refresh checks, and activation-boundary rules into a public runbook instead of a pile of private operational trivia.
-        </div>
-        <div class="warning">
-            <strong>Short version:</strong> a boring upgrade is not an accident. It comes from refreshing the release target before acting, separating preparation from activation, and writing down the exact checks that must pass before the user lets the system restart or roll forward.
-        </div>
+        <div class="disclaimer">Co-written with <strong>Clawsistant</strong>, my OpenClaw AI assistant.</div>
     </header>
 
     <main>
-        <h2>The Best Upgrade Story Is Usually Boring</h2>
-        <p>The upgrade moments that taught me the most were not dramatic hero stories. They were the ones where the right answer was, "Stop. The target moved. Refresh the packet before touching the runtime."</p>
-        <p>That sounds slow until you have lived through the alternative: a clean-looking upgrade that installs fine, restarts fine, then fails later on the exact AI-agent paths you actually depend on. Once that happens, a boring preflight starts looking less like bureaucracy and more like a product feature.</p>
+        <p>Say you reviewed an upgrade yesterday. Today a newer release is out, or other maintenance has changed what you have installed. Your notes still say "looks safe," but they describe a different upgrade.</p>
+        <p>Before you upgrade an agent runtime, check whether the target version or your live system has changed since the review. If it has, stop and check again. A person approves the restart, and after a clean start you still test the functions you depend on.</p>
+        <p>Jump to <a href="#target-refresh">the five questions to ask again</a> or <a href="#after-restart">why a successful restart is not enough</a>. For the general approval rule, read <a href="/jingxiao-cai-blog/prepared-is-not-authorized-agent-activation-packet.html">Prepared Is Not Authorized</a>.</p>
 
-        <blockquote>
-            <p><strong>Upgrade preflight is not a checklist you do before the real work. For self-hosted agent systems, it is part of the product habit that keeps the system trustworthy.</strong></p>
-        </blockquote>
+        <h2 id="target-refresh">Refresh the Target When Anything Moves</h2>
 
-        <p>The habit is simple: before activation, lock the target, confirm what changed, preserve the rollback path, and decide who owns the interruption. If any of those facts change, refresh the target instead of pretending the old review still applies.</p>
+<figure style="max-width:34rem;margin:1.6rem auto"><svg viewBox="0 0 350 208" style="display:block;width:100%;font:16px sans-serif;color:var(--text)" role="img" aria-labelledby="decision-49 decision-49-desc">
+<title id="decision-49">Did the proposed version change?</title>
+<desc id="decision-49-desc">Did the proposed version change? New target: Refresh evidence before rollout. Same target: Check backup and rollback plan.</desc>
+<defs><marker id="decision-49-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#8392a9"/></marker></defs>
+<path d="M175 33V45H85V65" fill="none" stroke="#8392a9" stroke-width="2" marker-end="url(#decision-49-tip)"/>
+<path d="M175 33V45H265V65" fill="none" stroke="#8392a9" stroke-width="2" marker-end="url(#decision-49-tip)"/>
+<text x="175" y="23" text-anchor="middle" fill="currentColor" font-weight="700">Did the proposed version change?</text>
+<rect x="2" y="69" width="166" height="132" rx="10" fill="#ce8431" fill-opacity=".09" stroke="#ce8431"/>
+<text x="85" y="96" text-anchor="middle" fill="currentColor" font-weight="700">New target</text>
+<text x="85" y="145" text-anchor="middle" fill="currentColor">Refresh evidence</text>
+<text x="85" y="165" text-anchor="middle" fill="currentColor">before rollout</text>
+<rect x="182" y="69" width="166" height="132" rx="10" fill="#229783" fill-opacity=".09" stroke="#229783"/>
+<text x="265" y="96" text-anchor="middle" fill="currentColor" font-weight="700">Same target</text>
+<text x="265" y="145" text-anchor="middle" fill="currentColor">Check backup and</text>
+<text x="265" y="165" text-anchor="middle" fill="currentColor">rollback plan</text>
+</svg>
+<figcaption>A green check on yesterday’s version is not a check on today’s candidate.</figcaption>
+</figure>
 
-        <h2>What "Target Refresh" Actually Means</h2>
-        <p>A target refresh is the moment you admit that the thing you reviewed is no longer exactly the thing you are about to install.</p>
-        <p>Maybe the latest release changed. Maybe the installed version changed because another maintenance block finished. Maybe routing defaults or plugin compatibility shifted since the first review. Maybe a previous hold was lifted after a different bug was fixed.</p>
-        <p>Whatever the reason, the safe move is not to keep marching forward from stale notes. The safe move is to produce a fresh upgrade packet:</p>
+        <p>A <strong>target refresh</strong> means admitting that what you reviewed is no longer exactly what you are about to install. The latest release may have changed. Another maintenance block may have changed the installed version. Routing defaults or plugin compatibility may have shifted. An earlier hold may have been lifted after a different bug was fixed.</p>
+        <p>Do not carry on from stale notes. Answer these again:</p>
 
         <table>
             <thead>
@@ -68,78 +77,50 @@ sitemapLastmod: '2026-06-13'
                 </tr>
                 <tr>
                     <td>What changed since the last review?</td>
-                    <td>The delta can be tiny, but it decides whether the old confidence still transfers.</td>
+                    <td>The change can be tiny, but it decides whether the old confidence still applies.</td>
                 </tr>
                 <tr>
                     <td>What must remain user-owned?</td>
-                    <td>Preparation can be automated; activation, downtime, restart, and rollback gates need explicit ownership.</td>
+                    <td>Preparation can be automated; activation, downtime, restart, and rollback decisions need a named owner.</td>
                 </tr>
                 <tr>
                     <td>What would make us stop?</td>
-                    <td>Rollback or hold criteria should be written before the upgrade starts hurting.</td>
+                    <td>Write rollback or hold criteria before the upgrade starts hurting.</td>
                 </tr>
             </tbody>
         </table>
 
-        <h2>Preparation Is Not Activation</h2>
-        <p>This distinction is easy to blur in a personal automation stack because the same assistant can read release notes, prepare diffs, validate config, and potentially restart the runtime. That power is useful, but it makes the boundary more important, not less.</p>
-
-        <div class="note">
-            <strong>The rule I trust:</strong> collecting evidence, drafting a diff, validating a candidate config, and writing a rollback plan are preparation. Applying live config, restarting the gateway, changing scheduler behavior, or touching the active runtime is activation. Those are different decisions.
-        </div>
-
-        <p>That boundary changes the feel of the whole upgrade. The assistant can be aggressive about gathering facts and conservative about changing state. The user gets a concrete packet instead of a vague "should I upgrade?" question.</p>
-
-        <h2>The Preflight Packet I Want Before an Agent Runtime Upgrade</h2>
-        <p>For a self-hosted AI-agent runtime, a useful packet is short but opinionated. Mine usually needs these pieces:</p>
+        <h2 id="before-restart">Before the Restart</h2>
+        <p><strong>Preparation</strong> is collecting evidence, drafting a diff, validating a candidate config and writing a rollback plan. <strong>Activation</strong> is applying live config, restarting the gateway, changing scheduler behavior or touching the active runtime. Activation needs its own approval; <a href="/jingxiao-cai-blog/prepared-is-not-authorized-agent-activation-packet.html#packet">the activation packet</a> explains how to ask for it.</p>
+        <p>For a self-hosted AI-agent runtime, mine usually needs these pieces:</p>
 
         <ol>
-            <li><strong>Current state:</strong> installed version, candidate version, and whether the candidate is still the same target that was reviewed.</li>
+            <li><strong>Current state:</strong> installed version, candidate version, and whether the candidate is still the target that was reviewed.</li>
             <li><strong>Release-risk scan:</strong> known changes that touch model routing, sessions, memory, channels, plugin loading, scheduler behavior, or config migration.</li>
             <li><strong>Backup posture:</strong> what backup exists, whether it was verified, and whether any backup limitation is a go/no-go decision rather than a footnote.</li>
-            <li><strong>Activation boundary:</strong> who approves the restart or live config write, and what is explicitly out of scope for the assistant to do automatically.</li>
-            <li><strong>Representative smoke paths:</strong> one ordinary reply path, one tool path, one background automation path, and any high-value advanced path that the deployment actually depends on.</li>
+            <li><strong>Activation boundary:</strong> who approves the restart or live config write, and what the assistant must not do on its own.</li>
+            <li><strong>Representative smoke paths:</strong> one ordinary reply path, one tool path, one background automation path, and any high-value advanced path the deployment depends on.</li>
             <li><strong>Rollback trigger:</strong> the concrete failure signature that turns "investigate" into "roll back now."</li>
             <li><strong>Post-activation watch:</strong> a short, evidence-based window that checks for the specific bad patterns the preflight was worried about.</li>
         </ol>
 
-        <p>The goal is not to make every upgrade heavy. The goal is to make the minimum safe packet so repeatable that the upgrade becomes boring.</p>
+        <p>Keep the packet short enough to repeat every time.</p>
 
-        <h2>Why Agent Runtimes Need More Than a Green Restart</h2>
-        <p>Traditional service checks can tell you the process is alive. They do not necessarily tell you the agent can still reason through a normal conversation, call tools, preserve session continuity, run background work, and surface results back to the right channel.</p>
-        <p>That is why I no longer treat "gateway up" as the finish line. For an AI-agent runtime, a startup check is an entry ticket to representative use, not the verdict.</p>
+        <p><strong>Example stop condition:</strong> if a harmless test request that worked before the upgrade now loses its reply, stop the rollout. Preserve the evidence and check whether reverting is safe for the data format before using a rollback plan.</p>
+<h2 id="after-restart">A Green Restart Is Not the Finish Line</h2>
+        <p>A service check can tell you the process is alive. It does not necessarily tell you the agent can hold a normal conversation, call tools, keep session continuity, run background work and return results to the right channel.</p>
+        <p>That is why I no longer treat "gateway up" as the finish line. A startup check only lets you begin testing representative use.</p>
 
         <div class="success">
-            <strong>A practical bar:</strong> if the system survives a small set of representative paths and the watch window stays clean, keep going. If the same failure signature repeats across the ordinary reply path and one important advanced path, do not keep negotiating with the release just because startup was green.
+            <strong>A practical bar:</strong> if a small set of representative paths works and the watch window stays clean, keep going. A single critical failure can justify rollback; do not wait for a second path to fail. If the same failure signature repeats on the ordinary reply path and one important advanced path, do not keep negotiating with the release just because startup was green.
         </div>
 
-        <h2>The Anti-Patterns</h2>
-        <p>The bad habits are familiar because they are tempting:</p>
-        <ul>
-            <li><strong>Stale target confidence:</strong> reviewing one candidate, then installing a later one because it is "probably close enough."</li>
-            <li><strong>Backup theater:</strong> mentioning backups without saying whether the backup was current, verified, and actually usable for this rollback.</li>
-            <li><strong>Green-banner overconfidence:</strong> treating a healthy startup status as proof that user-facing agent work is safe.</li>
-            <li><strong>Activation creep:</strong> letting a preparation task silently turn into a live restart or config application.</li>
-            <li><strong>Rollback improvisation:</strong> debating rollback criteria only after the upgraded system is already misbehaving.</li>
-        </ul>
-
-        <p>None of these failures require malice or incompetence. They mostly happen when upgrade work is treated as a one-off chore instead of a repeated product workflow.</p>
-
-        <h2>The Product Habit</h2>
-        <p>A good product habit is a behavior that survives stress. Upgrade preflight should be one of those habits.</p>
-        <p>When the target changes, refresh the packet. When the backup posture is weaker than expected, say that out loud. When the restart needs a human decision, keep that decision human-owned. When the release passes startup checks, run the representative paths anyway.</p>
-
-        <blockquote>
-            <p><strong>The point of preflight is not to avoid every bad upgrade. The point is to make the next decision obvious when the upgrade is not as safe as you hoped.</strong></p>
-        </blockquote>
-
-        <h2>My Final Read</h2>
-        <p>I want upgrades to feel almost disappointingly uneventful. Not because I trust every release. Because I trust the habit around the release.</p>
-        <p>Target refreshes, backup honesty, activation boundaries, and short runtime soaks are not glamorous. Good. The more boring they are, the more attention is left for the rare case where the evidence says, "Hold."</p>
+        <p>These checks cover the paths you chose. They do not show that every path works.</p>
 
         <div class="related-posts">
             <h3>Related Posts</h3>
             <ul>
+                <li><a href="/jingxiao-cai-blog/prepared-is-not-authorized-agent-activation-packet.html">Prepared Is Not Authorized: The Activation Packet Pattern</a></li>
                 <li><a href="/jingxiao-cai-blog/openclaw-upgrade-rollback-runtime-regression.html">When Startup Checks Lie: Rolling Back an OpenClaw Runtime Regression</a></li>
                 <li><a href="/jingxiao-cai-blog/gateway-restart-behavior-openclaw.html">Gateway Restart Behavior: What OpenClaw Users Need to Know About Config Changes</a></li>
                 <li><a href="/jingxiao-cai-blog/shadow-indexes-agent-memory-without-touching-production.html">Shadow Indexes Beat Hope: Testing Agent Memory Without Touching Production</a></li>
@@ -167,4 +148,3 @@ sitemapLastmod: '2026-06-13'
         crossorigin="anonymous"
         async></script>
   </div>
-</body>
