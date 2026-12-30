@@ -8,7 +8,9 @@ eleventyExcludeFromCollections: true
 ---
 # {{ post.data.title | safe }}
 
-URL: {{ site.url }}{{ site.basePath }}{{ post.data.slug }}.html
+{% set replacement = selection.archived[post.data.slug] %}{% if replacement %}**Archived.** Historical context only, not current guidance.{% if replacement != true %} [Related reading]({{ site.url }}{{ site.basePath }}{{ replacement }}.html){% endif %}
+
+{% endif %}URL: {{ site.url }}{{ site.basePath }}{{ post.data.slug }}.html
 Markdown mirror: {{ site.url }}{{ site.basePath }}{{ post.data.slug }}.html.md
 Date: {{ post.data.date }}{% if post.data.updated %}
 Updated: {{ post.data.updated }}{% endif %}

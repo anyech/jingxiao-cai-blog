@@ -12,7 +12,7 @@ canonicalPath: "topics.html"
 </section>
 <div class="topic-grid topic-grid--archive">
 {% for topic in topics %}
-  {% set topicPosts = collections.postsByPublished | byTopic(topic.slug) %}
+  {% set topicPosts = collections.postsByPublished | currentPosts | byTopic(topic.slug) %}
   <a class="topic-card" href="{{ site.basePath }}topics/{{ topic.slug }}.html">
     <span class="topic-card__count">{{ topicPosts.length }} post{% if topicPosts.length != 1 %}s{% endif %}</span>
     <strong>{{ topic.label }}</strong>

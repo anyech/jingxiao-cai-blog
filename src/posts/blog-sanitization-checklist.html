@@ -56,7 +56,7 @@ runs at 12:00 PM PST and sends reports to Telegram channel EXAMPLE-CHAT-ID.</cod
         </div>
 
         <p>The second version still says what the job does and roughly when. It drops the job name, the job ID, the exact time and the channel ID, because none of them helps explain the technique.</p>
-        <p>It keeps the timezone and the messaging service. Those are judgment calls: if your point does not depend on them, you can drop them too.</p>
+        <p>It keeps the timezone and the messaging service. Those are judgment calls: if your point does not depend on them, you can drop them too. In a post that is not about timing or Telegram, "My scheduled scan sends its report to a private channel" is enough.</p>
         <p><strong>Correction (December 28, 2026):</strong> the examples in this post now use made-up placeholders throughout. A checklist about redaction should not show realistic identifiers or personal details as its examples.</p>
 
         <h2 id="redaction-rules">What to remove and what can stay</h2>
@@ -140,17 +140,17 @@ runs at 12:00 PM PST and sends reports to Telegram channel EXAMPLE-CHAT-ID.</cod
                 <tr>
                     <td><strong>Operating system and platform</strong></td>
                     <td>"Ubuntu 22.04 LTS", "arm64"</td>
-                    <td>Whether the post needs it at all</td>
+                    <td>Whether the post needs it at all, and whether it shows a version with a known flaw or past its support period</td>
                 </tr>
                 <tr>
                     <td><strong>Error messages</strong></td>
                     <td>"403 insufficient scopes"</td>
-                    <td>Tokens, paths, IDs and addresses inside the message</td>
+                    <td>Tokens, passwords in URLs, paths, IDs, hostnames, addresses and personal data inside the message</td>
                 </tr>
                 <tr>
                     <td><strong>Configuration structure</strong></td>
                     <td>field names, schema</td>
-                    <td>That every value is a placeholder</td>
+                    <td>That every value is a placeholder and no field name reveals something private</td>
                 </tr>
                 <tr>
                     <td><strong>Your own name and employer</strong></td>
@@ -166,10 +166,10 @@ runs at 12:00 PM PST and sends reports to Telegram channel EXAMPLE-CHAT-ID.</cod
         <p>Details that look harmless one at a time can point to one person when they sit together.</p>
         <pre><code>❌ "[exact job title]" + "[team name]" + "[home city]" + "[age]"  → may fit only one person
 ✅ "a software engineer" + "a mid-size team"                     → fits many people</code></pre>
-        <p>Read the whole post once with this question: <strong>"Could someone identify me, someone else or my specific deployment from this?"</strong> Include screenshots, image metadata, link URLs and your earlier posts in the check. A detail you removed here may still be public in one of them.</p>
+        <p>Read the whole post once with this question: <strong>"Could someone learn more about me, someone else or my running systems from this than I mean to make public?"</strong> Include screenshots, image metadata, link URLs and your earlier posts in the check. A detail you removed here may still be public in one of them.</p>
 
         <h2 id="validation">Searches catch patterns, not leaks</h2>
-        <p>These commands look for a few shapes in a draft. Run them, then read what matches.</p>
+        <p>These commands look for a few shapes in a draft. Run them, then read what matches. <strong>No match is not a pass:</strong> each command checks only one pattern.</p>
 
         <h3>1. Check for UUIDs</h3>
         <pre><code>grep -iE "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}" draft.html</code></pre>
@@ -180,12 +180,12 @@ runs at 12:00 PM PST and sends reports to Telegram channel EXAMPLE-CHAT-ID.</cod
         <p><strong>Expected:</strong> no results.</p>
 
         <h3>3. Check for Specific Job Names</h3>
-        <pre><code>grep -E "example-|nightly-" draft.html   # replace with your own job-name prefixes</code></pre>
-        <p><strong>Expected:</strong> no real job names. Invented examples will match, so check each line.</p>
+        <pre><code>grep -E "YOUR-JOB-PREFIX-" draft.html   # replace before running; separate several prefixes with |</code></pre>
+        <p><strong>Expected:</strong> no real job names. Until you replace the placeholder, this has not checked your job names. Read each matching line.</p>
 
         <h3>4. Check for Full Paths with Usernames</h3>
         <pre><code>grep -E "/[h]ome/[a-z]+" draft.html</code></pre>
-        <p><strong>Expected:</strong> no results (use <code>~</code> instead).</p>
+        <p><strong>Expected:</strong> no results (use <code>~</code> instead). This command does not check <code>/Users</code>, Windows or other path formats.</p>
 
         <p><strong>An empty result means only that these patterns did not match.</strong> The searches will not catch most API keys, names, street addresses, other path formats such as the Windows example above, or combinations of details. Keep the manual read.</p>
 
@@ -196,8 +196,9 @@ runs at 12:00 PM PST and sends reports to Telegram channel EXAMPLE-CHAT-ID.</cod
             <div class="checklist-item">Every example is invented, or I have permission to publish it</div>
             <div class="checklist-item">Each specific detail helps the reader follow the point</div>
             <div class="checklist-item">Secrets, identifiers and personal details are removed or replaced</div>
-            <div class="checklist-item">Combinations of details, images and links are checked</div>
-            <div class="checklist-item">Pattern searches are run and their matches read</div>
+            <div class="checklist-item">Combinations of details, screenshots, image metadata, link URLs and earlier posts are checked</div>
+            <div class="checklist-item">Pattern searches are run and their matches read; an empty result is not treated as a pass</div>
+            <div class="checklist-item">No unredacted draft has reached a public repository, branch, pull request or build; if one has, treat it as published</div>
             <div class="checklist-item">The final rendered version has had a manual read</div>
 
             <h3>After publishing</h3>
@@ -207,7 +208,7 @@ runs at 12:00 PM PST and sends reports to Telegram channel EXAMPLE-CHAT-ID.</cod
 
         <h2 id="after-a-leak">If something has already gone out</h2>
         <p><strong>Treat published text as copied.</strong> Search engines, feeds, archives and screenshots can keep it after you edit the page. Public Git history can keep it too.</p>
-        <p>If a key, token or password was exposed, <strong>revoke or replace it first</strong>. Editing the post does not disable a credential. Then remove the text, check the other places it was published, and tell anyone else whose information was involved.</p>
+        <p>If a key, token or password was exposed, <strong>make the old value stop working first</strong>: revoke it, or rotate it and confirm that the old value is rejected. Editing the post does not disable a credential. Then remove the text, check the other places it was published, and tell anyone else whose information was involved.</p>
 
         <h2>Blog Posts ≠ GitHub Issues</h2>
         <p>I adapted this from my GitHub issue sanitization checklist. A personal blog gives you more room to speak as yourself: your byline, your profile links and the design ideas behind your work. The same room does not extend to other people's information.</p>

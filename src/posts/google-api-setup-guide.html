@@ -3,8 +3,8 @@ layout: post.njk
 permalink: 'google-api-setup-guide.html'
 title: 'Which Google Permissions Does a Calendar Reminder Need?'
 slug: 'google-api-setup-guide'
-description: 'A calendar reminder only needs to read events. Set up the project, the app and the account separately, ask for one narrow permission, and test a known event.'
-summary: 'A calendar reminder only needs to read events. Set up the project, the app and the account separately, ask for one narrow permission, and test a known event.'
+description: 'A calendar reminder only needs to read events. Set up the project, the app and the account separately, choose a read-only permission by who owns the calendar, and test a known event.'
+summary: 'A calendar reminder only needs to read events. Set up the project, the app and the account separately, choose a read-only permission by who owns the calendar, and test a known event.'
 date: '2026-02-18'
 updated: '2026-12-29'
 topic: 'personal-automation-tutorials'
@@ -15,7 +15,7 @@ citationUrl: *articleUrl
 inFeed: true
 inSitemap: true
 feedTitle: 'Which Google Permissions Does a Calendar Reminder Need?'
-feedDescription: 'A calendar reminder only needs to read events. Set up the project, the app and the account separately, ask for one narrow permission, and test a known event.'
+feedDescription: 'A calendar reminder only needs to read events. Set up the project, the app and the account separately, choose a read-only permission by who owns the calendar, and test a known event.'
 feedPubDate: 'Wed, 18 Feb 2026 00:00:00 +0000'
 sitemapPriority: '0.8'
 sitemapLastmod: '2026-12-29'
@@ -30,7 +30,7 @@ sitemapLastmod: '2026-12-29'
     <p><em>This post was co-created with <strong>Clawsistant</strong>, my OpenClaw AI agent. Yes, an AI wrote part of this blog post with a little help from me.</em></p>
 <p>You want a reminder that lists tomorrow’s meetings. While setting it up, it is tempting to add mail, calendar and drive permissions all at once so that nothing fails later.</p>
 <p>The reminder needs to <strong>read calendar events</strong>. It does not need to send email, change the calendar or list the contents of a drive. Write down that one operation first, and use it to judge every permission you are asked for.</p>
-<p><strong>Jump to:</strong> <a href="#three-switches">the three settings that are easy to confuse</a>, <a href="#choose-scope">which read-only scope fits which calendar</a>, or <a href="#test-result">how to check the app read the right one</a>.</p>
+<p><strong>Jump to:</strong> <a href="#three-switches">the three settings that are easy to confuse</a>, <a href="#choose-scope">how calendar ownership changes the read-only scope</a>, or <a href="#test-result">how to test with a known event</a>.</p>
 
 <h2 id="three-switches">Three different switches</h2>
 <ol><li><strong>Project: is the service turned on?</strong> Enable the Calendar API in the intended Google Cloud project. That makes the service available to the project. It does not give anything access to a calendar.</li>
@@ -39,7 +39,7 @@ sitemapLastmod: '2026-12-29'
 <p>For a work or school account, an administrator may control which apps can connect. If the app is blocked, ask them. <strong>Do not bypass a warning about an unfamiliar application.</strong></p>
 
 <h2 id="choose-scope">Which scope fits the reminder?</h2>
-<p><strong>Choose by ownership first.</strong> The owned-only permission below is too broad for a single-calendar grant and too narrow for a calendar you do not own. For a shared calendar, check the method’s supported read-only scopes and the account’s access. If the wider grant is unacceptable, stop rather than silently request it.</p>
+<p><strong>Choose by ownership first.</strong> The owned-only permission below is too broad for a single-calendar grant and too narrow for a calendar you do not own. For event details on a calendar someone else shared with you, the wider <code>https://www.googleapis.com/auth/calendar.events.readonly</code> (“View events on all your calendars”) is one scope that events.list accepts. What you can read still depends on what the owner shared. If the wider grant is unacceptable, stop rather than silently request it.</p>
 
 <figure style="max-width:34rem;margin:1.6rem auto"><svg viewBox="0 0 350 208" style="display:block;width:100%;font:16px sans-serif;color:var(--text)" role="img" aria-labelledby="decision-108 decision-108-desc">
 <title id="decision-108">Who owns the calendar?</title>
@@ -67,13 +67,13 @@ sitemapLastmod: '2026-12-29'
 <ul>
 <li><strong>What it allows:</strong> reading events on all calendars you own, not just the one you query. Your app should still request only the calendar and time range it needs, but that restraint does not shrink the permission.</li>
 <li><strong>What it does not cover:</strong> a calendar that someone else owns and shares with you.</li>
-<li><strong>If you only need busy and free times:</strong> a narrower availability permission may be enough.</li>
+<li><strong>If you only need busy and free times:</strong> consider <code>https://www.googleapis.com/auth/calendar.events.freebusy</code> (“See the availability on Google calendars you have access to”) with the <a href="https://developers.google.com/workspace/calendar/api/v3/reference/freebusy/query">freebusy.query method</a>.</li>
 </ul>
 <p>Compare the current options in <a href="https://developers.google.com/workspace/calendar/api/auth">Calendar’s scope reference</a> with those accepted by the <a href="https://developers.google.com/workspace/calendar/api/v3/reference/events/list">events.list method</a>. Access to a shared calendar also depends on what its owner has shared with you.</p>
 
 <h2 id="test-result">Test the smallest useful result</h2>
-<p>On a test calendar you own, create a harmless event, such as “Example check-in” tomorrow. Ask the app to read that day from that calendar. Compare the date, time zone and title with what you created.</p>
-<p><strong>An empty list is not a pass.</strong> It can mean a free day, the wrong calendar or the wrong time range. A failed request is different again: the reminder should say it could not check, not that there are no meetings.</p>
+<p>On a test calendar you own, create a harmless event, such as “Example check-in” tomorrow. Ask the app to read that day from that calendar. Compare the date, time zone and title with what you created. That test covers only your own calendar. For a shared calendar, also check a known event on it; for busy and free times only, compare a known busy period. A match does not show that the permission is narrow, so also check what access your Google account lists for the app.</p>
+<p><strong>An empty list is not a pass.</strong> It can mean a free day, the wrong calendar or the wrong time range. A failed request is different again: the reminder should say it could not check, not that there are no meetings. Test that too, for example with a calendar ID that does not exist. With freebusy.query, check each calendar’s <code>errors</code> field before treating an empty busy list as free.</p>
 
 <h2>Before you let it run on its own</h2>
 <p>Keep tokens and client secrets out of the repository and out of logs.</p>
@@ -81,7 +81,7 @@ sitemapLastmod: '2026-12-29'
 <p>If the app runs on a remote server, <a href="/jingxiao-cai-blog/vps-oauth-survival-guide.html">check where the browser sends the response</a>.</p>
 
 <h2>What changed from the original guide</h2>
-<p>The earlier instructions recommended a bundle of permissions and a sign-in script that I cannot verify end to end. I have removed both. If you approved that bundle, review the app’s access in your Google account and remove what you no longer want it to have.</p>
+<p>The earlier instructions recommended a bundle of permissions and a sign-in script that I cannot verify end to end. I have removed both. If you approved that bundle, review the app’s access in your Google account and remove what you no longer want it to have. Also stop using the old sign-in script, or change the permissions it requests, so that it does not ask for the bundle again.</p>
 <div class="author-box">
       <h3>About the Author</h3>
       <p><strong>Jingxiao Cai</strong> is a Principal Member of Technical Staff with a background in distributed ML runtime systems. PhD in Radar Signal Processing from University of Oklahoma. Previously worked on backend/runtime systems for production ML workloads.</p>

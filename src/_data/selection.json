@@ -1,0 +1,39 @@
+{
+  "featured": [
+    {
+      "slug": "i-automated-the-work-i-kept-all-the-decisions",
+      "note": "My agents could code in parallel. I still had to make one decision at a time."
+    },
+    {
+      "slug": "same-text-wrong-output-item",
+      "note": "A test that joins the whole stream passes even when the answer lands in the wrong message."
+    }
+  ],
+  "archived": {
+    "final-summary-needs-delivery-receipt-agent-ops": "when-reply-exists-thread-stayed-silent-agent-ops",
+    "executor-contract-not-production-activation": "prepared-is-not-authorized-agent-activation-packet",
+    "local-llm-router-not-panel-lane-yet": true,
+    "before-raising-reindex-concurrency-prove-memory-lane": true,
+    "thread-closable-when-no-local-blocker-remains": "thread-checkpoints-agent-ops",
+    "panel-results-need-panelist-evaluation": "consult-panel-orchestration-openclaw",
+    "stop-points-are-agent-operations-deliverables": "prepared-is-not-authorized-agent-activation-packet",
+    "canary-boundary-not-launch-button-agent-ops": "prepared-is-not-authorized-agent-activation-packet",
+    "agent-threads-context-compaction-reliability-boundary": "thread-checkpoints-agent-ops",
+    "synthetic-fanout-not-production-approval-agent-probes": "prepared-is-not-authorized-agent-activation-packet",
+    "parent-owned-agent-dispatch-router-contracts": "multi-agent-collaboration-needs-one-owner-per-effect",
+    "ready-is-not-a-label-pr-readiness-vector": true,
+    "do-not-teach-app-worker-agent-offload-status": "reachable-is-not-ready-agent-runtime-offload",
+    "freshness-is-not-permission-agent-opsec-gates": "building-pattern-scout-does-not-chase-own-echoes",
+    "monitor-is-not-contract-agent-handoffs": "checkpoint-is-the-interface-agent-handoffs",
+    "cleanup-reveals-agent-delivery-contracts": "long-running-agent-work-needs-bridge-back",
+    "multi-agent-proof-surface-coordination": true,
+    "reviewer-demands-live-proof-agent-pr-escalation": "proof-without-touching-production-agent-pr-boundary",
+    "agent-pr-proof-expiration-refresh-window": "proof-without-touching-production-agent-pr-boundary",
+    "coding-agent-route-drift-without-premature-fixes": "gemini-capacity-exhaustion-fallback-lanes",
+    "closing-external-threads-cleanly-agent-ops": "thread-checkpoints-agent-ops",
+    "design-tool-integrations-capability-gates-llm-config": "reachable-is-not-ready-agent-runtime-offload",
+    "supply-chain-attack-ai-agents": true,
+    "migrating-from-wordpress": true,
+    "welcome": true
+  }
+}

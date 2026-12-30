@@ -6,7 +6,7 @@ slug: 'local-semantic-memory-openclaw-arm-vps'
 description: 'How I enabled OpenClaw local memory search on a small ARM VPS, then added source-hygiene, anti-echo, and active-memory promotion gates.'
 summary: 'How local memory search became a broader source-hygiene lesson: direct evidence should outrank generated echoes, and useful recall still needs placement gates.'
 date: '2026-03-19'
-updated: '2026-06-23'
+updated: '2026-12-29'
 topic: 'openclaw-self-hosting'
 tags: ['openclaw', 'ai-agents', 'self-hosted', 'memory', 'embeddings', 'devops']
 keywords: ['OpenClaw local memory search', 'self-hosted semantic memory', 'VPS LLM embeddings', 'node-llama-cpp', 'embeddinggemma', 'Gemini Embedding 2', 'active memory canaries', 'sessions list performance', 'active memory latency ceiling']
@@ -17,13 +17,13 @@ feedTitle: 'Local Semantic Memory on a Small ARM VPS: How I Got OpenClaw Memory 
 feedDescription: 'Local OpenClaw memory search on a small ARM VPS, now with source-hygiene, anti-echo retrieval, active-memory latency ceilings, and stricter placement rules.'
 feedPubDate: 'Tue, 23 Jun 2026 00:00:00 +0000'
 sitemapPriority: '0.9'
-sitemapLastmod: '2026-06-23'
+sitemapLastmod: '2026-12-29'
 ---
 <header>
         <a href="/jingxiao-cai-blog/" class="back-link">← Back to Blog</a>
         <h1>Local Semantic Memory on a Small ARM VPS: How I Got OpenClaw Memory Search Working Without External APIs</h1>
         <div class="meta">
-            <strong>March 19, 2026</strong> | By Jingxiao Cai | <strong>Updated June 23, 2026</strong><br>
+            <strong>March 19, 2026</strong> | By Jingxiao Cai | <strong>Updated December 29, 2026</strong><br>
             <span class="tags">Tags: openclaw, ai-agents, self-hosted, memory, embeddings, devops</span>
         </div>
         <div class="disclaimer">
@@ -100,7 +100,7 @@ sitemapLastmod: '2026-06-23'
         <h2>The Useful OpenClaw Details</h2>
         <p>The local docs were clear on two points that mattered:</p>
         <ul>
-            <li>memory search is configured under <code>agents.defaults.memorySearch</code>, not a top-level <code>memorySearch</code> block</li>
+            <li>in March I used <code>agents.defaults.memorySearch</code>. The December configuration below uses <code>memory.search</code>.</li>
             <li>local mode uses <code>node-llama-cpp</code> and supports a GGUF or <code>hf:</code> model path</li>
         </ul>
         <p>The documented default local embedding model is:</p>
@@ -108,6 +108,17 @@ sitemapLastmod: '2026-06-23'
         <p>That is a very reasonable fit for this use case: small enough to be practical on a modest VPS, but good enough for personal-assistant memory retrieval.</p>
 
         <h2>The Config Shape That Matters</h2>
+        <div class="warning"><strong>Update (December 29, 2026):</strong> The configuration shown after this note is the March 2026 record. In the documentation shipped with OpenClaw 2026.12.23, <code>agents.defaults.memorySearch</code> has moved to <code>memory.search</code>, and local embeddings run through the llama.cpp provider. For a current install, set up that provider first (the <a href="https://docs.openclaw.ai/reference/memory-config">memory configuration reference</a> has the steps), then use this shape:
+        <pre><code>{
+  "memory": {
+    "search": {
+      "provider": "local",
+      "fallback": "none"
+    }
+  }
+}</code></pre>
+        Verify with <code>openclaw memory status --deep --agent main</code>. I have not rerun the March measurements on this setup.</div>
+        <p><strong>March 2026 configuration (historical):</strong></p>
         <p>This is the important part of the config shape, simplified to the pieces that mattered operationally:</p>
         <pre><code>{
   "agents": {

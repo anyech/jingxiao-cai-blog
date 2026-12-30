@@ -31,7 +31,7 @@ sitemapLastmod: '2026-12-29'
 </header>
 
 <main>
-    <p>Say an agent has release notes ready and is waiting for you to approve publishing them. It can keep editing the draft and running a sanitizer. It cannot verify the public URL, because that page does not exist yet. If the workflow blurs that line, a planned result starts to look like a real one.</p>
+    <p>Say an agent has release notes ready and is waiting for you to approve publishing them. It can keep editing a working copy and running a sanitizer. A change to the content you are asked to approve needs a new approval. It cannot verify the public URL, because that page does not exist yet. If the workflow blurs that line, a planned result starts to look like a real one.</p>
 
     <p>This post shows a <strong>review-only manifest</strong>: a local file that records what the agent proposes to do, what depends on what, and when the proposal expires. What I implemented prepares material for review. It does not approve or execute any external action.</p>
 
@@ -61,7 +61,7 @@ sitemapLastmod: '2026-12-29'
     - id: publish_release
       effect: external_write
       target: example-release-page
-      target_hash: digest_of_verified_destination
+      target_hash: digest_of_declared_destination
       payload_hash: digest_of_final_reviewed_bytes
       depends_on: [prepare_release_notes]
       continuation: must_suspend
@@ -73,6 +73,8 @@ sitemapLastmod: '2026-12-29'
 plan_digest: sha256(project_local_canonical_bytes(protected_plan))
 runtime_state: review_only</code></pre>
 
+    <p>This sketch leaves out the materialization rules, and its hash values are placeholders. <code>target_hash</code> stands for the destination the plan names; it is not a read-back of a live page. <code>payload_hash</code> covers the bytes under review.</p>
+
     <p><strong>Inside the protected plan:</strong> everything that can change the external decision. That means schema and profile, target and payload hashes, effect class, the ordered action graph, dependency and materialization rules (which results must really exist before a step runs), continuation class, expiry, and approval policy. Review comments and observed runtime state stay outside.</p>
 
     <h3>Who may continue, and who decides</h3>
@@ -80,7 +82,7 @@ runtime_state: review_only</code></pre>
     <p>Each action is either <code>continue_preparation</code> (isolated, local, reversible, non-authoritative work that needs no result from the pending action) or <code>must_suspend</code>. The agent's own label is not enough:</p>
 
     <ul>
-        <li>Trusted validation checks the effect class, dependency graph, materialization rule and allowed continuation. A caller cannot make an external action safe by writing <code>continue_preparation</code> on it.</li>
+        <li>Trusted validation checks the effect class, dependency graph, materialization rule and allowed continuation. A caller cannot make an external action safe by writing <code>continue_preparation</code> on it. For that to hold, the check has to get each action's effect class from a source the agent cannot write, not only from the manifest.</li>
         <li>Unknown or malformed entries default to suspend.</li>
         <li>Dependencies are declared, never inferred from step order. The check follows them all the way through, rejects cycles, and suspends when a required result does not exist.</li>
     </ul>
@@ -89,7 +91,7 @@ runtime_state: review_only</code></pre>
 
     <h3>What any future executor would have to check</h3>
 
-    <p>A native approval must name the exact plan digest and the selected action IDs. At dispatch time, the guarded owner (the existing component allowed to make the external call) must recompute the digest and recheck approval identity, expiry, dependencies, effect class and current state. A mismatch, replay or expired plan fails closed.</p>
+    <p>A native approval must name the exact plan digest and the selected action IDs. At dispatch time, the guarded owner (the existing component allowed to make the external call) must recompute the digest and recheck approval identity, expiry, dependencies, effect class and current state. It must also hash the exact payload it is about to send and compare it with <code>payload_hash</code>, and check the resolved destination against <code>target_hash</code>. A mismatch, replay or expired plan fails closed.</p>
 
     <p><strong>These are requirements, not a feature claim.</strong> The current adaptation stops before dispatch. Its production-facing command line cannot consent or apply.</p>
 
@@ -113,7 +115,7 @@ runtime_state: review_only</code></pre>
                 <td>Reject the transition mechanically.</td>
             </tr>
             <tr>
-                <td>Materialized dependencies suspend.</td>
+                <td>A step waits while a real result it depends on is missing.</td>
                 <td>A proposed URL, receipt, or deletion result is not the real result.</td>
                 <td>Stop dependent work until read-back exists.</td>
             </tr>
@@ -174,7 +176,7 @@ record_hash = sha256(
 
     <h2 id="negative-tests">Compile for Review With Zero Dispatch</h2>
 
-    <p>The review compiler may render the proposed target, sanitized content, dependencies, expiry, digest, rollback limits and the native approval still required. It must not contain a hidden dispatch path, output that carries a capability, or a transition that changes authority.</p>
+    <p>The review compiler may render the proposed target, sanitized content, dependencies, expiry, digest, rollback limits and the native approval still required. It must not contain a hidden dispatch path, output that carries a capability, or a transition that changes authority. Anything a reviewer relies on, rollback limits included, has to be covered by the digest.</p>
 
     <p>The private implementation behind this sanitized reproduction passed 26 focused tests. The code here describes the reviewed shape; it is not a published package you can run. The table lists checks I would require. It is not a test log, and the private run does not establish that a live sender enforces them.</p>
 
@@ -203,6 +205,10 @@ record_hash = sha256(
                 <td>Dependency closure fails and the action suspends.</td>
             </tr>
             <tr>
+                <td>Label an external write as <code>local_artifact</code> with <code>continue_preparation</code>.</td>
+                <td>Validation rejects the entry or suspends it.</td>
+            </tr>
+            <tr>
                 <td>Compile a review bundle.</td>
                 <td>Instrumented external dispatch count remains zero.</td>
             </tr>
@@ -223,7 +229,11 @@ result: OK</code></pre>
 
     <p>Suppose the publish call goes out and the process dies before a receipt is saved. A guarded executor must durably record <code>applying</code> <em>before</em> the outbound call, or the crash erases the fact that anything may have happened.</p>
 
-    <pre><code>if dispatch_started and receipt_missing:
+    <pre><code># before the outbound call
+journal.append_durably("applying")
+
+# on recovery
+if applying_recorded and receipt_missing:
     state = "uncertain"
     auto_redispatch = False</code></pre>
 

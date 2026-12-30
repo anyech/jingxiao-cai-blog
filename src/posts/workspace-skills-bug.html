@@ -3,8 +3,8 @@ layout: post.njk
 permalink: 'workspace-skills-bug.html'
 title: 'When OpenClaw Could Not Find My Custom Skill'
 slug: 'workspace-skills-bug'
-description: 'A February 2026 record of a custom OpenClaw skill that never appeared in the skills list, and a May follow-up on testing what skills and generators produce.'
-summary: 'A February 2026 record of a custom OpenClaw skill that never appeared in the skills list, and a May follow-up on testing what skills and generators produce.'
+description: 'A February 2026 record of a custom OpenClaw skill that never appeared in the skills list, and a separate May lesson on testing generated output.'
+summary: 'A February 2026 record of a custom OpenClaw skill that never appeared in the skills list, and a separate May lesson on testing generated output.'
 date: '2026-02-23'
 updated: '2026-12-29'
 topic: 'openclaw-self-hosting'
@@ -15,7 +15,7 @@ citationUrl: *articleUrl
 inFeed: true
 inSitemap: true
 feedTitle: 'When OpenClaw Could Not Find My Custom Skill'
-feedDescription: 'A February 2026 record of a custom OpenClaw skill that never appeared in the skills list, and a May follow-up on testing what skills and generators produce.'
+feedDescription: 'A February 2026 record of a custom OpenClaw skill that never appeared in the skills list, and a separate May lesson on testing generated output.'
 feedPubDate: 'Mon, 23 Feb 2026 00:00:00 +0000'
 sitemapPriority: '0.8'
 sitemapLastmod: '2026-12-29'
@@ -30,9 +30,9 @@ sitemapLastmod: '2026-12-29'
 
 <p>You write a custom skill, put it where the documentation says, restart the gateway, and it is not in the list. That happened to me in February 2026 with a “blog-publishing” skill, after hours of configuration.</p>
 
-<div class="warning"><strong>Historical record:</strong> do not use the failure or workarounds below to diagnose a current install. Run <code>openclaw skills list</code> and check the current documentation. <a href="https://github.com/openclaw/openclaw/issues/10386">Issue #10386</a> was closed on April 19, 2026 by the repository's automation as “not planned”, which does not confirm a fix. This post does not identify a release that fixed it or establish the cause.</div>
+<div class="warning"><strong>Historical record:</strong> do not use the failure or workarounds below to diagnose a current install. Run <code>openclaw skills list</code> and check the current documentation. <a href="https://github.com/openclaw/openclaw/issues/10386">Issue #10386</a> was closed on April 19, 2026 by the repository's automation as “not planned”, which does not confirm a fix. In March 2026 I <a href="https://github.com/openclaw/openclaw/issues/10386#issuecomment-4053049933">noted on the issue</a> that workspace skills were loading on my then-current install. This post does not identify a release that fixed it or establish the cause.</div>
 
-<p><strong>Skim guide:</strong> <a href="#skill-missing-from-list">what was missing</a>, <a href="#february-workarounds">what I did without it</a>, and <a href="#test-generated-output">why a loaded skill still needs its output tested</a>.</p>
+<p><strong>Skim guide:</strong> <a href="#skill-missing-from-list">what was missing</a>, <a href="#february-workarounds">what I did without it</a>, and <a href="#test-generated-output">a separate May lesson on testing generated output</a>.</p>
 
 <h2 id="skill-missing-from-list">The skill was on disk but missing from the list</h2>
 <p>The documentation at the time said custom skills could go in:</p>
@@ -42,7 +42,7 @@ sitemapLastmod: '2026-12-29'
   <li>Extra directories via <code>skills.load.extraDirs</code> in config</li>
 </ul>
 
-<p>I placed my skill there and restarted the gateway. It never appeared. The five skills I could use were bundled ones; that is not a count of everything the system discovered.</p>
+<p>I placed my skill there and restarted the gateway. It never appeared. The five skills I could use were bundled ones; that is not a count of everything the system discovered. At the time I <a href="https://github.com/openclaw/openclaw/issues/10386#issuecomment-3947959803">reported it</a> as only bundled skills loading (5 of 51), with my custom skill not discovered.</p>
 
 <h2 id="reported-bug">Others had reported a similar problem</h2>
 <p><a href="https://github.com/openclaw/openclaw/issues/10386">GitHub Issue #10386</a> described it:</p>
@@ -50,16 +50,16 @@ sitemapLastmod: '2026-12-29'
   <p>"The agent is unable to discover or register custom skills located in the workspace or defined via extraDirs. While the agent can 'see' the files via directory listing commands in a chat session, the system registry fails to ingest them, only showing the 50 default bundled skills."</p>
 </blockquote>
 
-<p>Reports covered different setups, including Docker, bare metal, and various Linux distributions. The issue was filed against version 2026.2.3-1. On February 23, 2026 it was still open, and the behavior persisted in 2026.2.22-2, the latest version then.</p>
+<p>Reports covered different setups, including Docker, bare metal, and various Linux distributions. The issue was filed against version 2026.2.3-1. On February 23, 2026 it was still open, and I <a href="https://github.com/openclaw/openclaw/issues/10386#issuecomment-3947959803">confirmed the same behavior on 2026.2.22-2</a>, the latest version then.</p>
 
-<p>The useful distinction: <strong>a file being readable does not show that the skill is registered.</strong> Check the skills list, not only the directory.</p>
+<p>The useful distinction: <strong>seeing a file in a directory listing does not show that the skill is registered.</strong> Check the skills list, not only the directory.</p>
 
 <h2 id="february-workarounds">What I did in February 2026</h2>
 <p>I created the skill anyway, documented every step in <code>SKILL.md</code>, saved it under <code>~/.openclaw/workspace/skills/blog-publishing/</code>, and followed the steps by hand when publishing. It worked, but it was not elegant.</p>
 
 <p>The other options then were to rely on the five ready-to-use bundled skills (healthcheck, skill-creator, tmux, video-frames, weather) or to follow the issue.</p>
 
-<h2 id="test-generated-output">May 2026: loading is only half of it</h2>
+<h2 id="test-generated-output">May 2026: a separate lesson about generated output</h2>
 <p>A separate problem appeared later: a nightly generated-memory report jumped a Markdown heading level, tripped a structure rule, and broke the automation. The summary content was fine. This was not the cause of the February loading bug.</p>
 
 <p>Making the generator use one heading depth everywhere would only have moved the problem, because the output had two valid shapes:</p>

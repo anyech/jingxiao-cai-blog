@@ -35,7 +35,7 @@ sitemapLastmod: '2026-12-29'
 
     <p>But the digest had been saved. Collection and summarization had finished. Delivery was still unconfirmed. Running the whole job again would have produced a second digest, possibly a different one, and muddied the evidence.</p>
 
-    <p><strong>Keep the saved output and find out what happened to the send.</strong> Jump to <a href="#delivery-outcomes">what to do when it was delivered, was not delivered, or you cannot tell</a>.</p>
+    <p><strong>Keep the saved output and find out what happened to the send.</strong> Jump to <a href="#delivery-outcomes">what to do when it was delivered, was not delivered, or you cannot tell</a>. I did resend the digest in this incident, but this account does not show that the resend was safe.</p>
 
     <h2 id="failure-shape">What Pointed to Delivery</h2>
 
@@ -91,11 +91,11 @@ sitemapLastmod: '2026-12-29'
     <h2>Check in This Order</h2>
 
     <ol>
-        <li><strong>Does the artifact exist and is it complete?</strong> If yes, preserve it and recover from it.</li>
+        <li><strong>Is there a complete digest for this run and reporting period?</strong> If yes, preserve it and recover from it. If it is missing or stale, check the run before rebuilding.</li>
         <li><strong>Did delivery complete?</strong> Do not infer success from generation logs or from the job reaching its final step.</li>
         <li><strong>Are neighboring jobs affected?</strong> If unrelated sends are also flaky, suspect the shared delivery service before rewriting local config.</li>
         <li><strong>Is the external provider healthy?</strong> A short message-send incident can look like a local regression if you only read your own logs.</li>
-        <li><strong>Can you replay safely?</strong> Require a definitive rejection, no attempt still in flight, and authorization for the original destination. If any of these is unknown, do not resend.</li>
+        <li><strong>Can you replay safely?</strong> Require a definitive rejection, no other successful or pending send of this run's digest, and authorization for the original destination. If any of these is unknown, do not resend.</li>
     </ol>
 
     <h2 id="delivery-outcomes">Before You Replay: Three Delivery Outcomes</h2>
@@ -114,16 +114,16 @@ sitemapLastmod: '2026-12-29'
             </tr>
             <tr>
                 <td><strong>Confirmed not delivered</strong></td>
-                <td>Look for a definitive rejection for that attempt with no send still in flight. Only then retry the saved output once, with authorization, to the original destination.</td>
+                <td>This needs both a definitive rejection of the attempt and no other successful or pending send of this run's digest to that destination. A timeout or a missing receipt is not a rejection. Only then retry the saved output once, with authorization, to the original destination.</td>
             </tr>
             <tr>
                 <td><strong>Unknown</strong></td>
-                <td>Keep it pending. Inspect the destination and any receipts. Do not blindly resend.</td>
+                <td>Keep it pending. Inspect the destination and any receipts. Do not blindly resend. If you still cannot tell, hand the decision to the person responsible. Waiting longer does not prove that nothing was sent.</td>
             </tr>
         </tbody>
     </table>
 
-    <p>A missing local receipt does not prove the send failed. A saved report means you need not generate it again; only delivery evidence tells you whether a send is still owed. Give one owner the job of reporting the result to the recorded destination.</p>
+    <p>A missing local receipt does not prove the send failed. A complete report saved for this run means you need not generate it again; only delivery evidence tells you whether a send is still owed. Give one owner the job of settling this send and recording the outcome. Recording it is not a reason to send the digest again.</p>
 
     <p>A message you cannot see yet may still arrive. If you cannot rule that out, treat the outcome as unknown. Saving the output and checking before a retry does not give you exactly-once delivery.</p>
 
@@ -145,7 +145,7 @@ sitemapLastmod: '2026-12-29'
             </tr>
             <tr>
                 <td>Patch local config during the incident.</td>
-                <td>Fixes the wrong layer when the shared provider is briefly unhealthy.</td>
+                <td>May fix the wrong layer if the shared provider is briefly unhealthy.</td>
                 <td>Check provider health and other delivery jobs first.</td>
             </tr>
             <tr>
@@ -156,7 +156,7 @@ sitemapLastmod: '2026-12-29'
         </tbody>
     </table>
 
-    <p>The saved digest was sent again in this incident. The account here does not establish that the first send had been ruled out or that no attempt was still in flight. Do not copy the replay on that evidence alone. With an unknown outcome, keep the report and reconcile delivery first. Reopen the investigation if the same failure repeats outside a known external incident.</p>
+    <p>The saved digest was sent again in this incident. The account here does not establish that the first send had been ruled out or that no attempt was still in flight. It also does not record whether a duplicate arrived. Do not copy the replay on that evidence alone. With an unknown outcome, keep the report and reconcile delivery first. Reopen the investigation if the same failure repeats outside a known external incident.</p>
 
     <h2>When the Output Is a Chat Answer</h2>
 

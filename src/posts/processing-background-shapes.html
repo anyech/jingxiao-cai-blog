@@ -1,7 +1,7 @@
 ---
 layout: post.njk
 permalink: 'processing-background-shapes.html'
-title: 'Processing Background Shapes: From Radar Signals to Distributed ML Runtime Systems'
+title: 'What Radar Signal Processing Taught Me About Distributed ML Runtimes'
 slug: 'processing-background-shapes'
 description: 'How questions from my PhD in radar signal processing, about noise, latency, and limited compute, carry into my work on distributed ML runtime systems.'
 summary: 'How questions from my PhD in radar signal processing, about noise, latency, and limited compute, carry into my work on distributed ML runtime systems.'
@@ -18,7 +18,7 @@ inSitemap: false
 <a href="/jingxiao-cai-blog/" class="home-link">← Back to Blog</a>
 
 <div class="post">
-  <h1>Processing Background Shapes: From Radar Signals to Distributed ML Runtime Systems</h1>
+  <h1>What Radar Signal Processing Taught Me About Distributed ML Runtimes</h1>
   <p class="date">February 19, 2026 | Updated December 29, 2026</p>
   <p class="categories">Categories: ml, runtime-systems, career, radar, signal-processing</p>
 
@@ -28,7 +28,7 @@ inSitemap: false
 
   <p>The link is a question: <strong>how do you get something useful out of noisy data, on time, with limited compute?</strong></p>
 
-  <p><strong>Skim guide:</strong> <a href="#adaptive-sampling-to-computation">how adaptive sampling shapes the questions I ask about training</a>, or <a href="#what-transfers">what I think transfers, and how far</a>.</p>
+  <p><strong>Skim guide:</strong> <a href="#adaptive-sampling-to-computation">how adaptive sampling shapes the questions I ask about training</a>, or <a href="#what-transfers">what I think transfers as an analogy, and what still needs testing</a>.</p>
 
   <h2 id="shared-problem">The problem I started with</h2>
   <p>My dissertation at the University of Oklahoma focused on adaptive sampling for radar systems, specifically detecting turbulence in atmospheric conditions.</p>
@@ -53,15 +53,15 @@ inSitemap: false
     </tr>
   </table>
 
-  <p><strong>This is an analogy.</strong> It suggests what to ask. This post does not show a shared algorithm or an experiment.</p>
+  <p><strong>This is an analogy.</strong> It suggests what to ask. This post does not show a shared algorithm or an experiment. Before reducing communication, ask whether workers agree with each other; each one being stable on its own is not enough.</p>
 
   <h2 id="latency-and-copies">Latency and unnecessary copies</h2>
   <p>In radar work we tried to minimize processing latency, because by the time you have fully processed a return, the aircraft has moved. Training loops have their own version of that urgency.</p>
   <p>Data that is copied from disk to memory, on to a GPU, and back to a CPU for aggregation can pay for each buffer in latency and memory pressure. One of my proudest contributions at Oracle was implementing zero-copy protocols for ML training data transfer.</p>
-  <p>Using ideas similar to radar's pipelined processing, we implemented direct memory transfer paths that eliminate intermediate buffering. The goal was lower memory overhead and better throughput for large-scale Dask+ML workloads. This post gives no baseline or measurement method, so it does not quantify the gain.</p>
+  <p>Using ideas similar to radar's pipelined processing, we implemented direct memory transfer paths that eliminate intermediate buffering. Zero-copy here refers to those transfer paths, not necessarily the whole pipeline. The goal was lower memory overhead and better throughput for large-scale Dask+ML workloads. This post gives no baseline or measurement method, so it does not quantify the gain.</p>
 
   <h2 id="reliability">Reliability is part of the design</h2>
-  <p>Radar systems work under strict real-time constraints: there is no “retry later” when detecting aircraft. Working on FedRAMP-authorized systems, I found that radar's habits of redundant computation paths, graceful degradation, and comprehensive logging translated well. Reliability cannot be an afterthought there.</p>
+  <p>Radar systems work under strict real-time constraints: there is no “retry later” when detecting aircraft. Working on FedRAMP-authorized systems, I found that radar's habits of redundant computation paths, graceful degradation, and comprehensive logging translated well. Reliability cannot be an afterthought there. The habits are what I carried over, not a rule that nothing can be retried, and logging more is no reason to record sensitive data.</p>
 
   <h2 id="what-transfers">What transfers, and what to check</h2>
   <p>The PhD gave me more than specific techniques. It built intuition for:</p>
@@ -82,7 +82,7 @@ inSitemap: false
     <ul>
       <li><a href="/jingxiao-cai-blog/troubleshooting-ai-agent-skills.html">Troubleshooting AI Agent Skills: A Debugging Story</a></li>
       <li><a href="/jingxiao-cai-blog/onedrive-multcloud-story.html">Getting OneDrive Working with Self-Hosted AI Agents</a></li>
-      <li><a href="/jingxiao-cai-blog/google-api-setup-guide.html">Setting Up Google APIs for Self-Hosted AI Agents</a></li>
+      <li><a href="/jingxiao-cai-blog/google-api-setup-guide.html">Which Google Permissions Does a Calendar Reminder Need?</a></li>
     </ul>
   </div>
 

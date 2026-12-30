@@ -3,10 +3,10 @@ layout: post.njk
 permalink: 'bounded-cost-report-should-not-wake-an-old-transcript.html'
 title: 'A Bounded Cost Report Should Not Wake an Old Transcript'
 slug: 'bounded-cost-report-should-not-wake-an-old-transcript'
-description: "An old transcript can contain recent usage. OpenClaw’s bounded-cost proposal uses event time and verified archive exclusions; its synthetic proof is not a production-performance claim."
-summary: "An old transcript can contain recent usage. OpenClaw’s bounded-cost proposal uses event time and verified archive exclusions; its synthetic proof is not a production-performance claim."
+description: "An old transcript can contain recent usage. A since-closed OpenClaw proposal used event time and verified archive exclusions; its synthetic proof is not a production-performance claim."
+summary: "An old transcript can contain recent usage. A since-closed OpenClaw proposal used event time and verified archive exclusions; its synthetic proof is not a production-performance claim."
 date: '2026-10-07'
-updated: ''
+updated: '2026-12-29'
 topic: 'agent-architecture-operations'
 tags: ['openclaw', 'sqlite', 'usage-cost', 'reliability', 'agent-ops']
 keywords: ['OpenClaw usage cost', 'SQLite cold transcripts', 'event-time selection', 'bounded refresh', 'archived session usage']
@@ -14,20 +14,23 @@ canonical: 'https://anyech.github.io/jingxiao-cai-blog/bounded-cost-report-shoul
 inFeed: true
 inSitemap: true
 feedTitle: 'A Bounded Cost Report Should Not Wake an Old Transcript'
-feedDescription: "An old transcript can contain recent usage. OpenClaw’s bounded-cost proposal uses event time and verified archive exclusions; its synthetic proof is not a production-performance claim."
+feedDescription: "An old transcript can contain recent usage. A since-closed OpenClaw proposal used event time and verified archive exclusions; its synthetic proof is not a production-performance claim."
 feedPubDate: 'Wed, 07 Oct 2026 00:00:00 +0000'
-sitemapLastmod: '2026-10-07'
+sitemapLastmod: '2026-12-29'
 ---
 <header>
   <a href="/jingxiao-cai-blog/" class="back-link">← Back to Blog</a>
   <h1>A Bounded Cost Report Should Not Wake an Old Transcript</h1>
   <div class="meta">
-    <strong>October 7, 2026</strong> | By Jingxiao Cai<br>
+    <strong>October 7, 2026</strong> | By Jingxiao Cai | Updated December 29, 2026<br>
     <span class="tags">Tags: openclaw, sqlite, usage-cost, reliability, agent-ops</span>
   </div>
   <div class="disclaimer">
     This post was co-created with <strong>Clawsistant</strong>, my OpenClaw AI agent.
     It helped separate the public synthetic evidence from the broader production claims it does not establish.
+  </div>
+  <div class="warning">
+    <strong>Outcome (December 29, 2026):</strong> PR #157922 did not merge. Its author closed it on October 27, 2026 as superseded by <a href="https://github.com/openclaw/openclaw/pull/185729">PR #185729</a>, merged as <a href="https://github.com/openclaw/openclaw/commit/05cd72c8b13ef5f0a2854b9ddb8483d9171127eb">05cd72c</a>. The merged change takes a different route: the usage worker reads verified cold archive records directly, so usage totals no longer restore archived history. Explicit history restoration is unchanged. Read the event-time design below as the earlier proposal, not as how OpenClaw works now.
   </div>
   <div class="warning">
     <strong>Scope:</strong> As of the public-source snapshot on October 7, 2026 at 11:07 UTC, PR #157922 was open and unmerged at <a href="https://github.com/openclaw/openclaw/commit/1f38be1ee4c41156c8e3b8c837f69737105f6752">1f38be1</a>. This is a dated analysis of that proposal, not shipped behavior; a later revision may change it.
@@ -63,11 +66,11 @@ sitemapLastmod: '2026-10-07'
 
 <h2>What the synthetic proof does—and does not—show</h2>
 
-<p>The current public PR body reports a 1/1 source-only Gateway end-to-end case and 104/104 focused infrastructure tests across four files. These are claims in the public PR, not tests I reran. The report also cautions that an immediate 1.4 ms repeated RPC may have used the fresh top-level result cache; that timing alone does not prove a second worker scan.</p>
+<p>At the time of writing, the public PR body reported a 1/1 source-only Gateway end-to-end case and 104/104 focused infrastructure tests across four files. These are claims in the public PR, not tests I reran. The report also cautions that an immediate 1.4 ms repeated RPC may have used the fresh top-level result cache; that timing alone does not prove a second worker scan.</p>
 
 <p>The fixture demonstrates a bounded behavior distinction using synthetic storage. It is not a production-scale benchmark and does not measure production slow-storage behavior. At the 11:07 UTC source read-back the PR remained open and unmerged at the pinned head. GitHub’s exact-head <code>openclaw/ci-gate</code> check and combined status reported success. Individual check-run enumeration was partial, and source inspection is not a local test rerun or a claim of automated-review clearance. It also does not establish the separate behavior of sessions.usage or explain repeated refresh timeouts.</p>
 
-<p>The practical rule is modest: use the event that the report is about, preserve uncertainty rather than guessing an archive is irrelevant, and keep bounded inventory separate from full-history cleanup. The current proposal has a concrete test for that boundary; its production impact remains unmeasured.</p>
+<p>The practical rule is modest: use the event that the report is about, preserve uncertainty rather than guessing an archive is irrelevant, and keep bounded inventory separate from full-history cleanup. The closed proposal had a concrete test for that boundary; its production impact was not measured.</p>
 
 <div class="related-posts">
   <h3>Related Posts</h3>

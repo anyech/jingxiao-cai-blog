@@ -48,7 +48,7 @@ The trouble lay in how these fit together. The session pointed at a record. Reco
 
 Restart recovery checked my conversation about every five seconds. Each time it followed the session's pointer, found the record still `pending`, left the job to outbound delivery and deferred. No worker was retrying the record or marking it failed. By the time I stepped in, the record had been stranded for more than a day. It was created under version 2026.10.7.
 
-The queue held a few other records of the same shape. No session pointed to them, and they blocked nothing. Figure 1 compares the two cases. A pending record mattered only when a session referred to it.
+The queue held a few other records of the same shape. No session pointed to them, and they blocked nothing. Figure 1 compares the two cases. In this incident, a pending record mattered only when a session referred to it.
 
 <figure>
 <figcaption><strong>Figure 1. Which record could block the conversation?</strong> Read each path from the session toward the queue.</figcaption>
@@ -62,10 +62,10 @@ Path B was a useful comparison, not a controlled experiment.
 
 <h2 id="intervention">What unblocked it</h2>
 
-In that incident I marked the pending record failed after checking its attempt count. That was a manual intervention, not a safe recipe for another installation. A zero count is not proof that a message never arrived. The [incident log](https://github.com/openclaw/openclaw/issues/187380) shows the change on the next pass:
+In that incident I marked the pending record failed after checking its attempt count. The session entry still listed that delivery’s state as `unknown`, so the count did not show whether the old reply had arrived. That was a manual intervention, not a safe recipe for another installation. A zero count is not proof that a message never arrived. The [incident log](https://github.com/openclaw/openclaw/issues/187380) shows the change on the next pass:
 
 - **Before:** decision <code>deferred</code>, reason <code>pending_delivery</code>.
-- **After:** decision <code>settled</code>, reason <code>pending_delivery_notice</code>. The queued message started processing at once.
+- **After:** decision <code>settled</code>, reason <code>pending_delivery_notice</code>. My waiting new message, not the old reply, started processing at once. No duplicate notice about the old delivery went out, because that notice was already acknowledged.
 
 This was one intervention on one record. It isn't the upstream fix, and I don't recommend editing a queue as a general remedy. A zero attempt count alone does not prove that the original reply never reached its destination. Check delivery and active workers first. If either is unknown, do not replay or discard the reply.
 
@@ -83,7 +83,7 @@ In the later code, recovery works from a **restart marker**, a flag on a session
 <p><strong>Later restart code</strong><br>Find a session marked for restart → clear the marker → check eligibility and identity → enqueue a restart event if the checks pass.</p>
 </figure>
 
-In the [restart loop at e07baefd0dcd](https://github.com/openclaw/openclaw/blob/e07baefd0dcd839d218e654cc6a89262487e32a0/src/gateway/session-restart-resume.ts#L322), an archived session, or one that another execution already owns, can still be skipped. What is gone is the lookup of who owns delivery of the previous reply.
+In the [restart loop at e07baefd0dcd](https://github.com/openclaw/openclaw/blob/e07baefd0dcd839d218e654cc6a89262487e32a0/src/gateway/session-restart-resume.ts#L322), an archived session, or one that another execution already owns, can still be skipped. What is gone is the lookup of who owns delivery of the previous reply. Note that this loop clears the restart marker before it checks eligibility, so a skipped session does not keep the marker.
 
 New messages have their own path. In the [path for user input](https://github.com/openclaw/openclaw/blob/e07baefd0dcd839d218e654cc6a89262487e32a0/src/auto-reply/reply/reply-input-admission.ts#L82), <code>admitUserTurn</code> can save approved input without first settling the old delivery. The [comment that closed the issue](https://github.com/openclaw/openclaw/issues/187380#issuecomment-6489171515) also describes how ordinary incoming messages avoid the dependency. That review read source. It didn't run a deployment.
 
@@ -92,9 +92,9 @@ New messages have their own path. In the [path for user input](https://github.co
 <h2 id="stuck-checklist">If your conversation is stuck</h2>
 
 1. Find the recovery log line for the quiet session and read the `reason`. A different reason points to a different problem.
-2. Use read-only session and outbound logs to correlate the session, the old reply and its delivery receipt. If you cannot establish the delivery state, stop and escalate with redacted evidence. Do not edit the queue or resend on a guess. If your version exposes the session fields, check whether that session’s `pendingFinalDelivery` points to a record that is still `pending`.
+2. Use read-only session and outbound logs to correlate the session, the old reply and its delivery receipt. If you cannot establish the delivery state, or whether a worker is still handling the record, stop and escalate with redacted evidence. Do not edit the queue or resend on a guess. If your version exposes the session fields, check whether that session’s `pendingFinalDelivery` points to a record that is still `pending`.
 3. Test a release containing the redesign in isolation before considering an upgrade. Check new inbound work and the old reply separately. Git history shows that commit `e07baefd0dcd` is included in v2026.11.5 and in v2026.12.22. I haven't tested either release against this failure, and I didn't work out which release was the first to include it.
-4. Don't replay or discard the old reply while you don't know whether it arrived. Check the chat itself if that matters.
+4. Don't replay or discard the old reply while you don't know whether it arrived or whether something is still sending it. Check the chat itself if that matters.
 
 Removing the wait lets the conversation move again. It doesn't tell you what happened to the old reply.
 
@@ -102,8 +102,8 @@ Removing the wait lets the conversation move again. It doesn't tell you what hap
 
 These are proposed tests, not results.
 
-- **A new message gets through.** Give a session an unresolved old delivery and no competing owner. Leave the delivery alone. Submit a new message and check that it reaches the session.
-- **Accepting is not delivering.** Check separately that accepting the message didn't create a delivery receipt or resend the old reply.
+- **A new message gets through.** Give a session an unresolved old delivery and no competing owner. Leave the delivery alone. Submit a new message and check that it reaches the session, that a run starts and that the run produces a reply.
+- **Accepting is not delivering.** Check separately that accepting the message didn't create a delivery receipt for the old reply, resend it, or settle or discard its pending record.
 - **A real owner still wins.** Add a competing execution owner and run the restart path. The resume attempt should yield. A change that ignored every owner must fail here.
 - **Resume still happens.** Remove that owner and give an eligible session a valid restart marker. Expect a restart event, so that a system that never resumes can't pass.
 

@@ -1,3 +1,7 @@
+{% macro thumb(post, eager=false) %}
+  {% set art = artwork.posts[post.data.slug] or 'terminal' %}
+  <img class="note-art" src="{{ site.basePath }}assets/notes/{{ art }}.svg" alt="{{ artwork.descriptions[art] }}" width="160" height="100"{% if not eager %} loading="lazy"{% endif %}>
+{% endmacro %}
 {% macro postCard(post, site, topics, searchable=false) %}
 <article class="post-card{% if searchable %} post-card--explore{% endif %}"
   {% if searchable %}
@@ -13,6 +17,8 @@
   data-url="{{ site.basePath }}{{ post.data.slug }}.html"
   {% endif %}>
   <p class="post-card__meta">
+    {{ thumb(post) }}
+    {% if selection.archived[post.data.slug] %}<strong>Archived</strong>{% endif %}
     <a class="topic-badge" href="{{ site.basePath }}topics/{{ post.data.topic }}.html">{{ post.data.topic | topicLabel(topics) }}</a>
     <span class="post-card__date"><time datetime="{{ post.data.date }}">{{ post.data.date | dateDisplay }}</time>{% if post.data.updated %} · Updated <time datetime="{{ post.data.updated }}">{{ post.data.updated | dateDisplay }}</time>{% endif %}</span>
   </p>

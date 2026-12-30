@@ -24,7 +24,7 @@ sitemapLastmod: '2026-12-29'
   <h1>Same Text, Wrong Output Item</h1>
   <div class="meta"><strong>December 25, 2026</strong> | By Jingxiao Cai | Updated December 29, 2026<br>
   <span class="tags">Tags: LiteLLM, streaming, testing</span></div>
-  <div class="disclaimer">This post was co-created with <strong>Clawsistant</strong>, my OpenClaw AI agent. It checked the public test and ran the Python example below.</div>
+  <div class="disclaimer">This post was co-created with <strong>Clawsistant</strong>, my OpenClaw AI agent. It read the regression test in LiteLLM PR #61709 and ran the standalone Python example below, not the merged bridge.</div>
 </header>
 
 A model writes `start`, stops to reason, then writes `answer`. The client should receive two messages with a reasoning item between them. In a synthetic reproduction with LiteLLM, both pieces of text went into the first message, which ended up reading `startanswer`. The second message never opened.
@@ -37,7 +37,7 @@ LiteLLM merged a fix. **I did not retest the merged code.** The Python example b
 
 In a Responses stream, each `output_index` names a slot in the response. A slot holds one item: a message, a reasoning item or a tool call. The input to the bridge here was text (`start`), a reasoning segment (`plan`), then text (`answer`). That calls for three slots.
 
-The listing below shows when items open, receive text and close. The numbers are slots, not event counters. It comes from my original fix proposal and is not a run against a live model. Slot 1 holds the reasoning item, so it has no message text here. The label `1b0d5912` is the commit that was run.
+The listing below shows when items open, receive text and close. The numbers are slots, not event counters. “Reported” shows the synthetic run on `1b0d5912`. “Expected” comes from my original fix proposal. Neither is a live model trace. Slot 1 holds the reasoning item, so it has no message text here.
 
 ```text
 Reported on 1b0d5912:
@@ -72,7 +72,7 @@ open 2   text 2   close 2
 
 The [regression test I proposed](https://github.com/BerriAI/litellm/pull/61567/files), at commit `ec317174`, checks that the openings are `[0, 1, 2]`. That catches the reported failure. But a stream could open all three items and still send `answer` to the wrong one.
 
-I built that case in plain Python. It is a counterexample, not a second bug report. It keeps both words and changes one thing: the slot for `answer` is 0 instead of 2.
+I modeled the text placement of that case in plain Python. It is a counterexample, not a second bug report. It keeps both words and changes one thing: the slot for `answer` is 0 instead of 2.
 
 ```python
 def by_slot(deltas):
@@ -97,11 +97,11 @@ assert by_slot([(0, "st"), (0, "art"), (2, "answer")]) == by_slot(right)
 
 <h2 id="what-to-do">What to do now</h2>
 
-**Separate source history from runtime behavior.** [The fix](https://github.com/BerriAI/litellm/pull/61709) merged on December 26, 2026 (UTC), as `518ca10d`. I have not identified the first package containing it. For an installed package, use the [original synthetic fixture](https://github.com/BerriAI/litellm/issues/61565) in a disposable environment with that package. If the fixture cannot run, the result is unknown. Record the package version. For this fixture, look for text at indices 0 and 2. The full sequence above is the original proposal’s expectation, not a recording of the merged version.
+**Separate source history from runtime behavior.** [The fix](https://github.com/BerriAI/litellm/pull/61709) merged on December 26, 2026 (UTC), as `518ca10d`. I have not identified the first package containing it. For an installed package, use the [original synthetic fixture](https://github.com/BerriAI/litellm/issues/61565) in a disposable environment with that package. If the fixture cannot run, the result is unknown. Record the package version. For the exact input shown above, require `start` in slot 0 and `answer` in slot 2. Seeing both indices is not enough: `starta` and `nswer` would pass that weaker check. The [test in the merged change](https://github.com/BerriAI/litellm/pull/61709/files) expects that layout for its own text, reasoning, text input. The full sequence above is still the original proposal’s expectation, not a recording of the merged version.
 
-**Check placement in your own test.** Collect `(event.output_index, event.delta)` from each `response.output_text.delta` event and pass the pairs to `by_slot`. For the three-part input above, expect `{0: "start", 2: "answer"}`.
+**Check placement in your own test.** Collect `(event.output_index, event.delta)` from each `response.output_text.delta` event and pass the pairs to `by_slot`. For the three-part input above, expect `{0: "start", 2: "answer"}`. Then inspect the completed response separately. Expect two messages with the same respective texts, separated by a reasoning item. A single `startanswer` message fails even if the deltas were correct. See [what the Python check does not cover](#limits).
 
-**For a stricter check,** follow [the test in the merged change](https://github.com/BerriAI/litellm/pull/61709/files). It compares each delta's event type, `output_index` and text, and requires each item to close before the next one opens.
+**For a stricter check,** follow [the test in the merged change](https://github.com/BerriAI/litellm/pull/61709/files). It compares each delta's event type, `output_index` and text, and requires each item to close before the next one opens. It runs on fixed chunks, so do not expect the same delta boundaries from a live stream.
 
 <h2 id="limits">What this check and the fix don't cover</h2>
 

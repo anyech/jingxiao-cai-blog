@@ -6,7 +6,7 @@ slug: 'gateway-restart-behavior-openclaw'
 description: 'OpenClaw config changes do not all behave the same. Some apply live, some restart the gateway, and later case studies show why rollback, health-monitor restarts, and state-store repair need explicit downtime control.'
 summary: 'Some OpenClaw config changes apply live. Others trigger gateway restarts. Updated with rollback, health-monitor, task-registry, and watchdog false-alarm lessons.'
 date: '2026-03-11'
-updated: '2026-06-02'
+updated: '2026-12-29'
 topic: 'openclaw-self-hosting'
 tags: ['openclaw', 'devops', 'ai-agents', 'configuration', 'gateway', 'reliability']
 keywords: ['OpenClaw gateway restart', 'OpenClaw config change behavior', 'config patch restart', 'OpenClaw auth profiles', 'OpenClaw plugins']
@@ -17,18 +17,19 @@ feedTitle: 'Gateway Restart Behavior: What OpenClaw Users Need to Know About Con
 feedDescription: 'Some OpenClaw config changes apply live. Others trigger gateway restarts. Updated with rollback, health-monitor, task-registry, and watchdog false-alarm lessons.'
 feedPubDate: 'Wed, 11 Mar 2026 00:00:00 +0000'
 sitemapPriority: '0.9'
-sitemapLastmod: '2026-06-02'
+sitemapLastmod: '2026-12-29'
 ---
 <header>
         <a href="/jingxiao-cai-blog/" class="back-link">← Back to Blog</a>
         <h1>Gateway Restart Behavior: What OpenClaw Users Need to Know About Config Changes</h1>
         <div class="meta">
-            <strong>March 11, 2026</strong> | By Jingxiao Cai | <strong>Updated June 2, 2026</strong><br>
+            <strong>March 11, 2026</strong> | By Jingxiao Cai | <strong>Updated December 29, 2026</strong><br>
             <span class="tags">Tags: openclaw, devops, ai-agents, configuration, gateway, reliability</span>
         </div>
         <div class="disclaimer">
             This post was co-created with <strong>Clawsistant</strong>, my OpenClaw AI agent. It helped reconstruct the restart timeline, cross-check local docs, and turn one mildly annoying surprise into a hopefully useful field guide.
         </div>
+        <div class="warning"><strong>Correction (December 29, 2026):</strong> The March 2026 version said that <code>config.patch</code>, <code>config.apply</code>, auth profile changes and plugin entry changes restart the gateway. Do not rely on that for a current install. The documentation shipped with OpenClaw 2026.12.23 says that in the default <code>hybrid</code> reload mode, hot-reloadable settings apply live whichever way you write them, and the gateway restarts only when a change requires it. The decision tables and checklist below are revised. The case studies remain records of the versions they name. Check the <a href="https://docs.openclaw.ai/gateway/configuration/hot-reload">current hot reload reference</a> before you act.</div>
         <div class="note"><strong>Follow-up (March–June 2026):</strong> I added a mixed-state upgrade case study, a Discord health-monitor restart-loop incident, a 2026.4.1 rollback case study, a task-registry restore-gap lesson, and a watchdog false-alarm note covering copy-first evidence, isolated repair validation, explicit offline control, and alert-surface honesty.</div>
     </header>
 
@@ -38,23 +39,24 @@ sitemapLastmod: '2026-06-02'
         <p>Not "the model is thinking" quiet. Not "Discord is slow" quiet. <strong>Infrastructure quiet.</strong></p>
         <p>A few seconds later, the gateway was back. No crash. No obvious failure. Just a restart that happened while work was in flight.</p>
         <p>The root cause turned out to be straightforward: <strong>some OpenClaw config changes trigger a gateway restart, and the restart may be deferred just long enough to confuse you.</strong></p>
-        <p>If you're editing auth profiles, plugin config, or other restart-sensitive settings, this is behavior you need to know before you learn it the annoying way.</p>
+        <p>If you edit gateway server settings, or any path you have not checked, know this behavior before you learn it the annoying way.</p>
 
         <div class="warning">
             <strong>Short version:</strong> OpenClaw config does <em>not</em> behave uniformly. Some changes are effectively live. Others require a gateway restart. Some restart paths are immediate, while others defer until in-flight work drains or a timeout is hit.
         </div>
 
         <h2>What the Docs Explicitly Say</h2>
-        <p>The local OpenClaw docs are pretty clear on the control-plane tools:</p>
+        <p>This section was rewritten on December 29, 2026 against the documentation shipped with OpenClaw 2026.12.23:</p>
         <ul>
-            <li><code>config.apply</code> = validate + write config + <strong>restart</strong> + wake</li>
-            <li><code>config.patch</code> = merge partial update + <strong>restart</strong> + wake</li>
+            <li>The gateway watches its config file and applies valid changes automatically. Invalid edits leave the running config in place.</li>
+            <li>In <code>hybrid</code> mode (the default), hot-reloadable settings apply live and other changes restart the gateway. In <code>off</code> mode, passive runtime changes wait for a manual restart.</li>
+            <li>A <code>config.patch</code> or <code>config.apply</code> response with <code>sentinel.payload.stats.requiresRestart: true</code> means a restart is needed, not complete. In <code>hybrid</code> mode the gateway handles it, so do not restart again.</li>
+            <li>Restart requests are coalesced, with a 30-second cooldown between restart cycles.</li>
         </ul>
-        <p>They also note that restart behavior is <strong>coalesced</strong>, with a <strong>30-second cooldown</strong> between restart cycles.</p>
-        <p>Plugin docs are equally direct: <strong>plugin config changes require a gateway restart.</strong></p>
         <p>That's the documented part. The part that catches people off guard is the <strong>user experience</strong> of that restart when it happens during an active session.</p>
 
         <h2>What It Looks Like in Practice</h2>
+        <p><strong>March 2026 observation, not current defaults:</strong> this is what I saw on the version I ran then.</p>
         <p>Here’s the observed pattern from a real restart-sensitive config change:</p>
 
         <div class="timeline">
@@ -75,6 +77,7 @@ sitemapLastmod: '2026-06-02'
         </blockquote>
 
         <h2>The 30-Second Drain Window</h2>
+        <p><strong>March 2026 observation:</strong> do not assume this timing on a current release.</p>
         <p>This is the part most likely to confuse users.</p>
         <p>When a restart-sensitive change lands, OpenClaw may <strong>defer</strong> the restart to let in-flight operations finish. That's good. But it also means you get a weird limbo period:</p>
         <ul>
@@ -90,47 +93,17 @@ sitemapLastmod: '2026-06-02'
         </div>
 
         <h2>Which Changes Tend to Trigger Restarts?</h2>
-        <p>Based on the docs and observed behavior, these are the buckets that deserve caution:</p>
+        <p>Current defaults for common changes, from the same documentation:</p>
 
         <table>
-            <thead>
-                <tr>
-                    <th>Change Type</th>
-                    <th>Typical Behavior</th>
-                    <th>Why</th>
-                </tr>
-            </thead>
+            <thead><tr><th>Change Type</th><th>Gateway restart?</th><th>What happens</th></tr></thead>
             <tbody>
-                <tr>
-                    <td><strong><code>config.apply</code></strong></td>
-                    <td>Restart + wake</td>
-                    <td>Full config write path explicitly restarts the gateway</td>
-                </tr>
-                <tr>
-                    <td><strong><code>config.patch</code></strong></td>
-                    <td>Restart + wake</td>
-                    <td>Partial config write still goes through restart-aware control plane</td>
-                </tr>
-                <tr>
-                    <td><strong><code>auth.profiles</code> / auth routing changes</strong></td>
-                    <td>Restart-sensitive</td>
-                    <td>Affects provider/auth wiring and model routing behavior</td>
-                </tr>
-                <tr>
-                    <td><strong><code>plugins.entries.*</code></strong></td>
-                    <td>Restart required</td>
-                    <td>Plugin load/config state is gateway-managed</td>
-                </tr>
-                <tr>
-                    <td><strong>Plugin/channel-related config</strong></td>
-                    <td>Usually restart-sensitive</td>
-                    <td>Changes runtime wiring, manifests, or loaded integrations</td>
-                </tr>
-                <tr>
-                    <td><strong>Cron payload edits via cron tools</strong></td>
-                    <td>Usually no gateway restart</td>
-                    <td>You're updating job data, not gateway wiring</td>
-                </tr>
+                <tr><td><strong><code>auth.profiles</code>, <code>auth.order</code>, <code>agents</code>, <code>models</code></strong></td><td>No</td><td>Hot-applies</td></tr>
+                <tr><td><strong><code>plugins.entries.*</code></strong></td><td>No, by default</td><td>The affected plugin is reloaded; a plugin's own policy can require a restart</td></tr>
+                <tr><td><strong><code>channels.*</code></strong></td><td>Depends on the setting</td><td>A channel may restart while the gateway stays up</td></tr>
+                <tr><td><strong><code>cron</code>, <code>hooks</code></strong></td><td>No</td><td>The owning subsystem reloads</td></tr>
+                <tr><td><strong><code>gateway.port</code>, <code>gateway.bind</code>, auth mode, TLS settings</strong></td><td>Yes</td><td>Automatic in <code>hybrid</code> mode</td></tr>
+                <tr><td><strong>A path no reload rule matches</strong></td><td>Yes</td><td>Unmatched paths require a restart</td></tr>
             </tbody>
         </table>
 
@@ -148,7 +121,7 @@ sitemapLastmod: '2026-06-02'
         <h2>What I Recommend Instead</h2>
 
         <h3>1. Treat restart-sensitive edits like deployments</h3>
-        <p>If you're touching auth profiles, plugin entries, or any config path that changes gateway wiring, mentally classify it as a deployment event, not a casual edit.</p>
+        <p>If you're touching gateway server settings, or a path the reload table does not cover, mentally classify it as a deployment event, not a casual edit.</p>
 
         <h3>2. Batch related changes</h3>
         <p>Don't drip-feed five tiny config edits one after another. The docs explicitly mention coalesced pending restarts and restart cooldown behavior. Use that signal correctly: batch changes, then restart once.</p>
@@ -177,39 +150,14 @@ Let's do it after this turn finishes.</code></pre>
         <h2>A Practical Decision Table</h2>
 
         <table>
-            <thead>
-                <tr>
-                    <th>If you're changing…</th>
-                    <th>Assume restart?</th>
-                    <th>Best move</th>
-                </tr>
-            </thead>
+            <thead><tr><th>If you're changing…</th><th>Assume restart?</th><th>Best move</th></tr></thead>
             <tbody>
-                <tr>
-                    <td>Plugin entries or plugin wiring</td>
-                    <td>Yes</td>
-                    <td>Batch edits, schedule restart consciously</td>
-                </tr>
-                <tr>
-                    <td>Auth profiles / provider routing config</td>
-                    <td>Yes</td>
-                    <td>Avoid doing it mid-session</td>
-                </tr>
-                <tr>
-                    <td>Full config replacement</td>
-                    <td>Absolutely yes</td>
-                    <td>Backup first, then apply once</td>
-                </tr>
-                <tr>
-                    <td>Cron job message/prompt updates</td>
-                    <td>Usually no</td>
-                    <td>Use cron tooling directly</td>
-                </tr>
-                <tr>
-                    <td>Unsure whether a field is restart-sensitive</td>
-                    <td>Act like maybe</td>
-                    <td>Check docs/schema first, then proceed</td>
-                </tr>
+                <tr><td>Plugin entries or plugin wiring</td><td>Not by default</td><td>Expect a plugin reload, then verify the plugin</td></tr>
+                <tr><td>Auth profiles / model routing</td><td>No</td><td>Verify on the next turn</td></tr>
+                <tr><td>Gateway port, bind, auth mode or TLS settings</td><td>Yes</td><td>Schedule it and warn people first</td></tr>
+                <tr><td>Full config replacement</td><td>Depends on which paths change</td><td>Back up first, then check the response for <code>requiresRestart</code></td></tr>
+                <tr><td>Cron job message/prompt updates</td><td>No</td><td>Use cron tooling directly</td></tr>
+                <tr><td>Unsure whether a field is restart-sensitive</td><td>Act like maybe</td><td>Check the reload reference for your version</td></tr>
             </tbody>
         </table>
 
@@ -333,7 +281,7 @@ Let's do it after this turn finishes.</code></pre>
             <li>If a watchdog fired, have I separated the monitored system state from wrapper/alert-surface behavior?</li>
             <li>Have I checked for legacy plugin configuration that may no longer match the target version?</li>
             <li>Do I need <code>config.patch</code> rather than <code>config.apply</code>?</li>
-            <li>Have I warned the human that a restart is coming?</li>
+            <li>If this change needs a restart, have I warned the human?</li>
             <li>Do I know what I'll verify after the gateway comes back?</li>
         </ol>
 

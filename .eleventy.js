@@ -141,6 +141,8 @@ module.exports = function(eleventyConfig) {
         || String(a.data.title || '').localeCompare(String(b.data.title || ''))
         || String(a.data.slug || '').localeCompare(String(b.data.slug || '')));
   });
+  const { archived } = require('./src/_data/selection.json');
+  eleventyConfig.addFilter('currentPosts', posts => posts.filter(post => !archived[post.data.slug]));
   eleventyConfig.addFilter('dateDisplay', function(value) {
     if (!value) return '';
     const d = new Date(String(value) + 'T00:00:00Z');

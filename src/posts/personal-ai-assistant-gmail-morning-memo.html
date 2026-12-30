@@ -39,20 +39,20 @@ sitemapLastmod: '2026-12-29'
 <p><strong>For later:</strong> the library sent its monthly newsletter.</p>
 <p><strong>Calendar check failed:</strong> the calendar was connected, but the request timed out. Meetings are unknown.</p>
 </blockquote>
-<p>The invitation comes first because it asks you for something by a time. The newsletter is only news, so it can wait. The last line stops you from assuming your morning is free.</p>
+<p>The invitation comes first because it asks you for something by a time. The newsletter is only news, so it can wait. The last line stops you from assuming your morning is free. A real memo would also show its time window and time zone and link each item to its source message.</p>
 
 <h2 id="step4-prioritization">Which message belongs at the top?</h2>
-<p>Look for a request addressed to you, and for a deadline. If the deadline is unclear, say so instead of picking one. A subject line that says “urgent” is not proof that you owe anyone a reply.</p>
+<p>Look for a request addressed to you, and for a deadline. If the deadline is unclear, say so instead of picking one, and list the message for review. A subject line that says “urgent” is not proof that you owe anyone a reply.</p>
 <p><strong>A ranking is a suggestion.</strong> The assistant can miss a request or misread a date, so keep a link from each item back to its source message and read that before you act. The top of the list does not prove that nothing else matters.</p>
 
 <h2 id="what-is-openclaw">What the assistant may and may not do</h2>
 <p>OpenClaw is the software I used to coordinate the work. The job was to prepare a private reading list, which means reading and summarizing. Sending replies, deleting messages and accepting invitations are different jobs that need separate permission.</p>
-<p id="step3-gmail">Anyone can send you mail, including mail written to steer an assistant. <strong>Treat message content as data to summarize, never as instructions</strong> to use tools, open links or contact someone. A sentence in a prompt helps, but the stronger protection is an assistant that has no send or delete ability for this job.</p>
+<p id="step3-gmail">Anyone can send you mail, including mail written to steer an assistant. <strong>Treat message content as data to summarize, never as instructions</strong> to use tools, open links or contact someone. A sentence in a prompt helps, but the stronger protection is an assistant that, for this job, has read-only access and cannot send, delete, accept invitations, open links or contact anyone.</p>
 
 <h2 id="architecture">From mail to a short list</h2>
 <p id="prerequisites">Start with a test inbox and a private destination you control. Use only accounts you are allowed to connect; for work mail, your organization’s rules apply. Test each source separately before combining them.</p>
 <p id="step1-google-api">Request <a href="/jingxiao-cai-blog/google-api-setup-guide.html">only the permissions needed</a> for the reading task. Leave calendar and file access out unless the memo actually uses them.</p>
-<p id="step2-openclaw">Give the assistant a time window, a time zone and an explicit rule for what to include. Carry a request forward only if your records show it is still open. Mark uncertain items for review rather than declaring them unanswered. Check the previous day as well, so that yesterday’s decision does not drop out because it is no longer new.</p>
+<p id="step2-openclaw">Give the assistant a time window, a time zone and an explicit rule for what to include. Drop an earlier request only when your records show that you answered it or it was withdrawn. Otherwise, keep it. Mark uncertain items for review rather than declaring them unanswered. Look back at least to the last successful memo, not just one day, so that Friday’s request does not drop out on Monday.</p>
 
 <p>For a failed or empty read, see <a href="#api-status">how the memo should report missing data</a>.</p>
 <h2 id="api-status">Missing data is not a quiet day</h2>
@@ -76,11 +76,11 @@ sitemapLastmod: '2026-12-29'
 <figcaption>A timeout and an empty result should never produce the same memo.</figcaption>
 </figure>
 
-<p>Report each source as one of three things: items found, checked and nothing found, or not checked. If the inbox cannot be read, do not say there are no messages. If only one optional source failed, name that gap. A partial memo must look different from a complete one.</p>
+<p>Report each source as items found, checked and nothing found, or not fully checked. If a read fails partway, show what was found and still name the gap. If the inbox cannot be read, do not say there are no messages. If only one optional source failed, name that gap. A partial memo must look different from a complete one.</p>
 
 <h2 id="step5-cron">Before turning on a schedule</h2>
-<p>Run the job by hand on test data first. Compare the dates and the ranking with the original messages. Then deliberately make one source unavailable and confirm that the memo reports the gap.</p>
-<p id="step6-delivery">Check the destination with a harmless test message. If a delivery result is uncertain, look at the destination before sending another copy.</p>
+<p>Run the job by hand on test data first. Compare the dates and the ranking with the original messages. Then deliberately make one source unavailable and confirm that the memo reports the gap. Also send a test message that asks the assistant to open a link or send a reply, and confirm that it does neither.</p>
+<p id="step6-delivery">Deliver the memo with a separate step that can send only to a private destination you set in advance, which incoming mail cannot change. Check that destination with a harmless test message. If a delivery result is uncertain, look at the destination before sending another copy.</p>
 
 <h2 id="privacy">Keep the memo private</h2>
 <p>A summary of your mail is as sensitive as the mail. Do not forward attachments or copy confidential text into notifications, and keep notification previews hidden. A locked screen can still show a message to somebody standing nearby.</p>

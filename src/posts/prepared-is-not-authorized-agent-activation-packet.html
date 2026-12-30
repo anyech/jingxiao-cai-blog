@@ -31,7 +31,7 @@ sitemapLastmod: '2026-12-29'
 </header>
 
 <main>
-    <p>Suppose an agent has edited a scheduled job, the tests pass, and it reports: "The package is ready; should I run it?" You cannot tell from that sentence which system would change, what "run" includes, or how to get back.</p>
+    <p>Suppose an agent has edited a local copy of a scheduled job, the tests pass, and it reports: "The package is ready; should I run it?" You cannot tell from that sentence which system would change, what "run" includes, or how to get back.</p>
 
     <p>Before an agent changes anything live, it should stop, list the target, the action, the evidence and the way back, and wait for your explicit yes. I call that list an <em>activation packet</em>.</p>
 
@@ -105,12 +105,22 @@ sitemapLastmod: '2026-12-29'
             <tr>
                 <td><strong>Activation approved</strong></td>
                 <td>The exact target and activation verb are covered by explicit current approval or scoped standing authority.</td>
-                <td>activate</td>
+                <td>recheck the baseline, then activate</td>
             </tr>
             <tr>
                 <td><strong>Activated</strong></td>
                 <td>The live change happened and now needs post-activation verification.</td>
                 <td>verify, rollback or contain if needed</td>
+            </tr>
+            <tr>
+                <td><strong>Uncertain</strong></td>
+                <td>The action may have been sent, but there is no read-back.</td>
+                <td>check the external system; never resend automatically</td>
+            </tr>
+            <tr>
+                <td><strong>Failed</strong></td>
+                <td>The change ran, but verification did not pass.</td>
+                <td>stop, or rollback or contain within what was approved</td>
             </tr>
             <tr>
                 <td><strong>Verified</strong></td>
@@ -123,7 +133,7 @@ sitemapLastmod: '2026-12-29'
     <p>"Activation packet ready" does not mean activate. It means the agent has prepared enough to ask a precise question.</p>
 
     <div class="success">
-        <strong>Practical rule:</strong> when the next step changes a live runtime, scheduler, credential or public surface, or sends to an external recipient, stop at an activation packet unless the user explicitly approves that exact activation.
+        <strong>Practical rule:</strong> when the next step changes a live runtime, scheduler, credential or public surface, or sends to an external recipient, stop at an activation packet unless an explicit current approval, or an unexpired and scoped standing authorization, covers that exact activation.
     </div>
 
     <h2 id="packet">What Belongs in the Activation Packet</h2>
@@ -132,21 +142,23 @@ sitemapLastmod: '2026-12-29'
 
     <pre><code>activation_packet:
   target:
-    surface: one_of(live_runtime, scheduler, public_post, credential_path, external_send)
+    surface: one_of(live_runtime, scheduler, public_post, credential_path, external_send, durable_state)
     exact_scope: one named change, generalized if public
   readiness:
-    prepared_artifacts: yes
-    deterministic_checks_passed: yes
+    prepared_artifacts: yes | no
+    deterministic_checks_passed: yes | no
     known_degraded_checks: none | listed
   live_state:
-    changes_by_this_workflow: none
-    protected_boundary_crossed: no
+    changes_by_this_workflow: none | listed
+    protected_boundary_crossed: no | yes, stop and report
+    baseline_observed: live version or hash when the packet was built
     baseline_freshness: recheck_immediately_before_activation
   activation_request:
-    exact_verb: apply | reload | restart | publish | enable | send | delete | rotate | expose
+    exact_verb: apply | reload | restart | publish | push | enable | send | delete | rotate | expose
     exact_target: one target, not inferred from nearby context
     artifact_or_packet_version: listed
-    authority: explicit_current_approval | scoped_standing_authorization
+    authority: requested | explicit_current_approval | scoped_standing_authorization
+    approver: listed
     authority_expiry: listed
     changed_if_approved: listed
   rollback:
@@ -157,6 +169,8 @@ sitemapLastmod: '2026-12-29'
     if_material_packet_changes_before_activation: ask_again
     if_pre_activation_revalidation_fails: stop
     if_verification_fails: stop_or_rollback</code></pre>
+
+    <p><strong>Keep secrets out of the packet.</strong> Name a credential or its path, never its value. Generalize internal targets before the packet reaches anyone outside its intended readers.</p>
 
     <p><strong>What it cannot prove:</strong> that the change will succeed, or that the live system stays as it was. It records that this workflow has not crossed the protected boundary and which baseline to recheck just before activation. If another operator, process or scheduler changed the target meanwhile, the packet is stale.</p>
 
@@ -202,7 +216,7 @@ sitemapLastmod: '2026-12-29'
     <p>Waiting does not have to stop all work. Ask whether a step needs the <em>real</em> result of the pending action.</p>
 
     <ul>
-        <li><strong>May continue:</strong> preparation already classified as isolated, local and reversible, such as formatting a draft, running a sanitizer, or assembling a review packet.</li>
+        <li><strong>May continue:</strong> preparation already classified as isolated, local and reversible, such as formatting a draft, running a sanitizer, or assembling a review packet. If that work changes the artifact under review, the packet is stale: issue a new one and ask again.</li>
         <li><strong>Must wait:</strong> anything that uses the action's result, such as verifying a public URL, replying in a created thread, citing a new issue ID, or confirming a deletion.</li>
         <li><strong>If unsure:</strong> wait. Order alone does not make two steps independent, and a simulated value is not the real one.</li>
     </ul>
@@ -211,7 +225,7 @@ sitemapLastmod: '2026-12-29'
 
     <h2 id="uncertain-apply">When You Cannot Tell Whether It Happened</h2>
 
-    <p>If the action may have been sent but you have no read-back, its state is <em>uncertain</em>, not pending and not failed. Do not send it again automatically. Check the external system first, use an idempotency key if the service supports one, and get any required fresh approval before retrying.</p>
+    <p>If the action may have been sent but you have no read-back, its state is <em>uncertain</em>, not pending and not failed. Do not send it again automatically. Check the external system first, and get any required fresh approval before retrying. If the service supports idempotency keys, attach one to the first attempt and reuse it on the retry; a key added only at retry time cannot match the earlier send.</p>
 
     <h2>Where This Pattern Applies</h2>
 
@@ -259,7 +273,7 @@ sitemapLastmod: '2026-12-29'
 
     <h2>When Not To Use It</h2>
 
-    <p>Fixing a typo in a local draft, reading a file, running a non-mutating check, or editing a reversible source file inside an approved scope does not need a packet. Use one when a step crosses into:</p>
+    <p>Fixing a typo in a local draft, reading a file, running a non-mutating check, or editing a reversible source file inside an approved scope does not need a packet, as long as nothing pushes, reloads or applies that edit automatically. Use one when a step crosses into:</p>
 
     <ul>
         <li>live runtime lifecycle changes;</li>

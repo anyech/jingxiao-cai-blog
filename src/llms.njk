@@ -21,7 +21,7 @@ Search page: {{ site.url }}{{ site.basePath }}search.html
 
 ## Posts
 
-{% for post in collections.posts %}- [{{ post.data.title | safe }}]({{ site.url }}{{ site.basePath }}{{ post.data.slug }}.html)
+{% for post in collections.posts %}- {% if selection.archived[post.data.slug] %}**Archived — historical only.** {% endif %}[{{ post.data.title | safe }}]({{ site.url }}{{ site.basePath }}{{ post.data.slug }}.html)
   - Markdown mirror: {{ site.url }}{{ site.basePath }}{{ post.data.slug }}.html.md
   - Date: {{ post.data.date }}{% if post.data.updated %}; updated: {{ post.data.updated }}{% endif %}
   - Summary: {{ post.data.summary or post.data.description }}

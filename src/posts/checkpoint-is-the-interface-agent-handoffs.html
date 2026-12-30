@@ -33,7 +33,7 @@ sitemapLastmod: '2026-12-29'
 <main>
     <p>You hand a long task to a background agent and the chat goes quiet. Is it still drafting? Running validation? Stopped at a permission boundary before a public action? Or did it finish and post somewhere else? From your side these look the same.</p>
 
-    <p>Before the worker starts, record its state, where its output will be and where the result should go. Then a reviewer can find the work and <a href="#before-sending">check whether a reply is still owed</a>, without reading back through the chat. Here are <a href="#handoff-fields">the three handoff fields</a>.</p>
+    <p>Before the worker starts, record its state, where its output will be and where the result should go. Then a reviewer can find the work and knows where to <a href="#before-sending">check whether a reply is still owed</a>, without reading back through the chat. Here are <a href="#handoff-fields">the three handoff fields</a>.</p>
 
     <p>For the full set of checkpoint fields and a copyable template, read <a href="/jingxiao-cai-blog/thread-checkpoints-agent-ops.html">Thread Checkpoints Are Not Summaries</a>.</p>
 
@@ -51,7 +51,7 @@ sitemapLastmod: '2026-12-29'
         <tbody>
             <tr>
                 <td><strong>State</strong></td>
-                <td>A small vocabulary: in progress, blocked, ready for review, delivered.</td>
+                <td>A small vocabulary: in progress, blocked (say why, for example an aborted worker), ready for review, delivery pending, delivered. Write delivered only after the result has been seen at its target.</td>
                 <td>Ambiguous silence and vague "working on it" updates.</td>
             </tr>
             <tr>
@@ -61,7 +61,7 @@ sitemapLastmod: '2026-12-29'
             </tr>
             <tr>
                 <td><strong>Owner and target</strong></td>
-                <td>Who performs final review and where the visible result should go.</td>
+                <td>Who reviews and sends the final result (in the flow below, the parent) and where it should go.</td>
                 <td>Double sends, missing sends, and workers guessing destinations from memory.</td>
             </tr>
         </tbody>
@@ -74,9 +74,9 @@ sitemapLastmod: '2026-12-29'
     <p>Say you ask for a long report. Short, bounded work can finish inline with its normal evidence check. Long work goes like this:</p>
 
     <pre><code>request arrives
--> classify the work as bounded or long-running
-    -> if bounded: finish inline with a normal evidence gate
-    -> if long-running:
+-> check whether it fits in this turn and needs no separate reviewer
+    -> if yes: finish inline with a normal evidence gate
+    -> if no:
         -> create a checkpoint location
         -> record owner, visible target, artifacts, and stop rules
         -> let the worker run
@@ -84,7 +84,8 @@ sitemapLastmod: '2026-12-29'
         -> write a result packet when ready or blocked
         -> parent reviews the packet
         -> parent runs required gates
-        -> check for an existing delivery before sending to the recorded target</code></pre>
+        -> check for an existing delivery before sending to the recorded target
+        -> send, then record the receipt</code></pre>
 
     <p>The file format matters little. "Where are we?" needs an answer outside the worker's memory.</p>
 
@@ -92,7 +93,7 @@ sitemapLastmod: '2026-12-29'
 
     <p>Suppose the report was sent, but the sender stopped before saving the receipt. The checkpoint still says "ready." Sending again could post it twice.</p>
 
-    <p><strong>Check the destination before retrying.</strong> If you cannot tell whether the first send arrived, keep it pending. A checkpoint alone cannot guarantee exactly-once delivery. <a href="/jingxiao-cai-blog/when-report-exists-but-delivery-failed-agent-ops.html#delivery-outcomes">The three delivery outcomes</a> say what to do in each case.</p>
+    <p><strong>Check the destination before retrying.</strong> If you cannot tell whether the first send arrived, keep it pending, raise it with the recorded owner and do not send again on a guess. Let only one owner send, so that two callers cannot both check, find nothing and send. A checkpoint alone cannot guarantee exactly-once delivery. <a href="/jingxiao-cai-blog/when-report-exists-but-delivery-failed-agent-ops.html#delivery-outcomes">The three delivery outcomes</a> say what to do in each case.</p>
 
     <h2>Where Handoffs Go Wrong</h2>
 
@@ -110,7 +111,7 @@ sitemapLastmod: '2026-12-29'
             </tr>
             <tr>
                 <td><strong>Worker aborted after creating partial work</strong></td>
-                <td>The artifacts list lets the parent continue from the last saved output.</td>
+                <td>The artifacts list lets the parent continue from the last saved output, after checking that it is complete.</td>
             </tr>
             <tr>
                 <td><strong>A public action is taken by the wrong actor</strong></td>
@@ -118,7 +119,7 @@ sitemapLastmod: '2026-12-29'
             </tr>
             <tr>
                 <td><strong>A status update promised monitoring that did not exist</strong></td>
-                <td>Write down whether a real watcher exists or someone only intends to "check back later."</td>
+                <td>Write down whether a real watcher exists or someone only intends to "check back later." Without a watcher, an old "in progress" may only mean that the worker died.</td>
             </tr>
             <tr>
                 <td><strong>Reviewer or panel output was counted without a result file</strong></td>

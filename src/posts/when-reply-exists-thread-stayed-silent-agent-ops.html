@@ -66,22 +66,22 @@ sitemapLastmod: '2026-12-29'
           </tbody>
       </table>
 
-      <p>The observed case fell between the second and third rows. That points to a visibility gap in that case. It does not rule out transport or model failures elsewhere.</p>
+      <p>The observed case fell between the second and third rows. That points to a visibility gap in that case. It does not rule out transport or model failures elsewhere. The table also compresses the path: between the second and third rows, a message can be filtered, handed to the channel or accepted by the transport, as the <a href="#admission-is-not-delivery">commentary case below</a> shows.</p>
 
-      <p>Check the current integration documentation and the recorded send receipt for the exact destination. If the delivery mode is unclear, use a harmless test in a private test channel you control. Do not replay the real message to find out.</p>
+      <p>Check the current integration documentation and the recorded send receipt for the exact destination. If the delivery mode is unclear, use a harmless test in a private test channel you control, with the same thread type, permissions and filters where you can. A pass there does not show that the original thread received anything. Do not replay the real message to find out.</p>
 <h2 id="before-resending">Before Sending Anything Again</h2>
 
 <figure style="max-width:34rem;margin:1.6rem auto"><svg viewBox="0 0 350 208" style="display:block;width:100%;font:16px sans-serif;color:var(--text)" role="img" aria-labelledby="decision-74 decision-74-desc">
 <title id="decision-74">Can you confirm delivery?</title>
-<desc id="decision-74-desc">Can you confirm delivery? Unknown: Check the target before retrying. Confirmed: Do not send a second copy.</desc>
+<desc id="decision-74-desc">Can you confirm delivery? Unknown: Check the target; if still unsure, do not resend. Confirmed: Do not send a second copy.</desc>
 <defs><marker id="decision-74-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#8392a9"/></marker></defs>
 <path d="M175 33V45H85V65" fill="none" stroke="#8392a9" stroke-width="2" marker-end="url(#decision-74-tip)"/>
 <path d="M175 33V45H265V65" fill="none" stroke="#8392a9" stroke-width="2" marker-end="url(#decision-74-tip)"/>
 <text x="175" y="23" text-anchor="middle" fill="currentColor" font-weight="700">Can you confirm delivery?</text>
 <rect x="2" y="69" width="166" height="132" rx="10" fill="#ce8431" fill-opacity=".09" stroke="#ce8431"/>
 <text x="85" y="96" text-anchor="middle" fill="currentColor" font-weight="700">Unknown</text>
-<text x="85" y="145" text-anchor="middle" fill="currentColor">Check the target</text>
-<text x="85" y="165" text-anchor="middle" fill="currentColor">before retrying</text>
+<text x="85" y="145" text-anchor="middle" fill="currentColor">Check the target;</text>
+<text x="85" y="165" text-anchor="middle" fill="currentColor">if unsure, wait</text>
 <rect x="182" y="69" width="166" height="132" rx="10" fill="#229783" fill-opacity=".09" stroke="#229783"/>
 <text x="265" y="96" text-anchor="middle" fill="currentColor" font-weight="700">Confirmed</text>
 <text x="265" y="145" text-anchor="middle" fill="currentColor">Do not send a</text>
@@ -94,6 +94,7 @@ sitemapLastmod: '2026-12-29'
       <pre><code>work completes → preserve the answer and original destination
 → use normal final delivery when the current surface supports it
 → use an explicit send only when the surface contract requires it
+→ delivery mode unclear: test with harmless text first, never the real answer
 → reconcile the delivery outcome before any retry
     (unknown means pending: do not blindly resend)
 → if another worker finds the answer:
@@ -101,6 +102,8 @@ sitemapLastmod: '2026-12-29'
 → one completion owner reports to the recorded source destination</code></pre>
 
       <p>Adding an explicit send where normal delivery already works can post the answer twice. Confirmed delivery, confirmed failure and an unknown result need <a href="/jingxiao-cai-blog/when-report-exists-but-delivery-failed-agent-ops.html#delivery-outcomes">different next steps</a>. Rerunning the task can create a duplicate summary or a second worker racing the first. None of this guarantees exactly-once delivery.</p>
+
+      <p>No receipt and no visible message is an unknown result, not a confirmed failure. If it stays unknown after you check the thread and the receipt, say in the source thread, or to the person who asked, that delivery is unresolved, and let them decide whether a possible duplicate is acceptable.</p>
 
       <h2>Carry the Destination Through Delegation</h2>
 
@@ -133,7 +136,7 @@ sitemapLastmod: '2026-12-29'
               <tr>
                   <td>Was the target preserved?</td>
                   <td>"The tool default should pick the right channel."</td>
-                  <td>Use the recorded source destination.</td>
+                  <td>Use the recorded source destination, after checking that it matches the thread that asked.</td>
               </tr>
           </tbody>
       </table>

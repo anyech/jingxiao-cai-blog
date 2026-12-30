@@ -10,8 +10,8 @@ eleventyComputed:
   description: "{{ topicEntry.description }}"
   canonicalPath: "topics/{{ topicEntry.slug }}.html"
 ---
-{% from "post-card.njk" import postCard %}
-{% set topicPosts = collections.postsByPublished | byTopic(topicEntry.slug) %}
+{% from "post-card.njk" import postCard with context %}
+{% set topicPosts = collections.postsByPublished | currentPosts | byTopic(topicEntry.slug) %}
 <section class="hero hero--compact" aria-labelledby="topic-title">
   <p class="eyebrow"><a href="{{ site.basePath }}topics.html">All topics</a> · {{ topicPosts.length }} post{% if topicPosts.length != 1 %}s{% endif %}</p>
   <h1 id="topic-title">{{ topicEntry.label }}</h1>

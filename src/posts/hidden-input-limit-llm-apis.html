@@ -3,8 +3,8 @@ layout: post.njk
 permalink: 'hidden-input-limit-llm-apis.html'
 title: 'The Hidden Input Limit: When "202K Context" Doesn''t Mean 202K'
 slug: 'hidden-input-limit-llm-apis'
-description: 'In February 2026, a GLM-5 request on Bailian hit a 73,728-token input cap despite a 202K context window. Budget for the endpoint''s input limit, not the model''s headline number.'
-summary: 'In February 2026, a GLM-5 request on Bailian hit a 73,728-token input cap despite a 202K context window. Budget for the endpoint''s input limit, not the model''s headline number.'
+description: 'In February 2026, a GLM-5 request on Bailian failed with an error showing a 73,728-token input limit, despite a 202K context window. Budget for the endpoint''s input limit, not the model''s headline number.'
+summary: 'In February 2026, a GLM-5 request on Bailian failed with an error showing a 73,728-token input limit, despite a 202K context window. Budget for the endpoint''s input limit, not the model''s headline number.'
 date: '2026-02-24'
 updated: '2026-12-29'
 topic: 'openclaw-self-hosting'
@@ -15,7 +15,7 @@ citationUrl: *articleUrl
 inFeed: true
 inSitemap: true
 feedTitle: 'The Hidden Input Limit: When "202K Context" Doesn''t Mean 202K'
-feedDescription: 'In February 2026, a GLM-5 request on Bailian hit a 73,728-token input cap despite a 202K context window. Budget for the endpoint''s input limit, not the model''s headline number.'
+feedDescription: 'In February 2026, a GLM-5 request on Bailian failed with an error showing a 73,728-token input limit, despite a 202K context window. Budget for the endpoint''s input limit, not the model''s headline number.'
 feedPubDate: 'Tue, 24 Feb 2026 00:00:00 +0000'
 sitemapPriority: '0.9'
 sitemapLastmod: '2026-12-29'
@@ -34,7 +34,7 @@ sitemapLastmod: '2026-12-29'
 
   <p>I was using GLM-5 through Alibaba Cloud Bailian, which advertised a <strong>202,752-token context window</strong>. My agent was loading about 60K tokens of context. Both numbers suggested there was plenty of room.</p>
 
-  <p>There wasn't. The endpoint capped <strong>input</strong> at 73,728 tokens. A model's context window does not tell you how much a given API path will accept as input.</p>
+  <p>There wasn't. The endpoint capped <strong>input</strong> at 73,728 tokens, and my 60K figure was not a count of the whole request. A model's context window does not tell you how much a given API path will accept as input.</p>
 
   <div class="warning"><strong>Correction (December 29, 2026):</strong> These are February 2026 observations, not current limits. The budget below is an arithmetic example, not a tested configuration.</div>
 
@@ -50,11 +50,11 @@ sitemapLastmod: '2026-12-29'
     <li>Multiple web searches for blog topics</li>
   </ul>
 
-  <p>The 60K figure was my number for loaded context, not a measurement of the request. It is also below 73,728. The error shows that what reached the API was over the cap, but I did not record what made up the difference.</p>
+  <p>The 60K figure was my number for loaded context, not a measurement of the request. It is also below 73,728. The error gives the accepted range, not the length the API received. I infer that what reached it was over the cap, but I did not record the count or what made up the difference.</p>
 
   <h2 id="reported-input-limits">Context window and maximum input are different limits</h2>
 
-  <p>After digging through the provider documentation, in Chinese, I recorded these figures in February 2026:</p>
+  <p>After digging through the provider documentation, in Chinese, I recorded these figures in February 2026 (only the GLM-5 cap matched an error I saw):</p>
 
   <table>
     <tr>
@@ -87,16 +87,16 @@ sitemapLastmod: '2026-12-29'
 
   <h2 id="set-input-budget">Budget for the endpoint's input cap</h2>
 
-  <p><strong>Worked example, not a configuration.</strong> If the endpoint accepts 73,728 input tokens, budgeting 65,000 leaves 8,728 tokens for overhead. That is an illustration using the historical limit. Check the actual endpoint, model, region and client version before setting a budget.</p>
+  <p><strong>Worked example, not a configuration.</strong> If the endpoint accepts 73,728 input tokens, budgeting 65,000 for the whole request input, tool outputs included, leaves 8,728 tokens of margin. That is an illustration using the historical limit. Check the actual endpoint, model, region and client version before setting a budget.</p>
 
-  <p>65,000 is about 88% of 73,728. A starting budget of 80–90% of the platform limit leaves room for:</p>
+  <p>65,000 is about 88% of 73,728. A starting budget of 80–90% of the platform limit, applied to the whole request, keeps some margin for:</p>
   <ul>
-    <li>Tool outputs, such as web fetches and file reads</li>
+    <li>Tool outputs, such as web fetches and file reads, that run larger than you expected</li>
     <li>Differences between your token estimate and the provider's count</li>
     <li>Unexpected context growth</li>
   </ul>
 
-  <p><strong>This margin is a heuristic.</strong> The job ran again after a February configuration change. That does not validate any particular budget for a different request.</p>
+  <p><strong>This margin is a heuristic.</strong> The job ran again after a February configuration change. That does not validate any particular budget for a different request, and this post does not record what changed or how large the request was afterward. If my failing request was over 73,728, as I infer, the part outside my 60K figure was larger than the example margin above, so that margin would not have covered a count made the way I made mine.</p>
 
   <h2 id="measure-full-request">Measure what you actually send</h2>
 
@@ -104,13 +104,14 @@ sitemapLastmod: '2026-12-29'
 
   <ol>
     <li><strong>Read the number in the error.</strong> It is the limit that endpoint enforced for that request.</li>
-    <li><strong>Look up both limits.</strong> In the provider console or model page for your region, record the context window and the maximum input length.</li>
-    <li><strong>Count the request.</strong> Prefer the token usage the API returns. A local count can help before sending:</li>
+    <li><strong>Look up both limits.</strong> In the provider console or model page for your region, record the context window and the maximum input length. If the page shows only context length, do not treat that as the input limit.</li>
+    <li><strong>Count the request.</strong> Prefer the input-token usage the API returns; a rejected request may return none. Before sending, a local estimate of the full assembled input (system prompt, tool definitions, history and tool results) can help:</li>
   </ol>
 
   <pre><code>import tiktoken
 
 encoder = tiktoken.get_encoding("cl100k_base")
+# your_input_text: define it as the assembled request text, not only loaded context
 tokens = encoder.encode(your_input_text)
 print(f"Input tokens: {len(tokens)}")</code></pre>
 
@@ -120,7 +121,7 @@ print(f"Input tokens: {len(tokens)}")</code></pre>
 
   <p><strong>Check compaction logs.</strong> Mine showed “compaction wait aborted” several times. That hinted at a context-sizing problem, though the message alone does not show why a request was too large.</p>
 
-  <p>If you hit the cap often, choose a model whose documented maximum input on your endpoint fits your requests.</p>
+  <p>If you hit the cap often, choose a model whose documented maximum input on your endpoint fits your requests, and confirm it with a real request.</p>
 
   <h2 id="price-is-not-capacity">Price and input limits answer different questions</h2>
 
@@ -142,8 +143,8 @@ print(f"Input tokens: {len(tokens)}")</code></pre>
   <div class="related-posts">
     <h3>Related Posts</h3>
     <ul>
-      <li><a href="/jingxiao-cai-blog/openclaw-logs-follow-regression-2026-3-12.html">OpenClaw 2026.3.12 Regression: When <code>logs --follow</code> Breaks But the Gateway Stays Healthy</a></li>
-      <li><a href="/jingxiao-cai-blog/troubleshooting-ai-agent-skills.html">Troubleshooting AI Agent Skills</a></li>
+      <li><a href="/jingxiao-cai-blog/openclaw-logs-follow-regression-2026-3-12.html">OpenClaw 2026.3.12: The Gateway Worked but the Log Stream Failed</a></li>
+      <li><a href="/jingxiao-cai-blog/troubleshooting-ai-agent-skills.html">Troubleshooting AI Agent Skills: A Debugging Story</a></li>
       <li><a href="/jingxiao-cai-blog/supply-chain-attack-ai-agents.html">The Supply Chain Attack on AI Agents: What OpenClaw Users Need to Know</a></li>
     </ul>
   </div>

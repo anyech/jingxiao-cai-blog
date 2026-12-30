@@ -38,20 +38,20 @@ sitemapLastmod: '2026-12-29'
         <h2 id="target-refresh">Refresh the Target When Anything Moves</h2>
 
 <figure style="max-width:34rem;margin:1.6rem auto"><svg viewBox="0 0 350 208" style="display:block;width:100%;font:16px sans-serif;color:var(--text)" role="img" aria-labelledby="decision-49 decision-49-desc">
-<title id="decision-49">Did the proposed version change?</title>
-<desc id="decision-49-desc">Did the proposed version change? New target: Refresh evidence before rollout. Same target: Check backup and rollback plan.</desc>
+<title id="decision-49">Did the target or live system change?</title>
+<desc id="decision-49-desc">Did the target or live system change? Something moved: Refresh evidence before rollout. Nothing moved: Still check backup and rollback plan.</desc>
 <defs><marker id="decision-49-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#8392a9"/></marker></defs>
 <path d="M175 33V45H85V65" fill="none" stroke="#8392a9" stroke-width="2" marker-end="url(#decision-49-tip)"/>
 <path d="M175 33V45H265V65" fill="none" stroke="#8392a9" stroke-width="2" marker-end="url(#decision-49-tip)"/>
-<text x="175" y="23" text-anchor="middle" fill="currentColor" font-weight="700">Did the proposed version change?</text>
+<text x="175" y="23" text-anchor="middle" fill="currentColor" font-weight="700">Did the target or live system change?</text>
 <rect x="2" y="69" width="166" height="132" rx="10" fill="#ce8431" fill-opacity=".09" stroke="#ce8431"/>
-<text x="85" y="96" text-anchor="middle" fill="currentColor" font-weight="700">New target</text>
+<text x="85" y="96" text-anchor="middle" fill="currentColor" font-weight="700">Something moved</text>
 <text x="85" y="145" text-anchor="middle" fill="currentColor">Refresh evidence</text>
 <text x="85" y="165" text-anchor="middle" fill="currentColor">before rollout</text>
 <rect x="182" y="69" width="166" height="132" rx="10" fill="#229783" fill-opacity=".09" stroke="#229783"/>
-<text x="265" y="96" text-anchor="middle" fill="currentColor" font-weight="700">Same target</text>
-<text x="265" y="145" text-anchor="middle" fill="currentColor">Check backup and</text>
-<text x="265" y="165" text-anchor="middle" fill="currentColor">rollback plan</text>
+<text x="265" y="96" text-anchor="middle" fill="currentColor" font-weight="700">Nothing moved</text>
+<text x="265" y="145" text-anchor="middle" fill="currentColor">Still check backup</text>
+<text x="265" y="165" text-anchor="middle" fill="currentColor">and rollback plan</text>
 </svg>
 <figcaption>A green check on yesterday’s version is not a check on today’s candidate.</figcaption>
 </figure>
@@ -91,31 +91,31 @@ sitemapLastmod: '2026-12-29'
         </table>
 
         <h2 id="before-restart">Before the Restart</h2>
-        <p><strong>Preparation</strong> is collecting evidence, drafting a diff, validating a candidate config and writing a rollback plan. <strong>Activation</strong> is applying live config, restarting the gateway, changing scheduler behavior or touching the active runtime. Activation needs its own approval; <a href="/jingxiao-cai-blog/prepared-is-not-authorized-agent-activation-packet.html#packet">the activation packet</a> explains how to ask for it.</p>
+        <p><strong>Preparation</strong> is collecting evidence, drafting a diff, validating a candidate config and writing a rollback plan. <strong>Activation</strong> is applying live config, restarting the gateway, changing scheduler behavior or touching the active runtime. Activation needs its own approval, and that approval covers the candidate and installed version that were reviewed. If either changes, ask again; <a href="/jingxiao-cai-blog/prepared-is-not-authorized-agent-activation-packet.html#packet">the activation packet</a> explains how to ask for it.</p>
         <p>For a self-hosted AI-agent runtime, mine usually needs these pieces:</p>
 
         <ol>
-            <li><strong>Current state:</strong> installed version, candidate version, and whether the candidate is still the target that was reviewed.</li>
+            <li><strong>Current state:</strong> installed version, candidate version, whether the candidate is still the target that was reviewed, and what has changed on the live system since that review.</li>
             <li><strong>Release-risk scan:</strong> known changes that touch model routing, sessions, memory, channels, plugin loading, scheduler behavior, or config migration.</li>
             <li><strong>Backup posture:</strong> what backup exists, whether it was verified, and whether any backup limitation is a go/no-go decision rather than a footnote.</li>
             <li><strong>Activation boundary:</strong> who approves the restart or live config write, and what the assistant must not do on its own.</li>
-            <li><strong>Representative smoke paths:</strong> one ordinary reply path, one tool path, one background automation path, and any high-value advanced path the deployment depends on.</li>
-            <li><strong>Rollback trigger:</strong> the concrete failure signature that turns "investigate" into "roll back now."</li>
+            <li><strong>Representative smoke paths:</strong> one ordinary reply path, one tool path, one background automation path, and any high-value advanced path the deployment depends on. Use test requests that cannot change real data or message real people.</li>
+            <li><strong>Rollback trigger:</strong> the concrete failure signature that stops the rollout and puts the rollback decision in front of its named owner.</li>
             <li><strong>Post-activation watch:</strong> a short, evidence-based window that checks for the specific bad patterns the preflight was worried about.</li>
         </ol>
 
         <p>Keep the packet short enough to repeat every time.</p>
 
-        <p><strong>Example stop condition:</strong> if a harmless test request that worked before the upgrade now loses its reply, stop the rollout. Preserve the evidence and check whether reverting is safe for the data format before using a rollback plan.</p>
+        <p><strong>Example stop condition:</strong> if a harmless test request that worked before the upgrade now loses its reply, stop the rollout. Preserve the evidence, removing secrets and private content before you share it, and check whether reverting is safe for the data format before using a rollback plan.</p>
 <h2 id="after-restart">A Green Restart Is Not the Finish Line</h2>
         <p>A service check can tell you the process is alive. It does not necessarily tell you the agent can hold a normal conversation, call tools, keep session continuity, run background work and return results to the right channel.</p>
         <p>That is why I no longer treat "gateway up" as the finish line. A startup check only lets you begin testing representative use.</p>
 
         <div class="success">
-            <strong>A practical bar:</strong> if a small set of representative paths works and the watch window stays clean, keep going. A single critical failure can justify rollback; do not wait for a second path to fail. If the same failure signature repeats on the ordinary reply path and one important advanced path, do not keep negotiating with the release just because startup was green.
+            <strong>A practical bar:</strong> if a small set of representative paths works and the watch window stays clean, keep going. A single critical failure is enough to stop the rollout and can justify rollback; do not wait for a second path to fail. Check first that reverting is safe for the data format. If the same failure signature repeats on the ordinary reply path and one important advanced path, do not keep negotiating with the release just because startup was green.
         </div>
 
-        <p>These checks cover the paths you chose. They do not show that every path works.</p>
+        <p>These checks cover the paths you chose. They do not show that every path works. A background job that did not run during the watch window is still untested.</p>
 
         <div class="related-posts">
             <h3>Related Posts</h3>

@@ -5,7 +5,7 @@ title: "Explore - Jingxiao Cai's Blog"
 description: "Search and filter Jingxiao Cai's technical writing by topic, tag, date, and publication order."
 canonicalPath: "search.html"
 ---
-{% from "post-card.njk" import postCard %}
+{% from "post-card.njk" import postCard with context %}
 {% set allTags = collections.postsByPublished | uniqueTags %}
 {% set allYears = collections.postsByPublished | uniqueYears %}
 <section class="hero hero--compact" aria-labelledby="explore-title">

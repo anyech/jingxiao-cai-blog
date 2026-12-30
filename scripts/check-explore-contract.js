@@ -24,6 +24,15 @@ expect(picks.length === 2 && new Set(picks).size === 2, 'Homepage must feature t
 for (const href of picks) {
   expect(fs.existsSync(path.join(dist, path.basename(href))), `Missing featured post: ${href}`);
 }
+const { archived, featured } = require('../src/_data/selection.json');
+expect(featured.length === 2 && featured.every(p => !archived[p.slug]), 'Only two current articles may be featured');
+for (const [slug, replacement] of Object.entries(archived)) {
+  const page = path.join(dist, `${slug}.html`);
+  expect(fs.existsSync(page) && fs.readFileSync(page, 'utf8').includes('class="archive-note"'), `Missing archive notice: ${slug}`);
+  expect(replacement === true || (!archived[replacement] && fs.existsSync(path.join(dist, `${replacement}.html`))), `Invalid successor for ${slug}`);
+}
+const images = [...search.matchAll(/class="note-art" src="[^"]*\/notes\/([^"/]+)" alt="[^"]+"/g)];
+expect(images.length === postCount && images.every(m => fs.existsSync(path.join(dist, 'assets/notes', m[1]))), 'Every article needs an illustrated card');
 expect(home.includes('class="author-card"'), 'Homepage is missing the author card');
 expect(home.includes('Personal website') && home.includes('LinkedIn') && home.includes('GitHub'), 'Homepage is missing public profile links');
 expect((home.match(/class="topic-card"/g) || []).length === topics.length, `Homepage must render ${topics.length} topic cards`);

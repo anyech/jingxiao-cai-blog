@@ -28,13 +28,13 @@ sitemapLastmod: '2026-12-29'
     </header>
 
     <main>
-        <p>You run <code>openclaw logs --follow</code> because something feels off, and it answers that the gateway is not reachable. The obvious next move is a restart. On my deployment running <strong>2026.3.12</strong>, the gateway was up, and the thing that failed was narrower.</p>
+        <p>You run <code>openclaw logs --follow</code> because something feels off, and it answers that the gateway is not reachable. The obvious next move is a restart. On my deployment running <strong>2026.3.12</strong>, the gateway still answered status and loopback HTTP checks, but <code>openclaw logs --follow</code> failed.</p>
 
         <div class="warning">
             <strong>This is a March 2026 record, not current troubleshooting advice.</strong> <a href="https://github.com/openclaw/openclaw/issues/44714">Issue #44714</a> was closed as completed on April 24, 2026. My local retest on 2026.3.13 worked, but this post does not identify which change resolved the failure.
         </div>
 
-        <p><strong>The short version:</strong> <a href="#check-gateway-before-restart">check the gateway separately before you restart it</a>. If it passes, <a href="#handshake-timeout-evidence">look for handshake timeouts in its log</a> and <a href="#journal-workaround">follow the service journal</a> while you investigate.</p>
+        <p><strong>The short version:</strong> <a href="#check-gateway-before-restart">check the gateway separately before you restart it</a>. If both the status checks and a loopback probe pass for the gateway your CLI targets, <a href="#handshake-timeout-evidence">look for handshake timeouts in its log</a> (a match is a lead, not proof of which client timed out) and <a href="#journal-workaround">follow the service journal</a> while you investigate.</p>
 
         <h2 id="symptom">The error pointed at the whole gateway</h2>
         <p>I had upgraded from <strong>2026.3.11</strong> to <strong>2026.3.12</strong>. The command that used to stream logs now failed:</p>
@@ -107,7 +107,7 @@ Gateway not reachable. Is it running and accessible?</code></pre>
                 </tr>
                 <tr>
                     <td><strong>2026.3.13</strong></td>
-                    <td>It worked again in a local retest after upgrading</td>
+                    <td>It worked again in a local retest after upgrading; I did not identify which change resolved the failure</td>
                 </tr>
             </tbody>
         </table>
@@ -120,9 +120,9 @@ Gateway not reachable. Is it running and accessible?</code></pre>
         <p>Do not assume it is this bug. The method is still a reasonable place to start:</p>
         <ol>
             <li>Check gateway health with status commands.</li>
-            <li>Probe loopback HTTP reachability separately.</li>
+            <li>Probe loopback HTTP reachability separately. If your CLI reaches the gateway at another address, test that path too.</li>
             <li>If both pass, investigate the logs connection before treating it as an outage.</li>
-            <li>Use the service journal to keep watching.</li>
+            <li>For a systemd user service, confirm the unit name, then use its journal to keep watching.</li>
             <li>Then decide whether a restart or rollback is needed.</li>
         </ol>
         <p>If you are still on 2026.3.12, the journal is the workaround recorded here. On a later release, retest and use current documentation.</p>

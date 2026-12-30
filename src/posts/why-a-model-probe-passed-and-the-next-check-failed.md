@@ -3,8 +3,8 @@ layout: post.njk
 permalink: 'why-a-model-probe-passed-and-the-next-check-failed.html'
 title: 'Why a Model Probe Passed and the Next Check Failed'
 slug: 'why-a-model-probe-passed-and-the-next-check-failed'
-description: 'In one OpenClaw setup, probe cleanup removed the plugin needed for the next check. A local test of an early, unmerged patch; no hosted model or saved config.'
-summary: 'In one OpenClaw setup, probe cleanup removed the plugin needed for the next check. A local test of an early, unmerged patch; no hosted model or saved config.'
+description: 'In one OpenClaw setup, probe cleanup dropped the plugin registration needed for the next check. A local test of an early, unmerged patch; no hosted model or saved config.'
+summary: 'In one OpenClaw setup, probe cleanup dropped the plugin registration needed for the next check. A local test of an early, unmerged patch; no hosted model or saved config.'
 date: '2026-12-24'
 topic: 'distributed-runtime-systems'
 tags: ['openclaw', 'runtime-plugins', 'verification']
@@ -14,7 +14,7 @@ citationUrl: *articleUrl
 inFeed: true
 inSitemap: true
 feedTitle: 'Why a Model Probe Passed and the Next Check Failed'
-feedDescription: 'In one OpenClaw setup, probe cleanup removed the plugin needed for the next check. A local test of an early, unmerged patch; no hosted model or saved config.'
+feedDescription: 'In one OpenClaw setup, probe cleanup dropped the plugin registration needed for the next check. A local test of an early, unmerged patch; no hosted model or saved config.'
 feedPubDate: 'Thu, 24 Dec 2026 00:00:00 +0000'
 updated: '2026-12-29'
 sitemapLastmod: '2026-12-29'
@@ -31,11 +31,11 @@ The connection test came back <code>200 OK</code>. The very next request was ref
 
 > “The verified inference route changed or could not be reverified during this turn.”
 
-The configuration hadn't changed. What had gone was the plugin needed to check it: cleanup after the test had unregistered it.
+The configuration hadn't changed. What had gone was the plugin registration needed to check it. The test had used a private, temporary registry, and cleanup discarded it.
 
 A reviewer's local test shows this on one particular setup. I have [an open pull request](https://github.com/openclaw/openclaw/pull/219091) that addresses it. As of December 28, 2026, it isn't merged, so it is a proposal and not a released fix.
 
-If you are looking at this error now, go to [what to record](#if-you-see-this). If you are fixing similar code, see [how to show that the check still rejects a real change](#still-checks).
+If you are looking at this error now, go to [what to record](#if-you-see-this). If you are fixing similar code, see [how the test shows that a changed version is still rejected](#still-checks).
 
 <h2 id="who-does-what">Who does what</h2>
 
@@ -57,7 +57,7 @@ A [reviewer ran an early revision](https://github.com/openclaw/openclaw/pull/219
 
 This is my reading of that trace. It doesn't test a hosted model or a change saved to persistent configuration.
 
-In Figure 1, <code>loadOverview()</code> is the point between the two requests where the trace looked at what was loaded. **Plugin listeners** are the event hooks a registered plugin adds; a count of zero means none were left in place.
+In Figure 1, the welcome request runs <code>loadOverview()</code>. The check happens there, and that is where the trace looked at what was loaded. **Plugin listeners** are the event hooks a registered plugin adds; a count of zero means none were left in place.
 
 <figure>
 <figcaption><strong>Figure 1. The binding outlives the registration.</strong> Read down to the first point where the two builds diverge.</figcaption>
@@ -82,7 +82,7 @@ The trace therefore kept the saved binding at v1 and changed what the verifier f
 <figcaption><strong>Figure 2. Keep the binding at v1. Change what the verifier finds.</strong> These are observations from the proposed patch at <code>05fb666925e</code>, compared with parent <code>3efd92ed418</code> in Figure 1.</figcaption>
 <ul>
 <li><strong>A · Current v1:</strong> comparison passes → welcome succeeds.</li>
-<li><strong>B · Current v2:</strong> on a fresh Gateway, change only the test artifact at overview entry → comparison fails → request rejected.</li>
+<li><strong>B · Current v2:</strong> on a fresh patched Gateway, keep the v1 binding from a successful setup. At overview entry, change only the test plugin’s current artifact version → comparison fails → request rejected.</li>
 <li><strong>C · Restore v1:</strong> the next request succeeds again.</li>
 </ul>
 </figure>
@@ -103,6 +103,8 @@ The reviewer's trace tested neither this later revision nor the pull request's c
 
 <h2 id="if-you-see-this">If you see this error</h2>
 
+**First check that this case can apply.** The explanation here doesn’t apply when the harness is built in or already registered at the time of the check. In the test, the plugin was also selected after startup, with configuration reload off.
+
 **Start with read-only diagnostics.** Compare the saved adapter version, the registration visible at the next request and the outcome of the version check. If your logs omit one of those facts, report it as unknown. A missing verifier is not proof of a changed version. Do not bypass verification to make the request pass.
 
 **The message alone doesn't tell you which case you have.** A real change to the route or the plugin produces the same refusal, and then the refusal is correct. I haven't verified a workaround.
@@ -113,7 +115,7 @@ Before changing credentials, reproduce the sequence in a test environment: **let
 2. whether the verifier is present;
 3. the result of the comparison.
 
-If you maintain similar code, give “verifier missing” and “versions differ” different log entries. The explanation in this post doesn't apply when the harness is built in or already registered at the time of the check.
+If you maintain similar code, give “verifier missing” and “versions differ” different log entries.
 
 <h2>Related posts</h2>
 

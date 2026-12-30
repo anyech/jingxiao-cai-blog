@@ -14,5 +14,10 @@ layout: base.njk
   <span data-pagefind-meta="published">{{ date }}</span>
   <span data-pagefind-meta="updated">{{ updated or '' }}</span>
 </div>
+{% set replacement = selection.archived[slug] %}
+{% if replacement %}
+<aside class="archive-note"><strong>Archived.</strong> This note is kept for historical context, not as current guidance.
+{% if replacement != true %}<a href="{{ site.basePath }}{{ replacement }}.html">Related reading →</a>{% endif %}</aside>
+{% endif %}
 {{ content | safe }}
 </article>

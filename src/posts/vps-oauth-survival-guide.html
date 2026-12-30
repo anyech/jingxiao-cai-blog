@@ -35,7 +35,7 @@ sitemapLastmod: '2026-12-29'
 <main>
 <p>You start a script on a server. It asks you to sign in to Google, so you open the link on your laptop and approve the request. The browser then fails to load a <code>localhost</code> page, and the script keeps waiting.</p>
 <p>The approval happened in one place. The program waiting to hear about it is in another.</p>
-<p><strong>In this guide:</strong> <a href="#where-the-response-goes">find out which machine receives the browser's answer</a>, then <a href="#oauth-readiness-gate">prove the job works before you schedule it</a>. If sign-in worked and a later call fails, go to <a href="#calendar-drive-403">the 403 and seven-day cases</a>.</p>
+<p><strong>In this guide:</strong> <a href="#where-the-response-goes">find out which machine receives the browser's answer</a>, then <a href="#oauth-readiness-gate">test the reads your job depends on and check renewal</a> before you schedule it. If sign-in worked and a later call fails, go to <a href="#calendar-drive-403">the 403 and seven-day cases</a>.</p>
 
 <h2 id="where-the-response-goes">Where will the browser send its answer?</h2>
 
@@ -59,23 +59,24 @@ sitemapLastmod: '2026-12-29'
 </figure>
 
 <p>After you consent, Google redirects the browser to an address that the application registered or supplied, called the redirect URI. Many desktop tools use a <strong>local listener</strong>: a temporary web server on <code>localhost</code>.</p>
-<p><code>localhost</code> always means the computer running the browser. If you browse on your laptop and the listener is on the server, the response goes looking on the laptop and the server never receives it.</p>
+<p>In a browser, <code>localhost</code> means the computer running that browser. If you browse on your laptop and the listener is on the server, the browser tries your laptop, and the server does not receive the response unless a supported connection carries it there.</p>
 <p>What to do depends on the kind of application:</p>
 <ul>
 <li><strong>A desktop tool you can run locally:</strong> run its supported sign-in flow on the same computer as your browser.</li>
-<li><strong>A tool that must stay on the server:</strong> use its documented remote authorization procedure. If it has none, stop here. Do not paste the redirect URL into a shell or a chat to carry it across, because it can contain a code that helps grant access.</li>
+<li><strong>A tool that must stay on the server:</strong> use its documented remote authorization procedure. If it has none, stop here. Do not improvise one by putting the redirect URL into a command line, script or chat, because the URL can contain a code that helps grant access.</li>
 <li><strong>A web application you operate:</strong> register its exact HTTPS callback and let a maintained OAuth library check the response and exchange the code.</li>
 </ul>
-<p>In every case, keep credentials in protected storage and never log authorization codes or tokens, even in part. Google describes both designs in its <a href="https://developers.google.com/identity/protocols/oauth2/web-server">web server guide</a> and <a href="https://developers.google.com/identity/protocols/oauth2/native-app">native app guide</a>.</p>
+<p>In every case, keep credentials in protected storage and never log authorization codes or tokens, even in part. Google describes the web and desktop designs in its <a href="https://developers.google.com/identity/protocols/oauth2/web-server">web server guide</a> and <a href="https://developers.google.com/identity/protocols/oauth2/native-app">native app guide</a>.</p>
 
 <h2 id="oauth-readiness-gate">Before scheduling a job</h2>
-<p>A finished consent screen shows that you approved something. It does not show that the server can do its work tomorrow. Check that in order:</p>
+<p>A finished consent screen shows that you approved something. It does not show that the server can do its work tomorrow. Check that in order, repeating the first three checks for each read the job depends on:</p>
 <ol>
 <li><strong>Run one read-only operation</strong> from the place and user account where the job will run.</li>
 <li><strong>Check whose data came back.</strong> It should belong to the Google account you meant to connect.</li>
 <li><strong>Test renewal.</strong> Use the client library's expiry information to run the same operation again after the first access token has expired. It should succeed without another sign-in.</li>
-<li><strong>Keep delivery off until both runs pass.</strong> Even then, verify the destination separately with harmless test data before enabling a scheduled send. A scheduled message built on a failed read is worse than no message.</li>
+<li><strong>Keep delivery off until both runs pass.</strong> Even then, verify the destination separately with harmless test data before enabling a scheduled send. A scheduled message built on a failed read is worse than no message. On every scheduled run, if a required read fails, do not send the message; report the failure.</li>
 </ol>
+<p><strong>Check the consent screen's publishing status too.</strong> A same-day renewal test cannot reveal the <a href="#seven-day-limit">seven-day limit for external apps in Testing</a>.</p>
 <p>Do not print the token to do any of this. Each result covers only the service you called: a successful mailbox read says nothing about calendar access. It also cannot promise that the grant will still be valid next month, since access can be revoked or expire, so the job should report a failed read as a failure.</p>
 <p>Only connect an account you are entitled to connect. For a work or school account, the organization's rules decide which applications may access it.</p>
 
@@ -84,7 +85,7 @@ sitemapLastmod: '2026-12-29'
 <p>Other 403 responses can come from a disabled API or an administrator's policy. More consent will not fix those. If an administrator blocks the app, ask them; do not work around it.</p>
 <p><strong>Editing a local list of permissions cannot extend a grant.</strong> Google decides what the token may do, not your file.</p>
 
-<h3>It worked for a week, then stopped</h3>
+<h3 id="seven-day-limit">It worked for a week, then stopped</h3>
 <p>Check the publishing status of the consent screen. For an external app in Testing, Google generally issues refresh tokens that expire after seven days, with an exception when only basic identity scopes are requested. See <a href="https://developers.google.com/identity/protocols/oauth2#expiration">Google's expiration rules</a>, which also list other reasons a token can stop working.</p>
 <p>A renewal test run on the first day will not reveal this limit.</p>
 

@@ -101,7 +101,7 @@ sitemapLastmod: '2026-12-29'
 
     <h3>The tests</h3>
 
-    <p>Put the corrected function and the following tests in the same file, in that order. Use inputs sorted in ascending order. Run only the corrected example below. The original loop can hang; interrupt it if you started it by mistake.</p>
+    <p>Put the corrected function and the following tests in the same file, in that order. Use inputs sorted in ascending order. The tests set no timeout of their own, so run them with one. Run only the corrected example below. The original loop can hang; interrupt it if you started it by mistake.</p>
     <pre><code>import unittest
 
 class TestBinarySearch(unittest.TestCase):
@@ -110,6 +110,7 @@ class TestBinarySearch(unittest.TestCase):
 
     def test_not_found(self):
         self.assertEqual(binary_search([1,2,3], 4), -1)
+        self.assertEqual(binary_search([1], 0), -1)  # catches high = mid
 
     def test_first_element(self):
         self.assertEqual(binary_search([1,2,3,4,5], 1), 0)
@@ -133,12 +134,12 @@ if __name__ == '__main__':
       <li><strong>Found the skill:</strong> <code>~/.openclaw/workspace/skills/consult_experts/</code></li>
       <li><strong>Read <code>SKILL.md</code>:</strong> it listed model IDs such as <code>openrouter/tngtech/deepseek-r1t2-chimera:free</code></li>
       <li><strong>Ran the script:</strong> it failed with “invalid model ID” errors</li>
-      <li><strong>Checked the API:</strong> the documented IDs were outdated</li>
+      <li><strong>Checked the API:</strong> I concluded that the documented IDs were outdated; this post does not preserve the full error or the API response</li>
     </ol>
 
     <h3>Diagnosed, not repaired</h3>
 
-    <p>The proposed fix is to update the skill documentation with current model IDs. I had not done that when I wrote this post, so <strong>this is a diagnosis, not a verified repair</strong>.</p>
+    <p>The proposed fix is to confirm where the script gets its model ID, update that source and the skill documentation with a current ID, and verify with a real call. I had not done that when I wrote this post, so <strong>this is a diagnosis, not a verified repair</strong>.</p>
 
     <p>A possible improvement, neither built nor tested, is for the script to query the API for available models at runtime instead of hardcoding IDs. A listed ID would still need a real call to show that the skill works with it.</p>
 
@@ -156,8 +157,8 @@ if __name__ == '__main__':
     <div class="related-posts">
       <h3>Related Posts</h3>
       <ul>
-        <li><a href="/jingxiao-cai-blog/google-api-setup-guide.html">Setting Up Google APIs for Self-Hosted AI Agents</a> — Another technical deep dive</li>
-        <li><a href="/jingxiao-cai-blog/onedrive-multcloud-story.html">Getting OneDrive Working with Self-Hosted AI Agents</a> — More troubleshooting adventures</li>
+        <li><a href="/jingxiao-cai-blog/google-api-setup-guide.html">Which Google Permissions Does a Calendar Reminder Need?</a></li>
+        <li><a href="/jingxiao-cai-blog/onedrive-multcloud-story.html">Getting OneDrive Working with Self-Hosted AI Agents</a></li>
       </ul>
     </div>
 

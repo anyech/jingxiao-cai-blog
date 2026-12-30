@@ -34,10 +34,10 @@ sitemapLastmod: '2026-12-29'
 <pre><code>Backup archive verification failed: …
 Archive contains duplicate entry path: …/workspace/n/xxxxxxxx…</code></pre>
 
-<p>The archive was not corrupt, and nothing in it was duplicated. The program reading it, the Node.js library node-tar at version 7.5.22, shortened some file names until different files looked the same.</p>
+<p>In a reproduction, the archive was intact and nothing in it was duplicated. The program reading it, the Node.js library node-tar at version 7.5.22, shortened some file names until different files looked the same.</p>
 
 <p><strong>Verification is not a restore test.</strong> I tested how the archive reader decoded file names. I did not restore the backup. A single truncated name can escape a duplicate-name check.</p>
-<p>The <a href="https://github.com/openclaw/openclaw/issues/206311">upstream report, openclaw/openclaw#206311</a>, was <a href="https://github.com/openclaw/openclaw/issues/206311#issuecomment-8028790834">closed on December 24, 2026</a> as resolved on main and in the stable release current at the time. Older long-term-support releases may still be affected. The tests in this post ran before that and don't cover the fix.</p>
+<p>The <a href="https://github.com/openclaw/openclaw/issues/206311">upstream report, openclaw/openclaw#206311</a>, was <a href="https://github.com/openclaw/openclaw/issues/206311#issuecomment-8028790834">closed on December 24, 2026</a> as resolved on main and in the stable release current at the time. Older long-term-support releases may still be affected. The automated review on the issue credits <a href="https://github.com/openclaw/openclaw/pull/211800">pull request #211800</a>, a move to node-tar 8, with the fix on main and regular stable, and reported that the extended-stable release v2026.11.34 still had the defect. The tests in this post ran before that and don't cover the fix.</p>
 
 <p><strong>Have this error now?</strong> See <a href="#what-to-do">what to do</a>. To see how a valid archive gets misread, start with <a href="#three-readers">the same archive in three readers</a>.</p>
 
@@ -114,7 +114,7 @@ const parseKVLine = (set, line) => {
 <p>The same thing happens end to end. In a throwaway state directory, OpenClaw 2026.11.10 reproduced both cases from the issue:</p>
 
 <ul>
-  <li><strong>Two such files:</strong> <code>openclaw backup create --verify</code> exits with the duplicate-entry error above.</li>
+  <li><strong>Two such files, identical up to the cut-off:</strong> <code>openclaw backup create --verify</code> exits with the duplicate-entry error above.</li>
   <li><strong>One such file:</strong> verification passes. In the resulting archive, Python reads the full name, but node-tar reads a name that ends at the 100-byte boundary, with <code>_a.py</code> and the rest gone.</li>
 </ul>
 
@@ -122,19 +122,19 @@ const parseKVLine = (set, line) => {
 
 <h2 id="reader-or-archive">The error described the reader, not the archive</h2>
 
-<p>The message blamed the archive, and that sent me to the archive writer first. It was the wrong place to look. The archive follows the PAX record format, and two independent readers agree on every name in it.</p>
+<p>The message blamed the archive, and that sent me to the archive writer first. It was the wrong place to look for the cause of that error. The archive follows the PAX record format, and two independent readers agree on every name in it.</p>
 
-<p>The verifier's actual finding was narrower and still useful: the tested parser produced colliding names. A restore using the same parser could encounter the same problem. <strong>A verifier that shares its parser with restore can warn you about how restore will read an archive. It cannot also tell you whether the archive is valid,</strong> because it inherits the parser's bugs. Checking with a second reader settled which of the two was failing.</p>
+<p>The verifier's actual finding was narrower and still useful: the tested parser produced colliding names. A restore using the same parser could encounter the same problem. <strong>A verifier that shares its parser with restore can warn you about how restore will read an archive. It cannot, on its own, also tell you whether the archive is valid,</strong> because it inherits the parser's bugs. Checking with a second reader settled which of the two was failing.</p>
 
 <h2 id="what-to-do">What to do</h2>
 
-<p><strong>Test a candidate version before relying on it.</strong> Keep the original archive. In a separate empty directory, restore a disposable fixture containing both long names and compare the exact names, file count and contents with the original fixture. A successful verify command is not a restore test. The issue was closed as resolved, but this post doesn't establish which release first includes the fix. After upgrading, verify a new backup and test a restore in an isolated directory.</p>
+<p><strong>Test a candidate version before relying on it.</strong> Keep the original archive. Use the candidate version to back up a disposable fixture containing both long names. Restore that archive into a separate empty directory with the same restore tool you would use in a real recovery. A restore with GNU tar or Python reads these names correctly, so it tells you nothing about how OpenClaw’s reader behaves. Compare the exact names, file count and contents with the original fixture. A successful verify command is not a restore test. The issue was closed as resolved, but this post doesn't establish which release first includes the fix. After upgrading, verify a new backup and test a restore in an isolated directory.</p>
 
-<p><strong>If you are on a release without the fix,</strong> look for the names that trigger it. With node-tar 7.5.22, a path that needs a PAX record and contains <code>\n</code> will not be read back intact. A backup tool can check for this before archiving.</p>
+<p><strong>If you are on a release without the fix,</strong> look for the names that trigger it. With node-tar 7.5.22, a path that needs a PAX record and contains <code>\n</code> will not be read back intact. A backup tool can check for this before archiving. To find candidates by hand in bash, <code>find /path/to/workspace -name $'*\n*'</code> lists files and directories whose own name contains a newline.</p>
 
 <p><strong>Rename if you can.</strong> My local fix was to rename the 141 files my script had created. Newlines are legal in POSIX file names, so renaming only removes my instance of the problem.</p>
 
-<p><strong>If you need a backup before renaming,</strong> <code>--no-include-workspace</code> let the rest of my backup run. That option omits the workspace. Back up those files separately, verify that backup, and test a restore in an isolated directory before relying on it.</p>
+<p><strong>If you need a backup before renaming,</strong> <code>--no-include-workspace</code> let the rest of my backup run, but it <strong>leaves the workspace out</strong>. Back up the workspace separately, with a tool that keeps the full names, and test a restore of it in an isolated directory before relying on it. A passing verify step is not enough.</p>
 
 <h2 id="fix-options">The two fixes I suggested</h2>
 

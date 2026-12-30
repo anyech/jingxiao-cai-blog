@@ -71,7 +71,7 @@ sitemapLastmod: '2026-12-29'
 
     <ul>
         <li><strong>Current focus:</strong> the exact objective or thread scope.</li>
-        <li><strong>State:</strong> in progress, blocked, ready for review, or delivered.</li>
+        <li><strong>State:</strong> in progress, blocked, ready for review, delivered, or closed with any transfer or reopen condition recorded.</li>
         <li><strong>Completed:</strong> concrete actions already done.</li>
         <li><strong>Evidence:</strong> commands, checks, artifacts, commits, live observations or review outputs that support the claimed state.</li>
         <li><strong>Artifacts:</strong> the drafts, reports or logs the next worker should inspect.</li>
@@ -79,14 +79,14 @@ sitemapLastmod: '2026-12-29'
         <li><strong>Blockers:</strong> what still blocks progress, or an explicit "none."</li>
         <li><strong>Exact next step:</strong> the first action the next agent or person should take.</li>
         <li><strong>Reopen criteria:</strong> the signal that makes closed-looking work active again.</li>
-        <li><strong>Privacy tier:</strong> public-safe, internal-operational or private.</li>
+        <li><strong>Privacy tier:</strong> public-safe, internal-operational or private. It says who may read the checkpoint, and so how much location detail it can hold.</li>
         <li><strong>Dedupe key:</strong> a stable label so later compaction does not create duplicate memories.</li>
     </ul>
 
     <p>The names matter less than the content. Nobody should have to guess whether "probably fixed" means tested, deployed, drafted or waiting for approval.</p>
 
     <div class="note">
-        <strong>Test it:</strong> give it to a fresh agent that has tools but not your short-term memory. If it cannot take the next safe action from the checkpoint alone, the checkpoint is too vague.
+        <strong>Test it:</strong> give it to a fresh agent that has tools but not your short-term memory. If it cannot tell from the checkpoint alone what to check first and what the next safe action is, the checkpoint is too vague. It should still check current state before acting.
     </div>
 
     <h2>Write Evidence, Not Confidence</h2>
@@ -97,9 +97,9 @@ sitemapLastmod: '2026-12-29'
 
     <p>You can keep sensitive details out and still keep the claim:</p>
 
-    <pre><code>Evidence: regression test passed; health probe returned healthy; generated report exists; live page returned HTTP 200.</code></pre>
+    <pre><code>Evidence: regression test passed; health probe returned healthy; generated report opens and has the expected sections; live page returned HTTP 200.</code></pre>
 
-    <p>Private paths, channel IDs, tokens, hostnames and full logs are not needed.</p>
+    <p>A public-safe checkpoint leaves out private paths, channel IDs, hostnames and full logs. A private one may need enough of a location, such as which file or thread, for an authorized worker to find it. Keep tokens and other secrets out of both.</p>
 
     <h2>Say When to Reopen</h2>
 
@@ -112,7 +112,7 @@ sitemapLastmod: '2026-12-29'
         <li>reopen if a reviewer asks for proof that the checkpoint did not capture.</li>
     </ul>
 
-    <p>This is more use than "watch it." A promise to watch starts nothing on its own. A written condition gives a person or an actual monitor something to test.</p>
+    <p>This is more use than "watch it." A promise to watch starts nothing on its own. A written condition gives a person or an actual monitor something to test. Name who or what checks it, because a condition that nobody reads reopens nothing.</p>
 
     <h2 id="remaining-risk">Does the Leftover Risk Belong to This Thread?</h2>
 
@@ -154,7 +154,7 @@ sitemapLastmod: '2026-12-29'
             </tr>
             <tr>
                 <td><strong>Transferred obligation</strong></td>
-                <td>The concern now has an accepted owner, handoff record, or approval gate.</td>
+                <td>Another owner has accepted the concern and there is a record of it, or an approval gate now holds it.</td>
                 <td>Close the current thread and resume only through that owner or gate.</td>
             </tr>
             <tr>
@@ -169,7 +169,7 @@ sitemapLastmod: '2026-12-29'
 
     <h2 id="template">A Template to Fill In</h2>
 
-    <p>Here is a fictional handoff. The report exists, but delivery is uncertain. If there are no blockers, use <code>blockers: []</code> instead. Keep an accepted transfer with its receipt, not just a proposed destination.</p>
+    <p>Here is a fictional handoff. The report exists, but delivery is uncertain. If there are no blockers, use <code>blockers: []</code> instead. Keep an accepted transfer with its receipt, not just a proposed destination, for example as <code>transferred:</code> with the item, the new owner and the receipt.</p>
     <pre><code>checkpoint_id: weekly-report
 current_focus: confirm delivery without sending a duplicate
 state: blocked
@@ -187,10 +187,10 @@ blockers:
   - problem: delivery status unknown
     scope: thread-local
     owner: report editor
-    next_step: check the original thread and delivery receipt
-exact_next_step: reconcile the first send
+    next_step: search the original thread and delivery log for the first send
+exact_next_step: search the original thread and delivery log for the first send; do not resend
 reopen_criteria:
-  - a late receipt contradicts the recorded outcome
+  - a late receipt contradicts the outcome recorded at closing
 privacy_tier: private
 dedupe:
   key: weekly-report-example</code></pre>
