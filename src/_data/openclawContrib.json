@@ -1,11 +1,11 @@
 {
-  "mergedPrCount": 31,
+  "mergedPrCount": 32,
   "scope": "Runtime reliability · delivery · document tooling",
   "latest": {
-    "number": 235501,
-    "label": "restoring Discord speech transcription when recording starts automatically",
-    "url": "https://github.com/openclaw/openclaw/pull/235501",
-    "mergedAt": "2026-12-30T03:54:10Z"
+    "number": 231788,
+    "label": "avoiding unnecessary memory index updates when excluded sessions have nothing to remove",
+    "url": "https://github.com/openclaw/openclaw/pull/231788",
+    "mergedAt": "2026-12-30T21:22:46Z"
   },
   "contributionsUrl": "https://github.com/openclaw/openclaw/pulls?q=is%3Apr+author%3Aanyech+is%3Amerged",
   "writingUrl": "/jingxiao-cai-blog/topics/openclaw-self-hosting.html",
