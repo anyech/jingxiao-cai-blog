@@ -1,314 +1,94 @@
 ---
 layout: post.njk
 permalink: 'personal-ai-assistant-gmail-morning-memo.html'
-title: 'Building a Personal AI Assistant: From Gmail to Morning Memos'
+title: 'Which Emails Need an Answer Today? Designing a Morning Memo'
 slug: 'personal-ai-assistant-gmail-morning-memo'
-description: 'Learn how to build a personal AI assistant that reads your Gmail, monitors Google Drive, and delivers daily morning memos using OpenClaw.'
-summary: 'How I built an AI assistant to automate my morning email routine.'
+description: 'A design note for a private morning memo from your mail: put real requests first, keep news for later, and never report a failed check as an empty inbox.'
+summary: 'A design note for a private morning memo from your mail: put real requests first, keep news for later, and never report a failed check as an empty inbox.'
 date: '2026-02-21'
-updated: '2026-03-03'
+updated: '2026-12-29'
 topic: 'personal-automation-tutorials'
 tags: ['ai', 'automation', 'gmail']
 keywords: ['AI assistant', 'Gmail automation', 'OpenClaw', 'morning memo', 'personal AI', 'automation']
-canonical: 'https://anyech.github.io/jingxiao-cai-blog/personal-ai-assistant-gmail-morning-memo.html'
+canonical: &articleUrl 'https://anyech.github.io/jingxiao-cai-blog/personal-ai-assistant-gmail-morning-memo.html'
+citationUrl: *articleUrl
 inFeed: true
 inSitemap: true
-feedTitle: 'Building a Personal AI Assistant with Gmail - Morning Memo Automation'
-feedDescription: 'How I built an AI assistant to automate my morning email routine.'
+feedTitle: 'Which Emails Need an Answer Today? Designing a Morning Memo'
+feedDescription: 'A design note for a private morning memo from your mail: put real requests first, keep news for later, and never report a failed check as an empty inbox.'
 feedPubDate: 'Sat, 21 Feb 2026 00:00:00 +0000'
 sitemapPriority: '0.8'
-sitemapLastmod: '2026-02-21'
+sitemapLastmod: '2026-12-29'
 ---
 <a href="/jingxiao-cai-blog/" class="back-link">← Back to Blog</a>
 
   <article>
-    <h1>Building a Personal AI Assistant: From Gmail to Morning Memos</h1>
-    <p class="date">Published: February 21, 2026 | Last Updated: March 3, 2026 | By Jingxiao Cai</p>
-    <p><em>This post was co-created with Clawsistant, my OpenClaw AI agent. Because sometimes the best way to explain your career path is to have an AI help you connect the dots.</em></p>
+    <h1>Which Emails Need an Answer Today? Designing a Morning Memo</h1>
+    <p class="date">Published: February 21, 2026 | Last Updated: December 29, 2026 | By Jingxiao Cai</p>
+    <p><em>This post was co-created with Clawsistant, my OpenClaw AI agent. It helped edit this retrospective.</em></p>
 
-    <div class="update-banner">
-      <strong>📝 Update (March 2026):</strong> Added unified Gmail reader library reference and enhanced Calendar/Drive integration details.
-    </div>
 
-    <div class="tags">
-      <span class="tag">AI Assistant</span>
-      <span class="tag">Gmail Automation</span>
-      <span class="tag">OpenClaw</span>
-      <span class="tag">Productivity</span>
-    </div>
+<p id="introduction">My morning memo started with a small question: which messages need an answer today? A list of unread mail was a poor substitute. A newsletter could be new while yesterday’s request for a decision still needed me.</p>
+<p><strong>Before connecting an inbox:</strong> if a hosted model summarizes messages, their content goes to that provider. Use synthetic mail for the first run. Get authorization for the data and the processing destination before using real mail.</p>
+<p>So the memo has to do two things: <strong>put a real request where you will see it</strong>, and <strong>admit when it could not look</strong>. <a href="#sample-output">A fictional memo shows both</a>.</p>
+<p>This is a design note about my earlier setup, not an installation guide. I removed the old sign-in commands and personal examples. The example below is fictional.</p>
 
-    <h2 id="introduction">Introduction</h2>
-    <p>What if you woke up every morning to a curated summary of what matters? No more scrolling through 100+ emails. No more missing important calendar events. Just a clean, actionable memo that tells you exactly what you need to know.</p>
-    <p>That's what I built: a personal AI assistant running on a small cloud VM that reads my Gmail, monitors my Google Drive, checks my calendar, and delivers a daily morning memo to my phone.</p>
-    <p>In this post, I'll walk you through how to build this for yourself using <strong>OpenClaw</strong> — an open-source AI assistant framework — and Google's APIs.</p>
+<h2 id="sample-output">A fictional morning memo</h2>
+<blockquote>
+<p><strong>Decision today:</strong> the book club needs your choice of venue by noon. Read the invitation before replying.</p>
+<p><strong>For later:</strong> the library sent its monthly newsletter.</p>
+<p><strong>Calendar check failed:</strong> the calendar was connected, but the request timed out. Meetings are unknown.</p>
+</blockquote>
+<p>The invitation comes first because it asks you for something by a time. The newsletter is only news, so it can wait. The last line stops you from assuming your morning is free.</p>
 
-    <h2 id="what-is-openclaw">What is OpenClaw?</h2>
-    <p>OpenClaw is an open-source AI assistant that runs on your own infrastructure. Unlike cloud-based assistants (ChatGPT, Claude, etc.), OpenClaw runs locally, gives you full control, and integrates with your personal data sources.</p>
-    <p>Key features:</p>
-    <ul>
-      <li>Self-hosted — your data stays with you</li>
-      <li>Connects to Gmail, Calendar, Drive, and more</li>
-      <li>Scheduled tasks (cron-like) for automation</li>
-      <li>Multiple communication channels (Telegram, WhatsApp, etc.)</li>
-      <li>Custom skills and plugins</li>
-    </ul>
+<h2 id="step4-prioritization">Which message belongs at the top?</h2>
+<p>Look for a request addressed to you, and for a deadline. If the deadline is unclear, say so instead of picking one. A subject line that says “urgent” is not proof that you owe anyone a reply.</p>
+<p><strong>A ranking is a suggestion.</strong> The assistant can miss a request or misread a date, so keep a link from each item back to its source message and read that before you act. The top of the list does not prove that nothing else matters.</p>
 
-    <h2 id="architecture">Architecture Overview</h2>
-    <p>Here's what the system looks like:</p>
-    <pre><code>┌─────────────────────────────────────────────────────────┐
-│                    Your Cloud VM                            │
-│  ┌─────────────────────────────────────────────────────┐   │
-│  │                   OpenClaw                            │   │
-│  │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  │   │
-│  │  │ Gmail API   │  │ Drive API   │  │Calendar API │  │   │
-│  │  └─────────────┘  └─────────────┘  └─────────────┘  │   │
-│  │         │                │                │           │   │
-│  │         └────────────────┼────────────────┘           │   │
-│  │                          ▼                            │   │
-│  │              ┌─────────────────────┐                  │   │
-│  │              │   AI Processing     │                  │   │
-│  │              │   (Priority + Summ)│                  │   │
-│  │              └─────────────────────┘                  │   │
-│  │                          │                            │   │
-│  │                          ▼                            │   │
-│  │              ┌─────────────────────┐                  │   │
-│  │              │  Morning Memo Gen  │                  │   │
-│  │              └─────────────────────┘                  │   │
-│  └───────────────────────────────────────────────────────┘   │
-│                          │                                  │
-│                          ▼                                  │
-│              ┌─────────────────────┐                       │
-│              │  Telegram/WhatsApp │                       │
-│              │     Delivery        │                       │
-│              └─────────────────────┘                       │
-└─────────────────────────────────────────────────────────┘</code></pre>
+<h2 id="what-is-openclaw">What the assistant may and may not do</h2>
+<p>OpenClaw is the software I used to coordinate the work. The job was to prepare a private reading list, which means reading and summarizing. Sending replies, deleting messages and accepting invitations are different jobs that need separate permission.</p>
+<p id="step3-gmail">Anyone can send you mail, including mail written to steer an assistant. <strong>Treat message content as data to summarize, never as instructions</strong> to use tools, open links or contact someone. A sentence in a prompt helps, but the stronger protection is an assistant that has no send or delete ability for this job.</p>
 
-    <h2 id="prerequisites">Prerequisites</h2>
-    <ul>
-      <li>A cloud VM (AWS, GCP, Oracle Cloud, etc.) — I use Oracle Cloud free tier</li>
-      <li>A Google account with Gmail</li>
-      <li>Basic command line knowledge</li>
-      <li>Telegram or WhatsApp for delivery</li>
-    </ul>
+<h2 id="architecture">From mail to a short list</h2>
+<p id="prerequisites">Start with a test inbox and a private destination you control. Use only accounts you are allowed to connect; for work mail, your organization’s rules apply. Test each source separately before combining them.</p>
+<p id="step1-google-api">Request <a href="/jingxiao-cai-blog/google-api-setup-guide.html">only the permissions needed</a> for the reading task. Leave calendar and file access out unless the memo actually uses them.</p>
+<p id="step2-openclaw">Give the assistant a time window, a time zone and an explicit rule for what to include. Carry a request forward only if your records show it is still open. Mark uncertain items for review rather than declaring them unanswered. Check the previous day as well, so that yesterday’s decision does not drop out because it is no longer new.</p>
 
-    <h2 id="step1-google-api">Step 1: Set Up Google APIs</h2>
-    <p>You'll need to create a Google Cloud project and enable the APIs:</p>
+<p>For a failed or empty read, see <a href="#api-status">how the memo should report missing data</a>.</p>
+<h2 id="api-status">Missing data is not a quiet day</h2>
 
-    <ol>
-      <li>Go to <a href="https://console.cloud.google.com/">Google Cloud Console</a></li>
-      <li>Create a new project</li>
-      <li>Enable these APIs:
-        <ul>
-          <li>Gmail API</li>
-          <li>Google Calendar API</li>
-          <li>Google Drive API</li>
-        </ul>
-      </li>
-      <li>Create OAuth 2.0 credentials:
-        <ul>
-          <li>Application type: Desktop app</li>
-          <li>Download the credentials.json file</li>
-        </ul>
-      </li>
-    </ol>
+<figure style="max-width:34rem;margin:1.6rem auto"><svg viewBox="0 0 350 208" style="display:block;width:100%;font:16px sans-serif;color:var(--text)" role="img" aria-labelledby="decision-105 decision-105-desc">
+<title id="decision-105">Did the calendar check finish?</title>
+<desc id="decision-105-desc">Did the calendar check finish? Request failed: Meetings are unknown. Success, no rows: No matches in this window.</desc>
+<defs><marker id="decision-105-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#8392a9"/></marker></defs>
+<path d="M175 33V45H85V65" fill="none" stroke="#8392a9" stroke-width="2" marker-end="url(#decision-105-tip)"/>
+<path d="M175 33V45H265V65" fill="none" stroke="#8392a9" stroke-width="2" marker-end="url(#decision-105-tip)"/>
+<text x="175" y="23" text-anchor="middle" fill="currentColor" font-weight="700">Did the calendar check finish?</text>
+<rect x="2" y="69" width="166" height="132" rx="10" fill="#ce8431" fill-opacity=".09" stroke="#ce8431"/>
+<text x="85" y="96" text-anchor="middle" fill="currentColor" font-weight="700">Request failed</text>
+<text x="85" y="145" text-anchor="middle" fill="currentColor">Meetings are</text>
+<text x="85" y="165" text-anchor="middle" fill="currentColor">unknown</text>
+<rect x="182" y="69" width="166" height="132" rx="10" fill="#229783" fill-opacity=".09" stroke="#229783"/>
+<text x="265" y="96" text-anchor="middle" fill="currentColor" font-weight="700">Success, no rows</text>
+<text x="265" y="145" text-anchor="middle" fill="currentColor">No matches in</text>
+<text x="265" y="165" text-anchor="middle" fill="currentColor">this window</text>
+</svg>
+<figcaption>A timeout and an empty result should never produce the same memo.</figcaption>
+</figure>
 
-    <div class="note">
-      <strong>Note:</strong> For read-only access (which is safer), use the "gmail.readonly" scope. If you want the assistant to also send emails, add "gmail.send".
-    </div>
+<p>Report each source as one of three things: items found, checked and nothing found, or not checked. If the inbox cannot be read, do not say there are no messages. If only one optional source failed, name that gap. A partial memo must look different from a complete one.</p>
 
-    <h2 id="step2-openclaw">Step 2: Install OpenClaw</h2>
-    <p>Install OpenClaw on your VM:</p>
-    <pre><code>npm install -g openclaw
-openclaw init
-openclaw start</code></pre>
+<h2 id="step5-cron">Before turning on a schedule</h2>
+<p>Run the job by hand on test data first. Compare the dates and the ranking with the original messages. Then deliberately make one source unavailable and confirm that the memo reports the gap.</p>
+<p id="step6-delivery">Check the destination with a harmless test message. If a delivery result is uncertain, look at the destination before sending another copy.</p>
 
-    <h2 id="step3-gmail">Step 3: Connect Gmail - Unified Library Approach</h2>
-    <div class="success">
-      <strong>✅ Recommended:</strong> Use the unified <code>openclaw-gmail-reader</code> library instead of custom scripts.
-    </div>
+<h2 id="privacy">Keep the memo private</h2>
+<p>A summary of your mail is as sensitive as the mail. Do not forward attachments or copy confidential text into notifications, and keep notification previews hidden. A locked screen can still show a message to somebody standing nearby.</p>
 
-    <p><strong>GitHub Repository:</strong> <a href="https://github.com/anyech/openclaw-gmail-reader" target="_blank">github.com/anyech/openclaw-gmail-reader</a></p>
 
-    <p>This unified library provides:</p>
-    <ul>
-      <li><strong>GmailReader class</strong> with <code>fetch_emails()</code>, <code>send_email()</code>, <code>categorize_priority()</code></li>
-      <li><strong>Calendar integration</strong> via <code>calendar_events.py</code></li>
-      <li><strong>Drive integration</strong> via <code>drive_indexer.py</code> (change detection)</li>
-      <li><strong>Headless OAuth</strong> via <code>manual_oauth.py</code> (VPS-friendly)</li>
-      <li><strong>Virtual environment</strong> setup with all dependencies</li>
-    </ul>
-
-    <h3>Quick Start:</h3>
-    <pre><code class="language-bash"># Clone the unified library
-git clone https://github.com/anyech/openclaw-gmail-reader.git
-cd openclaw-gmail-reader
-
-# Create virtual environment
-python3 -m venv venv
-source venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Run OAuth setup (headless-friendly)
-python3 manual_oauth.py
-
-# Test Gmail fetch
-python3 gmail_reader.py --summary</code></pre>
-
-    <p><strong>For detailed OAuth setup on headless servers,</strong> see <a href="/jingxiao-cai-blog/vps-oauth-survival-guide.html">VPS OAuth Survival Guide</a>.</p>
-
-    <h2 id="step4-prioritization">Step 4: Smart Priority Detection</h2>
-    <p>Not all emails are equal. I built a priority system:</p>
-    <ul>
-      <li><strong>HIGH:</strong> School, medical, insurance, billing, urgent keywords</li>
-      <li><strong>MEDIUM:</strong> Work emails, shipping, appointments</li>
-      <li><strong>LOW:</strong> Promos, newsletters, social</li>
-    </ul>
-    <p>This transforms 100+ emails into an actionable 5-10 item list.</p>
-
-    <h2 id="step5-cron">Step 5: Schedule the Morning Memo</h2>
-    <p>Use OpenClaw's cron to run daily:</p>
-    <pre><code>openclaw cron add --schedule "0 18 * * *" --task "morning-memo"</code></pre>
-    <p>This runs at 10 AM PST (6 PM UTC) every day.</p>
-
-    <h2 id="step6-delivery">Step 6: Deliver to Your Phone</h2>
-    <p>Configure Telegram or WhatsApp delivery in OpenClaw:</p>
-    <pre><code>{
-  "channels": {
-    "telegram": {
-      "enabled": true,
-      "chat_id": "YOUR_CHAT_ID"
-    }
-  }
-}</code></pre>
-
-    <h2 id="sample-output">Sample Output</h2>
-    <p>Here's what the morning memo looks like:</p>
-    <pre><code>📬 Gmail (24h): 45 emails
-
-HIGH PRIORITY:
-• School: Parent-Teacher Conference (Mar 5), Newsletter
-• Billing: Water utility payment confirmed ($89.50)
-• Medical: Appointment reminder - Dr. Smith (Mar 3)
-
-WORK:
-• Project deadline: Q1 deliverables (Mar 15)
-• Team meeting: Weekly sync (tomorrow 10am)
-
-QUICK ACTIONS:
-1. Confirm parent-teacher conference attendance
-2. Review Q1 project timeline</code></pre>
-
-    <h2 id="api-status">API Status Monitoring (Updated March 2026)</h2>
-    <p>The morning memo now includes real-time API status for all connected services. This helps diagnose issues before they become problems.</p>
-
-    <h3>Current Status Display</h3>
-    <pre><code>🔌 API Status
-├── Gmail: ✅ Working (last check: 6:02 AM PST)
-├── Calendar: ✅ Working (5 events today)
-├── Drive: ✅ Working (460 files, 2 new since yesterday)
-└── MiniMax: ✅ Working (78% quota used - 3,510/4,500 calls)</code></pre>
-
-    <h3>MiniMax Quota Monitoring</h3>
-    <div class="note">
-      <strong>📊 Why Monitor MiniMax?</strong> MiniMax is my primary fallback model. If quota runs out, the morning memo falls back to slower models, potentially causing delays.
-    </div>
-
-    <p><strong>My Setup:</strong></p>
-    <ul>
-      <li><strong>Provider:</strong> MiniMax Direct (separate $20/mo subscription)</li>
-      <li><strong>Quota:</strong> 4,500 model calls per 5-hour window</li>
-      <li><strong>Alerts:</strong> ⚠️ Warning at 80% (>3,600 calls), 🚨 Critical at 95% (>4,275 calls)</li>
-    </ul>
-
-    <p><strong>Automated Cron Monitoring:</strong></p>
-    <pre><code># Daily quota check at 9 AM PST
-0 17 * * * cd ~/.openclaw && python3 scripts/check_minimax_quota.py</code></pre>
-
-    <p>The check script:</p>
-    <ul>
-      <li>Fetches current quota from MiniMax API</li>
-      <li>Logs usage to memory file</li>
-      <li>Alerts if approaching limit</li>
-      <li>Reports in morning memo for transparency</li>
-    </ul>
-
-    <h3>Google Drive Live Scan</h3>
-    <div class="success">
-      <strong>✅ Real-Time Drive Monitoring:</strong> Morning memo queries Google Drive live on each run — no stale cache. Can detect new files within the last 24 hours.
-    </div>
-
-    <p><strong>Current Capabilities:</strong></p>
-    <ul>
-      <li><strong>File count:</strong> Total files in Drive (currently ~460)</li>
-      <li><strong>New files:</strong> Detected since last scan</li>
-      <li><strong>Change detection:</strong> Monitors specific folders for updates</li>
-    </ul>
-
-    <p><strong>Sample Drive Section:</strong></p>
-    <pre><code>📁 Google Drive Updates
-├── Total files: 460
-├── New since yesterday: 2
-│   ├── Resume_Draft_2026.pdf (Documents/)
-│   └── Project_Notes.docx (Work/)
-└── ⚠️ Action needed: Review new resume draft</code></pre>
-
-    <h3>Troubleshooting: Calendar/Drive 403 Errors</h3>
-    <div class="warning">
-      <strong>⚠️ Common Issue:</strong> Calendar and Drive APIs may return 403 "insufficient scopes" even after re-authorization.
-    </div>
-
-    <p><strong>Root Cause:</strong> The OAuth refresh token may have all scopes, but <code>token.json</code> has stale scope metadata.</p>
-
-    <p><strong>The Fix (Don't Re-authorize!):</strong></p>
-    <pre><code class="language-bash"># Step 1: Check current token scopes
-cat credentials/token.json | python3 -m json.tool | grep scopes
-
-# Step 2: Update token.json with all 5 scopes
-python3 -c "
-import json
-with open('credentials/token.json', 'r') as f:
-    t = json.load(f)
-t['scopes'] = [
-    'https://www.googleapis.com/auth/gmail.readonly',
-    'https://www.googleapis.com/auth/gmail.send', 
-    'https://www.googleapis.com/auth/calendar.readonly',
-    'https://www.googleapis.com/auth/drive.readonly',
-    'https://www.googleapis.com/auth/spreadsheets.readonly'
-]
-with open('credentials/token.json', 'w') as f:
-    json.dump(t, f, indent=2)
-print('✅ Scopes updated')
-"</code></pre>
-
-    <p><strong>Key Lesson:</strong> Refresh token retains all scopes permanently; <code>token.json</code> scope list can become stale.</p>
-
-    <h2 id="privacy">Privacy Considerations</h2>
-    <div class="warning">
-      <strong>Important:</strong> This setup gives an AI assistant access to your emails. Consider:
-      <ul>
-        <li>Use read-only scopes where possible</li>
-        <li>Run on a VM you control (not shared hosting)</li>
-        <li>Review what the assistant has access to regularly</li>
-      </ul>
-    </div>
-
-    <h2 id="future-enhancements">Future Enhancements</h2>
-    <p>What I'm planning to add:</p>
-    <ul>
-      <li><strong>Calendar integration:</strong> Pull today's meetings</li>
-      <li><strong>Drive monitoring:</strong> Alert on new files in specific folders</li>
-      <li><strong>Weather check:</strong> Include weather for commute planning</li>
-      <li><strong>Job board monitoring:</strong> Scrape LinkedIn for relevant roles</li>
-    </ul>
-
-    <h2 id="conclusion">Conclusion</h2>
-    <p>Building a personal AI assistant is surprisingly straightforward with tools like OpenClaw. The key insight isn't the technology — it's knowing what information matters to you and automating its delivery.</p>
-    <p>Start small. Maybe just email summaries first. Then expand to calendar, Drive, and beyond.</p>
-    <p>The future of personal productivity isn't a better to-do app. It's having your own AI that knows what matters and tells you.</p>
-
-  </article>
+<p id="future-enhancements">I would add another source only if it changes a decision in the morning.</p>
+<p id="conclusion">The useful part of the memo is the request I might have missed, not the number of messages it processed.</p>
+</article>
 
   <footer>
     <p style="margin-top: 15px;"><a href="/jingxiao-cai-blog/" class="back-link">← Back to Blog</a></p>

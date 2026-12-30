@@ -3,37 +3,41 @@ layout: post.njk
 permalink: 'same-text-wrong-output-item.html'
 title: 'Same Text, Wrong Output Item'
 slug: 'same-text-wrong-output-item'
-description: 'A LiteLLM test checks which items open. A plain Python counterexample shows why it also matters where the text lands.'
-summary: 'A LiteLLM test checks which items open. A plain Python counterexample shows why it also matters where the text lands.'
+description: 'In a synthetic LiteLLM stream, both text segments went to one output slot. Check where each piece of text lands, not just the joined string.'
+summary: 'In a synthetic LiteLLM stream, both text segments went to one output slot. Check where each piece of text lands, not just the joined string.'
 date: '2026-12-25'
 topic: 'distributed-runtime-systems'
 tags: ['litellm', 'streaming', 'testing']
 keywords: ['LiteLLM', 'Responses API', 'output_index']
-canonical: 'https://anyech.github.io/jingxiao-cai-blog/same-text-wrong-output-item.html'
+canonical: &articleUrl 'https://anyech.github.io/jingxiao-cai-blog/same-text-wrong-output-item.html'
+citationUrl: *articleUrl
 inFeed: true
 inSitemap: true
 feedTitle: 'Same Text, Wrong Output Item'
-feedDescription: 'A LiteLLM test checks which items open. A plain Python counterexample shows why it also matters where the text lands.'
+feedDescription: 'In a synthetic LiteLLM stream, both text segments went to one output slot. Check where each piece of text lands, not just the joined string.'
 feedPubDate: 'Fri, 25 Dec 2026 00:00:00 +0000'
-sitemapLastmod: '2026-12-25'
+updated: '2026-12-29'
+sitemapLastmod: '2026-12-29'
 ---
 <header>
   <a href="/jingxiao-cai-blog/" class="back-link">← Back to Blog</a>
   <h1>Same Text, Wrong Output Item</h1>
-  <div class="meta"><strong>December 25, 2026</strong> | By Jingxiao Cai<br>
+  <div class="meta"><strong>December 25, 2026</strong> | By Jingxiao Cai | Updated December 29, 2026<br>
   <span class="tags">Tags: LiteLLM, streaming, testing</span></div>
   <div class="disclaimer">This post was co-created with <strong>Clawsistant</strong>, my OpenClaw AI agent. It checked the public test and ran the Python example below.</div>
 </header>
 
-Imagine two message bubbles. The first should say `start` and the second `answer`. Instead, the first says `startanswer` and the second is empty. A test that joins the text sees exactly what it expects.
+A model writes `start`, stops to reason, then writes `answer`. The client should receive two messages with a reasoning item between them. In a synthetic reproduction with LiteLLM, both pieces of text went into the first message, which ended up reading `startanswer`. The second message never opened.
 
-The empty bubble is my counterexample. In the synthetic LiteLLM failure, the second message never opened at all. The proposed test catches that by checking which items open. For a client that displays separate messages, I would also **join text within each item and compare the results**. That lets the stream split a word into smaller chunks without letting it move to another message.
+This matters if you stream the Responses API through LiteLLM's bridge from Chat Completions (the translator from one stream format to the other) and your client shows each output item separately. A test that only joins all the text still passes, because the joined string is `startanswer` either way.
 
-## Where did `answer` go?
+LiteLLM merged a fix. **I did not retest the merged code.** The Python example below checks a client assertion, not your installed bridge. Jump to [what to compare in a captured stream](#what-to-do), or read on for [why the test has to look at where each piece lands](#placement-test).
 
-In [the bug I reported](https://github.com/BerriAI/litellm/issues/61565), the input to the Chat Completions to Responses bridge was text (`start`), a reasoning segment (`plan`), then text (`answer`). Each `output_index` identifies a slot in the response. In the expected output, the reasoning item occupies slot 1 without contributing message text. The reported run opened only slot 0.
+<h2 id="slots">Where each piece of text should go</h2>
 
-These are the item openings, text deltas and item closings from the [proposal](https://github.com/BerriAI/litellm/pull/61567), not a new run against a live model. The numbers are output slots, not event counters.
+In a Responses stream, each `output_index` names a slot in the response. A slot holds one item: a message, a reasoning item or a tool call. The input to the bridge here was text (`start`), a reasoning segment (`plan`), then text (`answer`). That calls for three slots.
+
+The listing below shows when items open, receive text and close. The numbers are slots, not event counters. It comes from my original fix proposal and is not a run against a live model. Slot 1 holds the reasoning item, so it has no message text here. The label `1b0d5912` is the commit that was run.
 
 ```text
 Reported on 1b0d5912:
@@ -45,11 +49,30 @@ open 1            close 1
 open 2   text 2   close 2
 ```
 
-The [proposed regression test](https://github.com/BerriAI/litellm/pull/61567/files) at `ec317174` checks that the openings are `[0, 1, 2]`. That catches the reported failure. Can we keep all three openings and still send `answer` to the wrong place?
+<h2 id="placement-test">Test the placement, not only the openings</h2>
 
-## Change one number
+<figure style="max-width:34rem;margin:1.6rem auto"><svg viewBox="0 0 350 208" style="display:block;width:100%;font:16px sans-serif;color:var(--text)" role="img" aria-labelledby="decision-2 decision-2-desc">
+<title id="decision-2">Where did “answer” land?</title>
+<desc id="decision-2-desc">Where did “answer” land? Wrong slot: 0: startanswer. Right slots: 0: start and 2: answer.</desc>
+<defs><marker id="decision-2-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#8392a9"/></marker></defs>
+<path d="M175 33V45H85V65" fill="none" stroke="#8392a9" stroke-width="2" marker-end="url(#decision-2-tip)"/>
+<path d="M175 33V45H265V65" fill="none" stroke="#8392a9" stroke-width="2" marker-end="url(#decision-2-tip)"/>
+<text x="175" y="23" text-anchor="middle" fill="currentColor" font-weight="700">Where did “answer” land?</text>
+<rect x="2" y="69" width="166" height="132" rx="10" fill="#ce8431" fill-opacity=".09" stroke="#ce8431"/>
+<text x="85" y="96" text-anchor="middle" fill="currentColor" font-weight="700">Wrong slot</text>
+<text x="85" y="145" text-anchor="middle" fill="currentColor">0: startanswer</text>
+<rect x="182" y="69" width="166" height="132" rx="10" fill="#229783" fill-opacity=".09" stroke="#229783"/>
+<text x="265" y="96" text-anchor="middle" fill="currentColor" font-weight="700">Right slots</text>
+<text x="265" y="145" text-anchor="middle" fill="currentColor">0: start and 2:</text>
+<text x="265" y="165" text-anchor="middle" fill="currentColor">answer</text>
+</svg>
+<figcaption>Both join to “startanswer”. Only one puts the words in the right messages. This is a constructed example.</figcaption>
+</figure>
 
-This is a constructed counterexample, not a second bug report. Keep the same three openings and both words. Change only the slot on `answer` from 2 to 0:
+
+The [regression test I proposed](https://github.com/BerriAI/litellm/pull/61567/files), at commit `ec317174`, checks that the openings are `[0, 1, 2]`. That catches the reported failure. But a stream could open all three items and still send `answer` to the wrong one.
+
+I built that case in plain Python. It is a counterexample, not a second bug report. It keeps both words and changes one thing: the slot for `answer` is 0 instead of 2.
 
 ```python
 def by_slot(deltas):
@@ -70,9 +93,33 @@ assert by_slot(wrong) == {0: "startanswer"}
 assert by_slot([(0, "st"), (0, "art"), (2, "answer")]) == by_slot(right)
 ```
 
-That last assertion is why I would group the text rather than compare a recording of every event. Splitting `start` into two chunks is harmless. Moving `answer` into the first bubble changes what the reader sees.
+**Group the text by slot.** Comparing the joined string misses the error. Comparing a recording of every event is too strict: splitting `start` into two chunks is harmless, as the last assertion shows. Moving `answer` into the first message changes what the reader sees.
 
-For this fixture, I would keep the opening check and feed `(event.output_index, event.delta)` from `response.output_text.delta` events into `by_slot`. Expect `{0: "start", 2: "answer"}`. This checks placement only. A dictionary comparison misses changes in arrival order across slots. It also says nothing about item types, close timing or the final snapshot. A plain text log that deliberately discards message boundaries may need only the joined string.
+<h2 id="what-to-do">What to do now</h2>
+
+**Separate source history from runtime behavior.** [The fix](https://github.com/BerriAI/litellm/pull/61709) merged on December 26, 2026 (UTC), as `518ca10d`. I have not identified the first package containing it. For an installed package, use the [original synthetic fixture](https://github.com/BerriAI/litellm/issues/61565) in a disposable environment with that package. If the fixture cannot run, the result is unknown. Record the package version. For this fixture, look for text at indices 0 and 2. The full sequence above is the original proposal’s expectation, not a recording of the merged version.
+
+**Check placement in your own test.** Collect `(event.output_index, event.delta)` from each `response.output_text.delta` event and pass the pairs to `by_slot`. For the three-part input above, expect `{0: "start", 2: "answer"}`.
+
+**For a stricter check,** follow [the test in the merged change](https://github.com/BerriAI/litellm/pull/61709/files). It compares each delta's event type, `output_index` and text, and requires each item to close before the next one opens.
+
+<h2 id="limits">What this check and the fix don't cover</h2>
+
+`by_slot` checks placement only. Comparing dictionaries misses changes in arrival order across slots. It also says nothing about item types, close timing or the final response. If your output is a plain text log that deliberately drops message boundaries, the joined string may be all you need.
+
+The merged fix doesn't cover every ordering. Its own [list of caveats](https://github.com/BerriAI/litellm/pull/61709) includes these:
+
+- Reasoning that arrives after a tool call can still be written to a reasoning item that has already closed.
+- A citation that spans the split between two messages is cut short.
+- The same turn can produce different items with and without streaming.
+
+If your traffic has tool calls or citations, test those sequences separately.
+
+<h2 id="history">How the bug was reported and fixed</h2>
+
+In [my bug report](https://github.com/BerriAI/litellm/issues/61565), the reported run opened only slot 0. [Another user reproduced it](https://github.com/BerriAI/litellm/issues/61565#issuecomment-8056049007) on a different commit and found that the final response also held `startanswer` as one message, with the reasoning moved after it.
+
+[LiteLLM merged a fix](https://github.com/BerriAI/litellm/pull/61709) on December 26, 2026 (UTC). It replaced [my original proposal](https://github.com/BerriAI/litellm/pull/61567), which closed without merging. The example in this post shows the original failure. It is not a retest of the merged fix.
 
 <h2>Related posts</h2>
 
