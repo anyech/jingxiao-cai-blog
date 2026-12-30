@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" stroke-linecap="round" stroke-linejoin="round"><title>Two development branches merge.</title><rect width="160" height="100" fill="#d9eaff"/><path d="M41 21V80M41 69C41 46 115 69 115 24" fill="none" stroke="#142e4c" stroke-width="4"/><circle cx="41" cy="20" r="10" fill="#00a992" stroke="#142e4c" stroke-width="3"/><circle cx="41" cy="77" r="10" fill="#4880e8" stroke="#142e4c" stroke-width="3"/><circle cx="115" cy="24" r="10" fill="#ffc355" stroke="#142e4c" stroke-width="3"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" stroke-linecap="round" stroke-linejoin="round"><title>Two development branches merge.</title>
+<style>
+svg{--bg:#ecf4ff;--grid:#cbdcf4;--line:#244771;--face:#f8fbff;--a:#1558cb;--b:#00786f;--hint:#3968a4;--hot:#bd4a17}
+@media(prefers-color-scheme:dark){svg{--bg:#0c1b32;--grid:#193250;--line:#a4c8f2;--face:#132843;--a:#70acff;--b:#46e7ce;--hint:#6898cf;--hot:#ffb078}}
+</style>
+<defs><pattern id="mesh" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 16V0H16" stroke="var(--grid)" fill="none" stroke-width="1"/></pattern></defs>
+<rect width="160" height="100" fill="var(--bg)"/>
+<rect width="160" height="100" fill="url(#mesh)"/>
+<path d="M5 14V5H14M146 95H155V86" fill="none" stroke="var(--hint)" stroke-width="1.6"/>
+<path d="M41 21V80M41 69C41 46 115 69 115 24" fill="none" stroke="var(--line)" stroke-width="2.7"/><circle cx="41" cy="20" r="10" fill="var(--b)" stroke="var(--line)" stroke-width="2.0"/><circle cx="41" cy="77" r="10" fill="var(--a)" stroke="var(--line)" stroke-width="2.0"/><circle cx="115" cy="24" r="10" fill="var(--hot)" stroke="var(--line)" stroke-width="2.0"/>
+</svg>

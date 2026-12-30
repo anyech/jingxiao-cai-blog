@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" stroke-linecap="round" stroke-linejoin="round"><title>Two text fragments have separate destinations.</title><rect width="160" height="100" fill="#ffe7be"/><rect x="14" y="18" width="44" height="22" rx="5" fill="#4880e8" stroke="#142e4c" stroke-width="3"/><rect x="14" y="60" width="44" height="22" rx="5" fill="#ed6445" stroke="#142e4c" stroke-width="3"/><path d="M58 29H92m-7 -6l7 6 -7 6M58 71H92m-7 -6l7 6 -7 6" fill="none" stroke="#142e4c" stroke-width="4"/><rect x="102" y="10" width="44" height="80" rx="5" fill="#fffdf6" stroke="#142e4c" stroke-width="3"/><rect x="109" y="17" width="30" height="16" rx="5" fill="#4880e8" stroke="#142e4c" stroke-width="3"/><rect x="109" y="67" width="30" height="16" rx="5" fill="#ed6445" stroke="#142e4c" stroke-width="3"/><path d="M116 50h16" fill="none" stroke="#142e4c" stroke-width="4"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" stroke-linecap="round" stroke-linejoin="round"><title>Two text fragments have separate destinations.</title>
+<style>
+svg{--bg:#ecf4ff;--grid:#cbdcf4;--line:#244771;--face:#f8fbff;--a:#1558cb;--b:#00786f;--hint:#3968a4;--hot:#bd4a17}
+@media(prefers-color-scheme:dark){svg{--bg:#0c1b32;--grid:#193250;--line:#a4c8f2;--face:#132843;--a:#70acff;--b:#46e7ce;--hint:#6898cf;--hot:#ffb078}}
+</style>
+<defs><pattern id="mesh" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 16V0H16" stroke="var(--grid)" fill="none" stroke-width="1"/></pattern></defs>
+<rect width="160" height="100" fill="var(--bg)"/>
+<rect width="160" height="100" fill="url(#mesh)"/>
+<path d="M5 14V5H14M146 95H155V86" fill="none" stroke="var(--hint)" stroke-width="1.6"/>
+<g stroke="var(--line)" stroke-width="2.5" fill="var(--face)">
+<path d="M98 12H136L145 21V88H98Z"/><path d="M111 50H131" stroke-dasharray="3 6"/>
+<g stroke="var(--a)"><path d="M14 20H48L56 28V38H14ZM108 20H135V38H108Z"/><path d="M22 29H43M114 29H129M56 29H90M84 23L90 29L84 35" fill="none"/></g>
+<g stroke="var(--b)"><path d="M14 62H48L56 70V80H14ZM108 62H135V80H108Z"/><path d="M22 71H43M114 71H129M56 71H90M84 65L90 71L84 77" fill="none"/></g></g>
+</svg>

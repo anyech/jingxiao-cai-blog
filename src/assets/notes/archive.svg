@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" stroke-linecap="round" stroke-linejoin="round"><title>A split file name inside an archive.</title><rect width="160" height="100" fill="#ffe7be"/><rect x="17" y="25" width="126" height="58" rx="5" fill="#ffc355" stroke="#142e4c" stroke-width="3"/><rect x="13" y="15" width="134" height="19" rx="5" fill="#fffdf6" stroke="#142e4c" stroke-width="3"/><rect x="33" y="43" width="94" height="30" rx="5" fill="#fffdf6" stroke="#142e4c" stroke-width="3"/><path d="M42 57H68M91 57h26" fill="none" stroke="#142e4c" stroke-width="4"/><path d="M83 41l-9 13 11 6 -9 15" fill="none" stroke="#ed6445" stroke-width="5"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" stroke-linecap="round" stroke-linejoin="round"><title>A split file name inside an archive.</title>
+<style>
+svg{--bg:#ecf4ff;--grid:#cbdcf4;--line:#244771;--face:#f8fbff;--a:#1558cb;--b:#00786f;--hint:#3968a4;--hot:#bd4a17}
+@media(prefers-color-scheme:dark){svg{--bg:#0c1b32;--grid:#193250;--line:#a4c8f2;--face:#132843;--a:#70acff;--b:#46e7ce;--hint:#6898cf;--hot:#ffb078}}
+</style>
+<defs><pattern id="mesh" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 16V0H16" stroke="var(--grid)" fill="none" stroke-width="1"/></pattern></defs>
+<rect width="160" height="100" fill="var(--bg)"/>
+<rect width="160" height="100" fill="url(#mesh)"/>
+<path d="M5 14V5H14M146 95H155V86" fill="none" stroke="var(--hint)" stroke-width="1.6"/>
+<rect x="17" y="25" width="126" height="58" rx="2" fill="var(--hot)" stroke="var(--line)" stroke-width="2.0"/><rect x="13" y="15" width="134" height="19" rx="2" fill="var(--face)" stroke="var(--line)" stroke-width="2.0"/><rect x="33" y="43" width="94" height="30" rx="2" fill="var(--face)" stroke="var(--line)" stroke-width="2.0"/><path d="M42 57H68M91 57h26" fill="none" stroke="var(--line)" stroke-width="2.7"/><path d="M83 41l-9 13 11 6 -9 15" fill="none" stroke="var(--hot)" stroke-width="3.4"/>
+</svg>

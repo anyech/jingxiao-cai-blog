@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" stroke-linecap="round" stroke-linejoin="round"><title>A document beside a budget gauge.</title><rect width="160" height="100" fill="#c6f4e8"/><rect x="17" y="11" width="63" height="78" rx="5" fill="#fffdf6" stroke="#142e4c" stroke-width="3"/><path d="M29 26h38M29 38h32M29 50h36M29 62h26M29 74h31" fill="none" stroke="#142e4c" stroke-width="4"/><circle cx="111" cy="51" r="26" fill="#ffc355" stroke="#142e4c" stroke-width="3"/><path d="M94 53a17 17 0 0 1 34 0M111 53l11 -13" fill="none" stroke="#142e4c" stroke-width="4"/><circle cx="111" cy="53" r="3" fill="#ed6445" stroke="#142e4c" stroke-width="3"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" stroke-linecap="round" stroke-linejoin="round"><title>A document beside a budget gauge.</title>
+<style>
+svg{--bg:#ecf4ff;--grid:#cbdcf4;--line:#244771;--face:#f8fbff;--a:#1558cb;--b:#00786f;--hint:#3968a4;--hot:#bd4a17}
+@media(prefers-color-scheme:dark){svg{--bg:#0c1b32;--grid:#193250;--line:#a4c8f2;--face:#132843;--a:#70acff;--b:#46e7ce;--hint:#6898cf;--hot:#ffb078}}
+</style>
+<defs><pattern id="mesh" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 16V0H16" stroke="var(--grid)" fill="none" stroke-width="1"/></pattern></defs>
+<rect width="160" height="100" fill="var(--bg)"/>
+<rect width="160" height="100" fill="url(#mesh)"/>
+<path d="M5 14V5H14M146 95H155V86" fill="none" stroke="var(--hint)" stroke-width="1.6"/>
+<rect x="17" y="11" width="63" height="78" rx="2" fill="var(--face)" stroke="var(--line)" stroke-width="2.0"/><path d="M29 26h38M29 38h32M29 50h36M29 62h26M29 74h31" fill="none" stroke="var(--line)" stroke-width="2.7"/><circle cx="111" cy="51" r="26" fill="var(--hot)" stroke="var(--line)" stroke-width="2.0"/><path d="M94 53a17 17 0 0 1 34 0M111 53l11 -13" fill="none" stroke="var(--line)" stroke-width="2.7"/><circle cx="111" cy="53" r="3" fill="var(--hot)" stroke="var(--line)" stroke-width="2.0"/>
+</svg>
