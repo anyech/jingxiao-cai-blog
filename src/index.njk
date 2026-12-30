@@ -4,6 +4,11 @@ permalink: index.html
 title: "Jingxiao Cai's Blog | Distributed ML Runtime Systems, Agent Ops, Self-Hosted AI"
 description: "Technical blog by Jingxiao Cai about distributed ML runtime systems, backend execution reliability, self-hosted AI agents, debugging, automation, and production engineering."
 canonicalPath: ""
+featured:
+  - slug: i-automated-the-work-i-kept-all-the-decisions
+    note: My agents could code in parallel. I still had to make one decision at a time.
+  - slug: who-returns-the-connection-when-await-is-cancelled
+    note: Try a Python experiment that catches both a lost connection and one returned twice.
 ---
 {% from "post-card.njk" import postCard %}
 {% set latestPost = collections.postsByPublished[0] %}
@@ -11,7 +16,19 @@ canonicalPath: ""
   <section class="hero hero--home" aria-labelledby="site-title">
     <p class="eyebrow">distributed ML runtime systems · agent ops · self-hosted AI</p>
     <h1 id="site-title">Engineering notes from systems that have to work</h1>
-    <p class="hero__lede">Deep dives on distributed execution, backend/runtime reliability, self-hosted AI agents, debugging, and evidence-driven engineering workflows.</p>
+    <section class="featured" aria-labelledby="featured-title">
+      <h2 id="featured-title" class="eyebrow">Featured</h2>
+      {% for pick in featured %}
+      {% for post in collections.postsByPublished %}
+      {% if post.data.slug == pick.slug %}
+      <a class="featured-pick" href="{{ site.basePath }}{{ post.data.slug }}.html">
+        <strong>{{ post.data.title | safe }}</strong>
+        <span>{{ pick.note }}</span>
+      </a>
+      {% endif %}
+      {% endfor %}
+      {% endfor %}
+    </section>
     <div class="hero__actions" data-pagefind-ignore>
       <a class="button button--primary" href="{{ site.basePath }}search.html">Explore all posts</a>
       <a class="button" href="{{ site.basePath }}feed.xml">RSS feed</a>
@@ -55,8 +72,8 @@ canonicalPath: ""
     </section>
     {% if latestPost %}
     <div class="author-card__latest">
-      <p class="eyebrow">Latest publication</p>
-      <a href="{{ site.basePath }}{{ latestPost.data.slug }}.html">{{ latestPost.data.title | safe }}</a>
+      <p class="eyebrow">Last published</p>
+      <a href="#posts-title">See the latest publications →</a>
       <span>{{ latestPost.data.date | dateDisplay }}</span>
     </div>
     {% endif %}

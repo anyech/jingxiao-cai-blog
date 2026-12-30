@@ -541,7 +541,6 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 2.5rem 0; }
     line-height: 1.06;
     letter-spacing: -.04em;
   }
-  .hero--home .hero__lede { max-width: 70ch; font-size: 1rem; line-height: 1.58; }
   .hero--home .hero__actions { margin-top: 1.15rem; }
   .hero--home .button { padding: .58rem .85rem; font-size: .9rem; }
   .author-card { grid-area: author; height: 100%; padding: 1.45rem 1.55rem; }
@@ -777,3 +776,12 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 2.5rem 0; }
     word-break: break-word;
   }
 }
+
+.hero--home .featured { margin-top: 1.25rem; }
+.featured .eyebrow { margin: 0; color: var(--accent); }
+.featured-pick { display: block; padding-top: .7rem; text-decoration: none; }
+.featured-pick + .featured-pick { margin-top: .8rem; border-top: 1px solid var(--border); }
+.featured-pick strong { display: block; font-size: clamp(1.05rem, 1.5vw, 1.25rem); line-height: 1.3; color: var(--brand); }
+.featured-pick span { display: block; margin-top: .25rem; font-size: .95rem; line-height: 1.45; color: var(--muted); }
+.featured-pick:hover { text-decoration: none; }
+.featured-pick:is(:hover, :focus-visible) strong { text-decoration: underline; text-underline-offset: .15em; }

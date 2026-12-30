@@ -19,6 +19,11 @@ for (const control of ['q', 'topic', 'tag', 'year', 'month', 'sort']) {
 }
 expect(search.includes('assets/explore.js'), 'Explore script is not loaded');
 expect(!search.includes('new PagefindUI'), 'Legacy standalone Pagefind UI must not remain');
+const picks = [...home.matchAll(/class="featured-pick" href="([^"]+)"/g)].map(match => match[1]);
+expect(picks.length === 2 && new Set(picks).size === 2, 'Homepage must feature two distinct posts');
+for (const href of picks) {
+  expect(fs.existsSync(path.join(dist, path.basename(href))), `Missing featured post: ${href}`);
+}
 expect(home.includes('class="author-card"'), 'Homepage is missing the author card');
 expect(home.includes('Personal website') && home.includes('LinkedIn') && home.includes('GitHub'), 'Homepage is missing public profile links');
 expect((home.match(/class="topic-card"/g) || []).length === topics.length, `Homepage must render ${topics.length} topic cards`);
