@@ -1,5 +1,7 @@
 # Before Raising Reindex Concurrency, Prove the Memory Lane
 
+**Archived.** Historical context only, not current guidance.
+
 URL: https://anyech.github.io/jingxiao-cai-blog/before-raising-reindex-concurrency-prove-memory-lane.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/before-raising-reindex-concurrency-prove-memory-lane.html.md
 Date: 2026-07-03

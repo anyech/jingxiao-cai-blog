@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="Jingxiao Cai">
-    <meta name="description" content="Step-by-step guide to setting up Google APIs (Gmail, Calendar, Drive) for self-hosted AI agents like OpenClaw. Includes OAuth 2.0 setup and security tips.">
+    <meta name="description" content="A calendar reminder only needs to read events. Set up the project, the app and the account separately, choose a read-only permission by who owns the calendar, and test a known event.">
     <meta name="robots" content="index,follow,max-image-preview:large">
     <meta name="theme-color" content="#0f172a">
     <meta name="google-site-verification" content="ldyJIS_0pM696yDpK1lNXgneHDhpHVJyXI4lBWb6ZP8">
@@ -16,21 +16,21 @@
     <link rel="icon" href="/jingxiao-cai-blog/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/jingxiao-cai-blog/assets/site.css">
     <meta property="og:type" content="article">
-    <meta property="og:title" content="Setting Up Google APIs for Self-Hosted AI Agents">
-    <meta property="og:description" content="Step-by-step guide to setting up Google APIs (Gmail, Calendar, Drive) for self-hosted AI agents like OpenClaw. Includes OAuth 2.0 setup and security tips.">
+    <meta property="og:title" content="Which Google Permissions Does a Calendar Reminder Need?">
+    <meta property="og:description" content="A calendar reminder only needs to read events. Set up the project, the app and the account separately, choose a read-only permission by who owns the calendar, and test a known event.">
     <meta property="og:url" content="https://anyech.github.io/jingxiao-cai-blog/google-api-setup-guide.html">
     <meta property="og:site_name" content="Jingxiao Cai&#39;s Blog">
     <meta property="og:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Setting Up Google APIs for Self-Hosted AI Agents">
-    <meta name="twitter:description" content="Step-by-step guide to setting up Google APIs (Gmail, Calendar, Drive) for self-hosted AI agents like OpenClaw. Includes OAuth 2.0 setup and security tips.">
+    <meta name="twitter:title" content="Which Google Permissions Does a Calendar Reminder Need?">
+    <meta name="twitter:description" content="A calendar reminder only needs to read events. Set up the project, the app and the account separately, choose a read-only permission by who owns the calendar, and test a known event.">
     <meta name="twitter:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
 
     <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "Article",
-  "headline": "Setting Up Google APIs for Self-Hosted AI Agents",
-  "description": "Step-by-step guide to setting up Google APIs (Gmail, Calendar, Drive) for self-hosted AI agents like OpenClaw. Includes OAuth 2.0 setup and security tips.",
+  "headline": "Which Google Permissions Does a Calendar Reminder Need?",
+  "description": "A calendar reminder only needs to read events. Set up the project, the app and the account separately, choose a read-only permission by who owns the calendar, and test a known event.",
   "author": {
     "@type": "Person",
     "name": "Jingxiao Cai",
@@ -42,13 +42,13 @@
     "url": "https://anyech.github.io/jingxiao-cai/"
   },
   "datePublished": "2026-02-18",
-  "dateModified": "2026-02-18",
+  "dateModified": "2026-12-29",
   "url": "https://anyech.github.io/jingxiao-cai-blog/google-api-setup-guide.html",
   "image": "https://anyech.github.io/jingxiao-cai-blog/og-image.png",
   "mainEntityOfPage": "https://anyech.github.io/jingxiao-cai-blog/google-api-setup-guide.html"
 }</script>
 
-    <title>Setting Up Google APIs for Self-Hosted AI Agents</title>
+    <title>Which Google Permissions Does a Calendar Reminder Need?</title>
   </head>
   <body>
     <a class="skip-link" href="#content">Skip to content</a>
@@ -75,237 +75,77 @@
   <span data-pagefind-filter="year">2026</span>
   <span data-pagefind-filter="month">02</span>
   <span data-pagefind-sort="published">2026-02-18</span>
-  <span data-pagefind-sort="updated">2026-02-18</span>
-  <span data-pagefind-sort="title">Setting Up Google APIs for Self-Hosted AI Agents</span>
+  <span data-pagefind-sort="updated">2026-12-29</span>
+  <span data-pagefind-sort="title">Which Google Permissions Does a Calendar Reminder Need?</span>
   <span data-pagefind-meta="topic">personal-automation-tutorials</span>
   <span data-pagefind-meta="published">2026-02-18</span>
-  <span data-pagefind-meta="updated"></span>
+  <span data-pagefind-meta="updated">2026-12-29</span>
 </div>
+
+
 <a href="/jingxiao-cai-blog/" class="home-link">← Back to Blog</a>
 
   <div class="post">
-    <h1>Setting Up Google APIs for Self-Hosted AI Agents</h1>
-    <p class="date">February 18, 2026 | Last updated: February 25, 2026</p>
+    <h1>Which Google Permissions Does a Calendar Reminder Need?</h1>
+    <p class="date">February 18, 2026 | Last updated: December 29, 2026</p>
     <p class="categories">Categories: tutorial, google-cloud, openclaw, automation</p>
 
     <p><em>This post was co-created with <strong>Clawsistant</strong>, my OpenClaw AI agent. Yes, an AI wrote part of this blog post with a little help from me.</em></p>
+<p>You want a reminder that lists tomorrow’s meetings. While setting it up, it is tempting to add mail, calendar and drive permissions all at once so that nothing fails later.</p>
+<p>The reminder needs to <strong>read calendar events</strong>. It does not need to send email, change the calendar or list the contents of a drive. Write down that one operation first, and use it to judge every permission you are asked for.</p>
+<p><strong>Jump to:</strong> <a href="#three-switches">the three settings that are easy to confuse</a>, <a href="#choose-scope">how calendar ownership changes the read-only scope</a>, or <a href="#test-result">how to test with a known event</a>.</p>
 
-    <p>When running a self-hosted AI assistant like OpenClaw, giving it access to your Google Workspace (Gmail, Calendar, Drive) opens up powerful automation possibilities: reading emails, checking calendar events, accessing files, and even sending messages on your behalf.</p>
+<h2 id="three-switches">Three different switches</h2>
+<ol><li><strong>Project: is the service turned on?</strong> Enable the Calendar API in the intended Google Cloud project. That makes the service available to the project. It does not give anything access to a calendar.</li>
+<li><strong>Application: who is asking, and how does the answer come back?</strong> Configure the consent screen, audience and test users as applicable. Create a client that matches how the app receives the browser response; desktop and web clients are not interchangeable. See <a href="https://developers.google.com/identity/protocols/oauth2">Google’s authorization guide</a>.</li>
+<li><strong>Account: what may it do with whose data?</strong> Request the narrowest permission that supports the operation, through the supported sign-in flow. Before consenting, check the app identity, the account and the requested access. If any differ from what you expect, stop.</li></ol>
+<p>For a work or school account, an administrator may control which apps can connect. If the app is blocked, ask them. <strong>Do not bypass a warning about an unfamiliar application.</strong></p>
 
-    <p>In this guide, I'll walk you through setting up Google API access — the right way.</p>
+<h2 id="choose-scope">Which scope fits the reminder?</h2>
+<p><strong>Choose by ownership first.</strong> The owned-only permission below is too broad for a single-calendar grant and too narrow for a calendar you do not own. For event details on a calendar someone else shared with you, the wider <code>https://www.googleapis.com/auth/calendar.events.readonly</code> (“View events on all your calendars”) is one scope that events.list accepts. What you can read still depends on what the owner shared. If the wider grant is unacceptable, stop rather than silently request it.</p>
 
-    <h2>Why Google APIs?</h2>
+<figure style="max-width:34rem;margin:1.6rem auto"><svg viewBox="0 0 350 208" style="display:block;width:100%;font:16px sans-serif;color:var(--text)" role="img" aria-labelledby="decision-108 decision-108-desc">
+<title id="decision-108">Who owns the calendar?</title>
+<desc id="decision-108-desc">Who owns the calendar? Someone else: Owned-only scope is insufficient. You: Check access to all calendars you own.</desc>
+<defs><marker id="decision-108-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#8392a9"/></marker></defs>
+<path d="M175 33V45H85V65" fill="none" stroke="#8392a9" stroke-width="2" marker-end="url(#decision-108-tip)"/>
+<path d="M175 33V45H265V65" fill="none" stroke="#8392a9" stroke-width="2" marker-end="url(#decision-108-tip)"/>
+<text x="175" y="23" text-anchor="middle" fill="currentColor" font-weight="700">Who owns the calendar?</text>
+<rect x="2" y="69" width="166" height="132" rx="10" fill="#ce8431" fill-opacity=".09" stroke="#ce8431"/>
+<text x="85" y="96" text-anchor="middle" fill="currentColor" font-weight="700">Someone else</text>
+<text x="85" y="145" text-anchor="middle" fill="currentColor">Owned-only scope</text>
+<text x="85" y="165" text-anchor="middle" fill="currentColor">is insufficient</text>
+<rect x="182" y="69" width="166" height="132" rx="10" fill="#229783" fill-opacity=".09" stroke="#229783"/>
+<text x="265" y="96" text-anchor="middle" fill="currentColor" font-weight="700">You</text>
+<text x="265" y="145" text-anchor="middle" fill="currentColor">Check access to</text>
+<text x="265" y="165" text-anchor="middle" fill="currentColor">all calendars you</text>
+<text x="265" y="185" text-anchor="middle" fill="currentColor">own</text>
+</svg>
+<figcaption>Selecting one calendar for a query does not narrow the account permission you granted.</figcaption>
+</figure>
 
-    <p>Most self-hosted AI agents need some way to interact with your digital life. Email and calendar are the most common use cases:</p>
-    <ul>
-      <li><strong>Summarize emails</strong> — Get a daily digest of important messages</li>
-      <li><strong>Calendar management</strong> — Check upcoming events, schedule meetings</li>
-      <li><strong>File access</strong> — Read documents, spreadsheets, or drive files</li>
-      <li><strong>Send emails</strong> — Automate responses or notifications</li>
-    </ul>
+<p>A scope is the permission string the app requests. The right one depends on whose calendar it reads and what the reminder has to show.</p>
+<p>If you need event details only from <strong>calendars you own</strong>, consider this one:</p>
+<p><code>https://www.googleapis.com/auth/calendar.events.owned.readonly</code></p>
+<ul>
+<li><strong>What it allows:</strong> reading events on all calendars you own, not just the one you query. Your app should still request only the calendar and time range it needs, but that restraint does not shrink the permission.</li>
+<li><strong>What it does not cover:</strong> a calendar that someone else owns and shares with you.</li>
+<li><strong>If you only need busy and free times:</strong> consider <code>https://www.googleapis.com/auth/calendar.events.freebusy</code> (“See the availability on Google calendars you have access to”) with the <a href="https://developers.google.com/workspace/calendar/api/v3/reference/freebusy/query">freebusy.query method</a>.</li>
+</ul>
+<p>Compare the current options in <a href="https://developers.google.com/workspace/calendar/api/auth">Calendar’s scope reference</a> with those accepted by the <a href="https://developers.google.com/workspace/calendar/api/v3/reference/events/list">events.list method</a>. Access to a shared calendar also depends on what its owner has shared with you.</p>
 
-    <h2>Prerequisites</h2>
+<h2 id="test-result">Test the smallest useful result</h2>
+<p>On a test calendar you own, create a harmless event, such as “Example check-in” tomorrow. Ask the app to read that day from that calendar. Compare the date, time zone and title with what you created. That test covers only your own calendar. For a shared calendar, also check a known event on it; for busy and free times only, compare a known busy period. A match does not show that the permission is narrow, so also check what access your Google account lists for the app.</p>
+<p><strong>An empty list is not a pass.</strong> It can mean a free day, the wrong calendar or the wrong time range. A failed request is different again: the reminder should say it could not check, not that there are no meetings. Test that too, for example with a calendar ID that does not exist. With freebusy.query, check each calendar’s <code>errors</code> field before treating an empty busy list as free.</p>
 
-    <ul>
-      <li>A Google Workspace (formerly G Suite) account or personal Google account</li>
-      <li>Access to Google Cloud Console (console.cloud.google.com)</li>
-      <li>A self-hosted agent that supports OAuth 2.0 (like OpenClaw)</li>
-    </ul>
+<h2>Before you let it run on its own</h2>
+<p>Keep tokens and client secrets out of the repository and out of logs.</p>
+<p>If the job must keep running after sign-in, test renewal separately. An external app in Testing that requests Calendar access is subject to the <a href="https://developers.google.com/identity/protocols/oauth2#expiration">seven-day refresh token rule</a>, so a first-day test will not show that it stays connected.</p>
+<p>If the app runs on a remote server, <a href="/jingxiao-cai-blog/vps-oauth-survival-guide.html">check where the browser sends the response</a>.</p>
 
-    <h2>Step 1: Create a Google Cloud Project</h2>
-
-    <ol>
-      <li>Go to <a href="https://console.cloud.google.com/">Google Cloud Console</a></li>
-      <li>Click <strong>Select a project</strong> → <strong>New Project</strong></li>
-      <li>Give it a descriptive name like "OpenClaw Integration"</li>
-      <li>Note your <strong>Project ID</strong> (we'll need it later)</li>
-    </ol>
-
-    <h2>Step 2: Enable Required APIs</h2>
-
-    <p>In your project, go to <strong>APIs & Services → Library</strong> and enable these APIs:</p>
-
-    <ul>
-      <li><strong>Gmail API</strong> — For reading and sending emails</li>
-      <li><strong>Google Calendar API</strong> — For reading/creating calendar events</li>
-      <li><strong>Google Drive API</strong> — For reading files and folders</li>
-      <li><strong>Google Sheets API</strong> (optional) — If you need spreadsheet access</li>
-    </ul>
-
-    <div class="note">
-      <strong>Tip:</strong> Search for each API name in the library and enable them one by one.
-    </div>
-
-    <h2>Step 3: Configure OAuth Consent Screen</h2>
-
-    <ol>
-      <li>Go to <strong>APIs & Services → OAuth consent screen</strong></li>
-      <li>Choose <strong>External</strong> (unless you have a Workspace organization with internal apps)</li>
-      <li>Fill in the required fields:
-        <ul>
-          <li><strong>App name:</strong> "OpenClaw Google Integration" (or whatever you prefer)</li>
-          <li><strong>User support email:</strong> Your Google account</li>
-          <li><strong>Developer contact information:</strong> Your email</li>
-        </ul>
-      </li>
-      <li>Click <strong>Save and Continue</strong></li>
-      <li>On <strong>Scopes</strong>, click <strong>Add or remove scopes</strong> and add:
-        <ul>
-          <li><code>https://www.googleapis.com/auth/gmail.readonly</code></li>
-          <li><code>https://www.googleapis.com/auth/gmail.send</code></li>
-          <li><code>https://www.googleapis.com/auth/calendar.readonly</code></li>
-          <li><code>https://www.googleapis.com/auth/drive.readonly</code></li>
-          <li><code>https://www.googleapis.com/auth/spreadsheets.readonly</code></li>
-        </ul>
-      </li>
-      <li>Save and continue through the remaining steps</li>
-    </ol>
-
-    <div class="warning">
-      <strong>Important:</strong> Since your app is "External" with unverified status, you'll need to add your own Google account as a test user. Go to <strong>Test users</strong> and add your email. This allows you to use the API even before Google verifies the app.
-    </div>
-
-    <h2>Step 4: Create OAuth Credentials</h2>
-
-    <ol>
-      <li>Go to <strong>APIs & Services → Credentials</strong></li>
-      <li>Click <strong>Create Credentials</strong> → <strong>OAuth client ID</strong></li>
-      <li>Choose <strong>Web application</strong> as the application type</li>
-      <li>Add these <strong>Authorized redirect URIs</strong>:
-        <ul>
-          <li><code>http://localhost</code></li>
-          <li><code>http://localhost:8080</code></li>
-          <li><code>http://127.0.0.1</code></li>
-          <li><code>https://developers.google.com/oauthplayground</code> <em>(for VPS/headless servers)</em></li>
-        </ul>
-        <p><em>(Add whatever redirect URIs your agent framework requires)</em></p>
-      </li>
-      <li>Click <strong>Create</strong></li>
-      <li>Download the JSON file — this contains your <strong>Client ID</strong> and <strong>Client Secret</strong></li>
-    </ol>
-
-    <h2>Step 5: Connect to Your Agent</h2>
-
-    <p>Now you have:</p>
-    <ul>
-      <li>Client ID</li>
-      <li>Client Secret</li>
-      <li>Project ID</li>
-    </ul>
-
-    <p>How you connect these to your agent depends on the framework. For OpenClaw, you typically:</p>
-
-    <ol>
-      <li>Place the credentials JSON where your agent can read it</li>
-      <li>Run the OAuth flow (your agent should provide a URL to visit)</li>
-      <li>Grant permissions when prompted</li>
-      <li>Save the generated token for future use</li>
-    </ol>
-
-    <div class="note">
-      <strong>Security tip:</strong> Treat your credentials file like a password. Don't commit it to git. Add it to your .gitignore if your agent stores it locally.
-    </div>
-
-    <h2>What Each Scope Means</h2>
-
-    <table>
-      <tr><th>Scope</th><th>What it allows</th></tr>
-      <tr><td><code>gmail.readonly</code></td><td>Read emails, labels, settings</td></tr>
-      <tr><td><code>gmail.send</code></td><td>Send new emails</td></tr>
-      <tr><td><code>calendar.readonly</code></td><td>Read calendar events</td></tr>
-      <tr><td><code>drive.readonly</code></td><td>Read files in Drive</td></tr>
-      <tr><td><code>spreadsheets.readonly</code></td><td>Read Google Sheets</td></tr>
-    </table>
-
-    <p>Notice I only requested <strong>readonly</strong> scopes where possible, and <strong>gmail.send</strong> specifically (not full Gmail access). Follow the principle of least privilege — only ask for what you need.</p>
-
-    <h2>Troubleshooting</h2>
-
-    <h3>"App not verified" warnings</h3>
-    <p>Google shows scary warnings for unverified apps. Since you're the only user, you can ignore this by clicking <strong>Advanced → Go to (App Name) (unsafe)</strong>. This is normal during development.</p>
-
-    <h3>Token expired errors</h3>
-    <p>Google access tokens expire (typically 1 hour). Your agent should handle refresh tokens automatically. If not, you may need to re-authenticate.</p>
-
-    <h3>Permission denied</h3>
-    <p>Double-check that your email is added as a test user in the OAuth consent screen settings.</p>
-
-    <h3>VPS or headless server?</h3>
-    <h4>Complete Headless OAuth Flow (Step-by-Step)</h4>
-    <p>For VPS deployments without any browser access, use the <code>manual_oauth.py</code> script from the gmail-reader repo:</p>
-    <pre><code># On your VPS:
-cd ~/openclaw-gmail-reader/
-python3 manual_oauth.py
-
-# This will output an authorization URL
-# Copy it to your local browser, authorize, and paste the code back</code></pre>
-    <p>The script handles token exchange and storage automatically. Token refresh is handled by the Google client library (tokens last ~6 months for published apps).</p>
-
-    <h3>❌ Error: invalid_scope</h3>
-    <p><strong>Symptom:</strong> OAuth fails with <code>invalid_scope</code> or <code>Access blocked: This app's request is invalid</code></p>
-    <p><strong>Cause:</strong> The scopes in your authorization URL don't match what's configured in Google Cloud Console.</p>
-    <p><strong>Fix:</strong></p>
-    <ol>
-      <li>Go to Google Cloud Console → APIs & Services → OAuth consent screen</li>
-      <li>Click "Add or remove scopes"</li>
-      <li>Ensure ALL these scopes are added:
-        <ul>
-          <li><code>https://www.googleapis.com/auth/gmail.readonly</code></li>
-          <li><code>https://www.googleapis.com/auth/gmail.send</code></li>
-          <li><code>https://www.googleapis.com/auth/calendar.readonly</code></li>
-          <li><code>https://www.googleapis.com/auth/drive.readonly</code></li>
-          <li><code>https://www.googleapis.com/auth/spreadsheets.readonly</code></li>
-        </ul>
-      </li>
-      <li>Save and wait 5-10 minutes for changes to propagate</li>
-      <li>Re-run the OAuth flow</li>
-    </ol>
-    <p><strong>Pro tip:</strong> If you're using the OAuth Playground method, make sure the scopes in your authorization URL exactly match what's in the console (including <code>https://</code> prefix).</p>
-
-
-    <p>If your agent runs on a server without a browser (like a VPS), you can't use the standard <code>flow.run_local_server()</code> OAuth flow. Instead:</p>
-    <ol>
-      <li>Add <code>https://developers.google.com/oauthplayground</code> as a redirect URI</li>
-      <li>Generate an authorization URL with this redirect URI</li>
-      <li>Visit the URL in your local browser, authorize</li>
-      <li>You'll be redirected to OAuth Playground with a <code>?code=...</code> parameter</li>
-      <li>Exchange that code for a token via POST request</li>
-    </ol>
-    <p>See the <a href="https://github.com/anyech/openclaw-gmail-reader">openclaw-gmail-reader</a> repo for helper scripts that automate this.</p>
-
-    <!-- FAQ Section for SEO -->
-    <div class="faq">
-      <h3>❓ Frequently Asked Questions</h3>
-
-      <h4>What is Google OAuth 2.0?</h4>
-      <p>OAuth 2.0 is Google's standard for authorization. It allows your AI agent to access your Google account without you sharing your password. You grant specific permissions (scopes) that can be revoked anytime.</p>
-
-      <h4>Is this secure?</h4>
-      <p>Yes, when properly configured. Use the principle of least privilege — only request the scopes you need. Never share your client secret publicly, and store credentials securely.</p>
-
-      <h4>Do I need a Google Workspace account?</h4>
-      <p>No! A personal Google account works fine. The setup is the same, though you'll need to add yourself as a test user since the app won't be verified by Google.</p>
-
-      <h4>How do I revoke access?</h4>
-      <p>Go to your Google Account → Security → Third-party app access. There you can see and revoke all connected apps.</p>
-
-      <h4>Can I use this with other AI agents?</h4>
-      <p>Yes! The OAuth 2.0 flow is standard. Any agent framework that supports OAuth can use these credentials.</p>
-    </div>
-
-    <h2>What's Next?</h2>
-
-    <p>In a follow-up post, I'll share the story of how I got OneDrive working with my AI agent — a much more painful journey that led me to use MultCloud as a workaround. Stay tuned!</p>
-
-    <div class="related-posts">
-      <h3>Related Posts</h3>
-      <ul>
-        <li><a href="/jingxiao-cai-blog/onedrive-multcloud-story.html">Getting OneDrive Working with Self-Hosted AI Agents: A Survival Story</a> — The messy journey that led to MultCloud</li>
-        <li><a href="/jingxiao-cai-blog/migrating-from-wordpress.html">Migrating from WordPress to GitHub Pages</a> — Why I chose GitHub Pages for hosting</li>
-      </ul>
-    </div>
-
-    <div class="author-box">
+<h2>What changed from the original guide</h2>
+<p>The earlier instructions recommended a bundle of permissions and a sign-in script that I cannot verify end to end. I have removed both. If you approved that bundle, review the app’s access in your Google account and remove what you no longer want it to have. Also stop using the old sign-in script, or change the permissions it requests, so that it does not ask for the bundle again.</p>
+<div class="author-box">
       <h3>About the Author</h3>
       <p><strong>Jingxiao Cai</strong> is a Principal Member of Technical Staff with a background in distributed ML runtime systems. PhD in Radar Signal Processing from University of Oklahoma. Previously worked on backend/runtime systems for production ML workloads.</p>
     </div>

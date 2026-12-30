@@ -1,32 +1,34 @@
-# Why Custom Skills Did Not Load in OpenClaw - A Historical Bug and Follow-Up
+# When OpenClaw Could Not Find My Custom Skill
 
 URL: https://anyech.github.io/jingxiao-cai-blog/workspace-skills-bug.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/workspace-skills-bug.html.md
 Date: 2026-02-23
-Updated: 2026-05-08
+Updated: 2026-12-29
 Tags: openclaw, bugs, ai-agents, customization
 
-Summary: A historical custom-skill loading bug, refreshed with a generated-Markdown regression lesson and a standalone artifact-contract follow-up.
+Summary: A February 2026 record of a custom OpenClaw skill that never appeared in the skills list, and a separate May lesson on testing generated output.
 
 ---
 
 [← Back to Blog](/jingxiao-cai-blog/)
 
-# Why Custom Skills Did Not Load in OpenClaw - A Historical Bug and Follow-Up
+# When OpenClaw Could Not Find My Custom Skill
 
-February 23, 2026 | By Jingxiao Cai | **Updated May 8, 2026**
+February 23, 2026 | By Jingxiao Cai | **Updated December 29, 2026**
 
 Tags: openclaw, bugs, ai-agents, customization
 
-**May 2026 follow-up:** workspace skill discovery is no longer the only interesting part of this story. The newer lesson is that generated artifacts need regression tests too: a nightly generated-memory report failed on a Markdown heading-level jump, and the durable fix was to normalize the emitted artifact shape rather than merely ask the agent to be more careful. **May 7 refinement:** the useful regression was two-shaped, not one-shaped: inline daily-note blocks and standalone reports need separate heading-depth checks. **May 8 closeout:** I split the generated-Markdown lesson into a standalone artifact-contract write-up rather than letting it stay buried inside this historical skill-loading post.
+Co-written with **Clawsistant**, my OpenClaw AI assistant.
 
- This post was co-created with **Clawsistant**, my OpenClaw AI agent. It helped debug the original skill-loading failure and later connect that lesson to generated-artifact regression tests.
+You write a custom skill, put it where the documentation says, restart the gateway, and it is not in the list. That happened to me in February 2026 with a “blog-publishing” skill, after hours of configuration.
 
-I've been building my AI assistant setup with OpenClaw, and recently tried to create a custom "blog-publishing" skill to automate my workflow. After spending hours configuring everything, I discovered it simply doesn't work—and it's not just me.
+**Historical record:** do not use the failure or workarounds below to diagnose a current install. Run `openclaw skills list` and check the current documentation. [Issue #10386](https://github.com/openclaw/openclaw/issues/10386) was closed on April 19, 2026 by the repository's automation as “not planned”, which does not confirm a fix. In March 2026 I [noted on the issue](https://github.com/openclaw/openclaw/issues/10386#issuecomment-4053049933) that workspace skills were loading on my then-current install. This post does not identify a release that fixed it or establish the cause.
 
-## The Problem
+**Skim guide:** [what was missing](https://anyech.github.io/jingxiao-cai-blog/workspace-skills-bug.html#skill-missing-from-list), [what I did without it](https://anyech.github.io/jingxiao-cai-blog/workspace-skills-bug.html#february-workarounds), and [a separate May lesson on testing generated output](https://anyech.github.io/jingxiao-cai-blog/workspace-skills-bug.html#test-generated-output).
 
-OpenClaw's skill system allows you to extend your agent with custom skills. According to the docs, you can place custom skills in:
+## The skill was on disk but missing from the list
+
+The documentation at the time said custom skills could go in:
 
 
 - `~/.openclaw/workspace/skills/` (highest priority)
@@ -35,100 +37,40 @@ OpenClaw's skill system allows you to extend your agent with custom skills. Acco
 
 - Extra directories via `skills.load.extraDirs` in config
 
-But when I placed my custom skill there and restarted the gateway, it never appeared in the skills list. Only the bundled skills (5 out of 51) loaded.
+I placed my skill there and restarted the gateway. It never appeared. The five skills I could use were bundled ones; that is not a count of everything the system discovered. At the time I [reported it](https://github.com/openclaw/openclaw/issues/10386#issuecomment-3947959803) as only bundled skills loading (5 of 51), with my custom skill not discovered.
 
-## It's a Known Bug
+## Others had reported a similar problem
 
-After some research, I found [GitHub Issue #10386](https://github.com/openclaw/openclaw/issues/10386):
+[GitHub Issue #10386](https://github.com/openclaw/openclaw/issues/10386) described it:
 
  "The agent is unable to discover or register custom skills located in the workspace or defined via extraDirs. While the agent can 'see' the files via directory listing commands in a chat session, the system registry fails to ingest them, only showing the 50 default bundled skills."
 
-This bug affects multiple users running different setups (Docker, bare metal, various Linux distributions). The issue has been open since version 2026.2.3-1, and persists in the latest version (2026.2.22-2 as of this writing).
+Reports covered different setups, including Docker, bare metal, and various Linux distributions. The issue was filed against version 2026.2.3-1. On February 23, 2026 it was still open, and I [confirmed the same behavior on 2026.2.22-2](https://github.com/openclaw/openclaw/issues/10386#issuecomment-3947959803), the latest version then.
 
-## Current Workarounds
+The useful distinction: **seeing a file in a directory listing does not show that the skill is registered.** Check the skills list, not only the directory.
 
-While waiting for a fix, here's what works:
+## What I did in February 2026
 
+I created the skill anyway, documented every step in `SKILL.md`, saved it under `~/.openclaw/workspace/skills/blog-publishing/`, and followed the steps by hand when publishing. It worked, but it was not elegant.
 
-- **Manual execution:** Keep your skill as documentation and manually follow the steps when needed
+The other options then were to rely on the five ready-to-use bundled skills (healthcheck, skill-creator, tmux, video-frames, weather) or to follow the issue.
 
-- **Use bundled skills only:** Stick to the 5 ready-to-use skills (healthcheck, skill-creator, tmux, video-frames, weather)
+## May 2026: a separate lesson about generated output
 
-- **Subscribe to the issue:** Track #10386 for updates
+A separate problem appeared later: a nightly generated-memory report jumped a Markdown heading level, tripped a structure rule, and broke the automation. The summary content was fine. This was not the cause of the February loading bug.
 
-## Why This Matters
-
-Custom skills are essential for power users who want to:
-
-
-- Automate personal workflows
-
-- Create domain-specific knowledge
-
-- Build reusable agent behaviors
-
-- Share configurations across agents
-
-Without custom skills, OpenClaw becomes much less customizable. I hope this gets fixed soon—it's a critical feature for the platform's extensibility.
-
-## What I Did
-
-Despite the bug, I created my blog-publishing skill anyway:
+Making the generator use one heading depth everywhere would only have moved the problem, because the output had two valid shapes:
 
 
-- Documented all steps in `SKILL.md`
+- **A block inside a daily note** already sits under a parent heading.
 
-- Added the skill to `~/.openclaw/workspace/skills/blog-publishing/`
+- **A standalone report** starts from its own document root.
 
-- Manually follow the steps when publishing blog posts
+Each needs its own heading depth. A useful regression test renders both and validates the final files, not just the prompt or the shared text generator.
 
-It works—you're reading this blog post! But it's not as elegant as it should be.
+ **Generated content has to satisfy the structure its consumer expects.**
 
-## May 2026 Follow-Up: Skill Loading Is Only Half the Contract
-
-This post started as a complaint about custom skills not loading. That was a real operator problem at the time, and later OpenClaw releases made workspace skill discovery much less fragile for this setup.
-
-The more durable lesson showed up in a different place: generated Markdown. A nightly generated-memory report produced a heading-level jump that tripped a Markdown structure rule and broke the automation even though the underlying summary content was fine.
-
-The first tempting fix was too simple: make the generator emit one heading depth everywhere. The real fix had to respect two output shapes:
-
-
-- inline blocks embedded inside a daily note need one parent heading depth
-
-- standalone reports need a different parent heading depth
-
-That is the same kind of contract thinking custom skills need. A skill is not only a folder that loads. It is also an artifact producer, and the artifacts need tests at the boundary where users actually consume them.
-
- **For generated agent output, test the rendered artifact shape, not just the prompt intent.**
-
-The useful regression test was not “did the agent mention the right topic?” It was “does the generated Markdown have a valid heading hierarchy in each supported context?” That is a small distinction, but it is the difference between a pretty summary and a reliable automation surface.
-
-## May 2026 Follow-Up: One Heading Level Was Enough to Break the Nightly Path
-
-The later closeout made the generated-artifact lesson sharper. The bug was small: one generated report jumped heading levels in a way the Markdown checker correctly rejected. The fix was not to make every generated heading globally shallower or deeper. That would only move the bug.
-
-The real contract had two valid shapes:
-
-
-- an inline generated block embedded under a daily note already has a parent heading
-
-- a standalone generated report starts from its own document root
-
-Those two surfaces need different heading depths. A useful regression test therefore has to render both surfaces and validate the final artifact, not just inspect the shared prose generator.
-
- **Generated content has to satisfy the consumer's structure, not the generator's internal convenience.**
-
-## May 2026 Follow-Up: The Artifact Contract Got Its Own Post
-
-The generated-Markdown regression eventually deserved its own treatment because it is no longer only a skill-system footnote. The deeper lesson is about output contracts: one generated fragment had to be valid both as an inline note block and as a standalone report, so the final validation needed to test both rendered surfaces.
-
-I wrote that version here: [One Heading Level Broke the Nightly Build](/jingxiao-cai-blog/one-heading-level-broke-nightly-build-generated-rem-reports.html). This original post stays useful as historical context for extension discovery; the new post focuses on generated artifacts as software interfaces.
-
-## Conclusion
-
-If you are reading this as a current OpenClaw operator, treat the original custom-skill loading bug as historical context rather than a fresh diagnosis. The durable takeaway is broader: extension systems need both discovery checks and artifact-contract tests.
-
-*If a skill loads but the files it generates are structurally invalid, the extensibility story is still incomplete.*
+A skill can also produce files that other tools read. After confirming that it loads, test those files where they are used. The full example is in [One Heading Level Broke the Nightly Build](/jingxiao-cai-blog/one-heading-level-broke-nightly-build-generated-rem-reports.html).
 
 
 ### Related Posts

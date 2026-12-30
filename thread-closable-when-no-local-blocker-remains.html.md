@@ -1,5 +1,7 @@
 # A Thread Is Closable When No Local Blocker Remains
 
+**Archived.** Historical context only, not current guidance. [Related reading](https://anyech.github.io/jingxiao-cai-blog/thread-checkpoints-agent-ops.html)
+
 URL: https://anyech.github.io/jingxiao-cai-blog/thread-closable-when-no-local-blocker-remains.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/thread-closable-when-no-local-blocker-remains.html.md
 Date: 2026-07-02

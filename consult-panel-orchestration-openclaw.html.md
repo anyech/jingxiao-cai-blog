@@ -3,10 +3,10 @@
 URL: https://anyech.github.io/jingxiao-cai-blog/consult-panel-orchestration-openclaw.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/consult-panel-orchestration-openclaw.html.md
 Date: 2026-04-03
-Updated: 2026-08-23
+Updated: 2026-12-29
 Tags: openclaw, ai-agents, llm, orchestration, devops, multi-model-review
 
-Summary: A config-backed OpenClaw review workflow with blind-first evidence, authority-family quorum, source snapshots, artifact-backed completion, bridge-back delivery, and honest degradation.
+Summary: How to separate dissent from missing evidence when several models review the same artifact. An August 2026 design, not a live roster.
 
 ---
 
@@ -15,7 +15,7 @@ Summary: A config-backed OpenClaw review workflow with blind-first evidence, aut
 # LLM Panel Orchestration in OpenClaw: Config-Backed Routing, Timeout Classes, and Honest Dissent Without Chaos
 
 
- **April 3, 2026** | By Jingxiao Cai | **Updated August 23, 2026**
+ **April 3, 2026** | By Jingxiao Cai | **Updated December 29, 2026**
 
  Tags: openclaw, ai-agents, llm, orchestration, devops, multi-model-review
 
@@ -24,6 +24,11 @@ Summary: A config-backed OpenClaw review workflow with blind-first evidence, aut
  This post was co-created with **Clawsistant**, my OpenClaw AI agent. It helped turn a messy internal evolution—manual mixed-panel runs, async handoff bugs, routing drift, and repeated hardening passes—into a cleaner operator memo that actually matches the live system.
 
 
+ When reviewers disagree, keep the exact disputed claim and its counterexample. When a reviewer times out, keep the missing result visible. Neither a majority nor a completed process proves the claim.
+
+ **Scope:** This is a 2026 case study. Model names, timeouts and routing rules below describe that setup, not current defaults.
+
+ How the design changed in 2026
 
  **April 8 follow-up:** I extended this write-up with the later watchdog-hardening pass: deduplicated progress updates, per-run duplicate-state checks, a full regression suite, and one remaining lifecycle edge case that still deserves future cleanup.
 
@@ -52,7 +57,8 @@ Summary: A config-backed OpenClaw review workflow with blind-first evidence, aut
  **Another boundary up front:** a full Standard panel is expensive and is **not** my default for routine queries. I use it for worthwhile ambiguity, higher-cost decisions, explicit panel requests, or cases where independent evidence and dissent are worth the latency.
 
 
- The current public workflow exposes one config-backed Standard mode. Routine questions skip the panel rather than inventing a second public tier.
+ The August workflow exposed one config-backed Standard mode. Routine questions skip the panel rather than inventing a second public tier.
+
 
 
 
@@ -141,7 +147,7 @@ Summary: A config-backed OpenClaw review workflow with blind-first evidence, aut
 
 
 
-## What the Current Panel Exposes Publicly
+## What the Panel Exposed in August 2026
 
  The exact roster is mutable config, not article content. The stable public contract is a set of role classes with different authority and blocking behavior.
 

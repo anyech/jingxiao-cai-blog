@@ -1,5 +1,7 @@
 # The Supply Chain Attack on AI Agents: What OpenClaw Users Need to Know
 
+**Archived.** Historical context only, not current guidance.
+
 URL: https://anyech.github.io/jingxiao-cai-blog/supply-chain-attack-ai-agents.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/supply-chain-attack-ai-agents.html.md
 Date: 2026-02-23

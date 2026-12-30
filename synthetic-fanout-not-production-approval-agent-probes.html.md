@@ -1,5 +1,7 @@
 # Synthetic Fanout Is Not Production Approval: A Safer Pattern for Agent-Run Distributed Probes
 
+**Archived.** Historical context only, not current guidance. [Related reading](https://anyech.github.io/jingxiao-cai-blog/prepared-is-not-authorized-agent-activation-packet.html)
+
 URL: https://anyech.github.io/jingxiao-cai-blog/synthetic-fanout-not-production-approval-agent-probes.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/synthetic-fanout-not-production-approval-agent-probes.html.md
 Date: 2026-06-19

@@ -1,5 +1,7 @@
 # Ready Is Not a Label: PR Readiness Is a Vector
 
+**Archived.** Historical context only, not current guidance.
+
 URL: https://anyech.github.io/jingxiao-cai-blog/ready-is-not-a-label-pr-readiness-vector.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/ready-is-not-a-label-pr-readiness-vector.html.md
 Date: 2026-06-14

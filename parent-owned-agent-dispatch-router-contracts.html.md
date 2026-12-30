@@ -1,5 +1,7 @@
 # Agent Dispatch Should Be Parent-Owned: Let Routers Produce Contracts, Not Side Effects
 
+**Archived.** Historical context only, not current guidance. [Related reading](https://anyech.github.io/jingxiao-cai-blog/multi-agent-collaboration-needs-one-owner-per-effect.html)
+
 URL: https://anyech.github.io/jingxiao-cai-blog/parent-owned-agent-dispatch-router-contracts.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/parent-owned-agent-dispatch-router-contracts.html.md
 Date: 2026-06-16

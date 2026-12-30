@@ -3,7 +3,7 @@
 URL: https://anyech.github.io/jingxiao-cai-blog/fail-closing-agent-launches-auth-readiness-gates.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/fail-closing-agent-launches-auth-readiness-gates.html.md
 Date: 2026-04-29
-Updated: 2026-08-30
+Updated: 2026-12-29
 Tags: ai-agents, security, tooling, reliability, openclaw, auth
 
 Summary: The ordinary agent path consulted its launch policy. An alternate worker path reached the raw executor. The repair needs policy parity and later authority fences.
@@ -15,7 +15,7 @@ Summary: The ordinary agent path consulted its launch policy. An alternate worke
 # The Worker Path Skipped the Launch Gate
 
 
- **April 29, 2026** · Updated August 30, 2026 | By Jingxiao Cai
+ **April 29, 2026** · Updated December 29, 2026 | By Jingxiao Cai
 
  Tags: ai-agents, security, tooling, reliability, openclaw, auth
 
@@ -25,7 +25,7 @@ Summary: The ordinary agent path consulted its launch policy. An alternate worke
 
 
 
- **What changed:** the original article described auth and readiness gates in general. Public [issue #131661](https://github.com/openclaw/openclaw/issues/131661) supplied a sharper case: two paths to the same session-tool effect did not consult the same policy. The companion [PR #131669](https://github.com/openclaw/openclaw/pull/131669) is open and unmerged as of August 30, 2026.
+ **What changed:** the original article described auth and readiness gates in general. Public [issue #131661](https://github.com/openclaw/openclaw/issues/131661) supplied a sharper case: two paths to the same session-tool effect did not consult the same policy. The companion [PR #131669](https://github.com/openclaw/openclaw/pull/131669) was open when this account was written on August 30, 2026. It was merged on August 31, 2026 ([769b699](https://github.com/openclaw/openclaw/commit/769b699c4e6526937f52073bdff778b66ce2b2fe)). The proof described below was run before the merge; this update does not identify the first release that contains the change.
 
 
 
@@ -39,7 +39,7 @@ Summary: The ordinary agent path consulted its launch policy. An alternate worke
 
 - **Ordinary path:** request → `before_tool_call` → core tool → child or message effect.
 
-- **Worker path before the proposed fix:** request → worker RPC executor → raw core tool → child or message effect.
+- **Worker path before the fix:** request → worker RPC executor → raw core tool → child or message effect.
 
 
  The same requested effect therefore had different admission behavior depending on how it arrived. The policy did not disagree with itself on the worker path; it never received the worker call.
@@ -63,12 +63,12 @@ Summary: The ordinary agent path consulted its launch policy. An alternate worke
 | Send concurrent retries with one operation identity | One terminal policy result was stored and replayed; no message effect appeared | Focused executor-boundary regression |
 | Revoke delegated authority after policy admission | Send dispatch, child commit, provider allocation, and deferred enrollment stopped at their named fences | Focused authority-fence regressions |
 
- The PR body binds its published isolated run to [the exact tested snapshot](https://github.com/openclaw/openclaw/commit/251b15669a8e0645e979b93fb0f7bdb221786b2c). The live PR head has advanced since that run. This article attributes the proof to the linked snapshot; it does not claim that every later revision has independently repeated the same boundary test.
+ The PR body binds its published isolated run to [the exact tested snapshot](https://github.com/openclaw/openclaw/commit/251b15669a8e0645e979b93fb0f7bdb221786b2c). The PR head advanced after that run and before the merge. This article attributes the proof to the linked snapshot; it does not claim that every later revision has independently repeated the same boundary test.
 
 
 ## Decide Once, Then Fence Each Effect
 
- The proposed repair reuses the existing `before_tool_call` engine rather than inventing a worker-only policy system. The lifecycle is intentionally small:
+ The repair, as proposed, reuses the existing `before_tool_call` engine rather than inventing a worker-only policy system. The lifecycle is intentionally small:
 
 
 
@@ -118,7 +118,7 @@ Summary: The ordinary agent path consulted its launch policy. An alternate worke
 
 ## What the Published Proof Does Not Show
 
- PR #131669 is proposed, unreleased behavior. Its published proof used disposable state, an isolated Gateway/worker protocol boundary, and a loopback mock provider. It did not use a production Gateway, external channel delivery, a real model provider, a remote VM, or a managed worker fleet.
+ PR #131669 is now merged; check that your release includes it before relying on the behavior. Its published proof used disposable state, an isolated Gateway/worker protocol boundary, and a loopback mock provider. It did not use a production Gateway, external channel delivery, a real model provider, a remote VM, or a managed worker fleet.
 
  The article's later-fence claim is intentionally limited to the focused regressions named above. Worker operations with separate authority/effect contracts do not automatically inherit this exact repair. Their policy owner, durable operation identity, and actual mutation boundary must be identified independently.
 
@@ -173,6 +173,6 @@ Summary: The ordinary agent path consulted its launch policy. An alternate worke
 
 
 
- Originally published April 29, 2026 · Substantially updated August 30, 2026
+ Originally published April 29, 2026 · Substantially updated August 30, 2026 · Merge status updated December 29, 2026
 
  [← Back to Blog](/jingxiao-cai-blog/)

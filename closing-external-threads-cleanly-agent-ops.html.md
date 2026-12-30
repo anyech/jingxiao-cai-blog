@@ -1,5 +1,7 @@
 # Closing External Threads Cleanly: An Agent-Ops Pattern
 
+**Archived.** Historical context only, not current guidance. [Related reading](https://anyech.github.io/jingxiao-cai-blog/thread-checkpoints-agent-ops.html)
+
 URL: https://anyech.github.io/jingxiao-cai-blog/closing-external-threads-cleanly-agent-ops.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/closing-external-threads-cleanly-agent-ops.html.md
 Date: 2026-05-01

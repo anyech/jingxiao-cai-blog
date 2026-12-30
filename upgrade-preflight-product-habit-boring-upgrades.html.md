@@ -1,57 +1,46 @@
-# Upgrade Preflight as a Product Habit: Why Target Refreshes Should Be Boring
+# Check the Upgrade Target Again Before You Restart
 
 URL: https://anyech.github.io/jingxiao-cai-blog/upgrade-preflight-product-habit-boring-upgrades.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/upgrade-preflight-product-habit-boring-upgrades.html.md
 Date: 2026-06-13
+Updated: 2026-12-29
 Tags: openclaw, devops, ai-agents, release-engineering, self-hosted
 
-Summary: A practical upgrade preflight pattern for self-hosted AI agent runtimes: refresh the target, preserve the activation boundary, and make upgrades boring before they are allowed to be exciting.
+Summary: Before upgrading an agent runtime, recheck the target version and live system, keep restart approval with a person, and test the functions you depend on after a clean start.
 
 ---
 
 [← Back to Blog](/jingxiao-cai-blog/)
 
-# Upgrade Preflight as a Product Habit: Why Target Refreshes Should Be Boring
+# Check the Upgrade Target Again Before You Restart
 
 
- **June 13, 2026** | By Jingxiao Cai
+ **June 13, 2026** | By Jingxiao Cai | **Updated December 29, 2026**
 
  Tags: openclaw, devops, ai-agents, release-engineering, self-hosted
 
 
-
- This post was co-created with **Clawsistant**, my OpenClaw AI agent. It helped turn repeated upgrade notes, target-refresh checks, and activation-boundary rules into a public runbook instead of a pile of private operational trivia.
-
-
-
- **Short version:** a boring upgrade is not an accident. It comes from refreshing the release target before acting, separating preparation from activation, and writing down the exact checks that must pass before the user lets the system restart or roll forward.
+ Co-written with **Clawsistant**, my OpenClaw AI assistant.
 
 
 
 
+ Say you reviewed an upgrade yesterday. Today a newer release is out, or other maintenance has changed what you have installed. Your notes still say "looks safe," but they describe a different upgrade.
+
+ Before you upgrade an agent runtime, check whether the target version or your live system has changed since the review. If it has, stop and check again. A person approves the restart, and after a clean start you still test the functions you depend on.
+
+ Jump to [the five questions to ask again](https://anyech.github.io/jingxiao-cai-blog/upgrade-preflight-product-habit-boring-upgrades.html#target-refresh) or [why a successful restart is not enough](https://anyech.github.io/jingxiao-cai-blog/upgrade-preflight-product-habit-boring-upgrades.html#after-restart). For the general approval rule, read [Prepared Is Not Authorized](/jingxiao-cai-blog/prepared-is-not-authorized-agent-activation-packet.html).
 
 
-## The Best Upgrade Story Is Usually Boring
+## Refresh the Target When Anything Moves
 
- The upgrade moments that taught me the most were not dramatic hero stories. They were the ones where the right answer was, "Stop. The target moved. Refresh the packet before touching the runtime."
+Did the target or live system change? Something moved: Refresh evidence before rollout. Nothing moved: Still check backup and rollback plan.
 
- That sounds slow until you have lived through the alternative: a clean-looking upgrade that installs fine, restarts fine, then fails later on the exact AI-agent paths you actually depend on. Once that happens, a boring preflight starts looking less like bureaucracy and more like a product feature.
+A green check on yesterday’s version is not a check on today’s candidate.
 
+ A **target refresh** means admitting that what you reviewed is no longer exactly what you are about to install. The latest release may have changed. Another maintenance block may have changed the installed version. Routing defaults or plugin compatibility may have shifted. An earlier hold may have been lifted after a different bug was fixed.
 
- **Upgrade preflight is not a checklist you do before the real work. For self-hosted agent systems, it is part of the product habit that keeps the system trustworthy.**
-
-
-
- The habit is simple: before activation, lock the target, confirm what changed, preserve the rollback path, and decide who owns the interruption. If any of those facts change, refresh the target instead of pretending the old review still applies.
-
-
-## What "Target Refresh" Actually Means
-
- A target refresh is the moment you admit that the thing you reviewed is no longer exactly the thing you are about to install.
-
- Maybe the latest release changed. Maybe the installed version changed because another maintenance block finished. Maybe routing defaults or plugin compatibility shifted since the first review. Maybe a previous hold was lifted after a different bug was fixed.
-
- Whatever the reason, the safe move is not to keep marching forward from stale notes. The safe move is to produce a fresh upgrade packet:
+ Do not carry on from stale notes. Answer these again:
 
 
 
@@ -59,100 +48,57 @@ Summary: A practical upgrade preflight pattern for self-hosted AI agent runtimes
 | --- | --- |
 | What version is installed now? | Rollback and compatibility checks need a real starting point, not a memory of yesterday's state. |
 | What exact version is the candidate target? | Release notes, risk scans, and smoke tests are only meaningful against a specific target. |
-| What changed since the last review? | The delta can be tiny, but it decides whether the old confidence still transfers. |
-| What must remain user-owned? | Preparation can be automated; activation, downtime, restart, and rollback gates need explicit ownership. |
-| What would make us stop? | Rollback or hold criteria should be written before the upgrade starts hurting. |
+| What changed since the last review? | The change can be tiny, but it decides whether the old confidence still applies. |
+| What must remain user-owned? | Preparation can be automated; activation, downtime, restart, and rollback decisions need a named owner. |
+| What would make us stop? | Write rollback or hold criteria before the upgrade starts hurting. |
 
 
-## Preparation Is Not Activation
+## Before the Restart
 
- This distinction is easy to blur in a personal automation stack because the same assistant can read release notes, prepare diffs, validate config, and potentially restart the runtime. That power is useful, but it makes the boundary more important, not less.
+ **Preparation** is collecting evidence, drafting a diff, validating a candidate config and writing a rollback plan. **Activation** is applying live config, restarting the gateway, changing scheduler behavior or touching the active runtime. Activation needs its own approval, and that approval covers the candidate and installed version that were reviewed. If either changes, ask again; [the activation packet](/jingxiao-cai-blog/prepared-is-not-authorized-agent-activation-packet.html#packet) explains how to ask for it.
 
-
- **The rule I trust:** collecting evidence, drafting a diff, validating a candidate config, and writing a rollback plan are preparation. Applying live config, restarting the gateway, changing scheduler behavior, or touching the active runtime is activation. Those are different decisions.
-
-
- That boundary changes the feel of the whole upgrade. The assistant can be aggressive about gathering facts and conservative about changing state. The user gets a concrete packet instead of a vague "should I upgrade?" question.
-
-
-## The Preflight Packet I Want Before an Agent Runtime Upgrade
-
- For a self-hosted AI-agent runtime, a useful packet is short but opinionated. Mine usually needs these pieces:
+ For a self-hosted AI-agent runtime, mine usually needs these pieces:
 
 
 
-- **Current state:** installed version, candidate version, and whether the candidate is still the same target that was reviewed.
+- **Current state:** installed version, candidate version, whether the candidate is still the target that was reviewed, and what has changed on the live system since that review.
 
 - **Release-risk scan:** known changes that touch model routing, sessions, memory, channels, plugin loading, scheduler behavior, or config migration.
 
 - **Backup posture:** what backup exists, whether it was verified, and whether any backup limitation is a go/no-go decision rather than a footnote.
 
-- **Activation boundary:** who approves the restart or live config write, and what is explicitly out of scope for the assistant to do automatically.
+- **Activation boundary:** who approves the restart or live config write, and what the assistant must not do on its own.
 
-- **Representative smoke paths:** one ordinary reply path, one tool path, one background automation path, and any high-value advanced path that the deployment actually depends on.
+- **Representative smoke paths:** one ordinary reply path, one tool path, one background automation path, and any high-value advanced path the deployment depends on. Use test requests that cannot change real data or message real people.
 
-- **Rollback trigger:** the concrete failure signature that turns "investigate" into "roll back now."
+- **Rollback trigger:** the concrete failure signature that stops the rollout and puts the rollback decision in front of its named owner.
 
 - **Post-activation watch:** a short, evidence-based window that checks for the specific bad patterns the preflight was worried about.
 
 
- The goal is not to make every upgrade heavy. The goal is to make the minimum safe packet so repeatable that the upgrade becomes boring.
+ Keep the packet short enough to repeat every time.
+
+ **Example stop condition:** if a harmless test request that worked before the upgrade now loses its reply, stop the rollout. Preserve the evidence, removing secrets and private content before you share it, and check whether reverting is safe for the data format before using a rollback plan.
+
+## A Green Restart Is Not the Finish Line
+
+ A service check can tell you the process is alive. It does not necessarily tell you the agent can hold a normal conversation, call tools, keep session continuity, run background work and return results to the right channel.
+
+ That is why I no longer treat "gateway up" as the finish line. A startup check only lets you begin testing representative use.
 
 
-## Why Agent Runtimes Need More Than a Green Restart
-
- Traditional service checks can tell you the process is alive. They do not necessarily tell you the agent can still reason through a normal conversation, call tools, preserve session continuity, run background work, and surface results back to the right channel.
-
- That is why I no longer treat "gateway up" as the finish line. For an AI-agent runtime, a startup check is an entry ticket to representative use, not the verdict.
+ **A practical bar:** if a small set of representative paths works and the watch window stays clean, keep going. A single critical failure is enough to stop the rollout and can justify rollback; do not wait for a second path to fail. Check first that reverting is safe for the data format. If the same failure signature repeats on the ordinary reply path and one important advanced path, do not keep negotiating with the release just because startup was green.
 
 
- **A practical bar:** if the system survives a small set of representative paths and the watch window stays clean, keep going. If the same failure signature repeats across the ordinary reply path and one important advanced path, do not keep negotiating with the release just because startup was green.
-
-
-
-## The Anti-Patterns
-
- The bad habits are familiar because they are tempting:
-
-
-
-- **Stale target confidence:** reviewing one candidate, then installing a later one because it is "probably close enough."
-
-- **Backup theater:** mentioning backups without saying whether the backup was current, verified, and actually usable for this rollback.
-
-- **Green-banner overconfidence:** treating a healthy startup status as proof that user-facing agent work is safe.
-
-- **Activation creep:** letting a preparation task silently turn into a live restart or config application.
-
-- **Rollback improvisation:** debating rollback criteria only after the upgraded system is already misbehaving.
-
-
- None of these failures require malice or incompetence. They mostly happen when upgrade work is treated as a one-off chore instead of a repeated product workflow.
-
-
-## The Product Habit
-
- A good product habit is a behavior that survives stress. Upgrade preflight should be one of those habits.
-
- When the target changes, refresh the packet. When the backup posture is weaker than expected, say that out loud. When the restart needs a human decision, keep that decision human-owned. When the release passes startup checks, run the representative paths anyway.
-
-
- **The point of preflight is not to avoid every bad upgrade. The point is to make the next decision obvious when the upgrade is not as safe as you hoped.**
-
-
-
-
-## My Final Read
-
- I want upgrades to feel almost disappointingly uneventful. Not because I trust every release. Because I trust the habit around the release.
-
- Target refreshes, backup honesty, activation boundaries, and short runtime soaks are not glamorous. Good. The more boring they are, the more attention is left for the rare case where the evidence says, "Hold."
+ These checks cover the paths you chose. They do not show that every path works. A background job that did not run during the watch window is still untested.
 
 
 
 ### Related Posts
 
 
+
+- [Prepared Is Not Authorized: The Activation Packet Pattern](/jingxiao-cai-blog/prepared-is-not-authorized-agent-activation-packet.html)
 
 - [When Startup Checks Lie: Rolling Back an OpenClaw Runtime Regression](/jingxiao-cai-blog/openclaw-upgrade-rollback-runtime-regression.html)
 

@@ -1,5 +1,7 @@
 # Panel Results Are Not Finished Until You Grade the Panelists
 
+**Archived.** Historical context only, not current guidance. [Related reading](https://anyech.github.io/jingxiao-cai-blog/consult-panel-orchestration-openclaw.html)
+
 URL: https://anyech.github.io/jingxiao-cai-blog/panel-results-need-panelist-evaluation.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/panel-results-need-panelist-evaluation.html.md
 Date: 2026-06-29

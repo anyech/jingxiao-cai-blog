@@ -73,7 +73,7 @@
 
 
 <section class="hero hero--compact" aria-labelledby="topic-title">
-  <p class="eyebrow"><a href="/jingxiao-cai-blog/topics.html">All topics</a> · 12 posts</p>
+  <p class="eyebrow"><a href="/jingxiao-cai-blog/topics.html">All topics</a> · 9 posts</p>
   <h1 id="topic-title">Distributed Runtime Systems</h1>
   <p class="hero__lede">Distributed execution, model serving, performance, capacity, and runtime debugging.</p>
 </section>
@@ -82,11 +82,16 @@
 <article class="post-card"
   >
   <p class="post-card__meta">
+
+
+  <img class="note-art" src="/jingxiao-cai-blog/assets/notes/slots.svg" alt="Two text fragments have separate destinations." width="160" height="100" loading="lazy">
+
+
     <a class="topic-badge" href="/jingxiao-cai-blog/topics/distributed-runtime-systems.html">Distributed Runtime Systems</a>
-    <span class="post-card__date"><time datetime="2026-12-25">December 25, 2026</time></span>
+    <span class="post-card__date"><time datetime="2026-12-25">December 25, 2026</time> · Updated <time datetime="2026-12-29">December 29, 2026</time></span>
   </p>
   <h3><a href="/jingxiao-cai-blog/same-text-wrong-output-item.html">Same Text, Wrong Output Item</a></h3>
-  <p>A LiteLLM test checks which items open. A plain Python counterexample shows why it also matters where the text lands.</p>
+  <p>In a synthetic LiteLLM stream, both text segments went to one output slot. Check where each piece of text lands, not just the joined string.</p>
 
   <ul class="tag-list" aria-label="Tags">
     <li>litellm</li><li>streaming</li><li>testing</li>
@@ -97,11 +102,16 @@
 <article class="post-card"
   >
   <p class="post-card__meta">
+
+
+  <img class="note-art" src="/jingxiao-cai-blog/assets/notes/wait.svg" alt="An hourglass interrupts a loop." width="160" height="100" loading="lazy">
+
+
     <a class="topic-badge" href="/jingxiao-cai-blog/topics/distributed-runtime-systems.html">Distributed Runtime Systems</a>
-    <span class="post-card__date"><time datetime="2026-12-24">December 24, 2026</time></span>
+    <span class="post-card__date"><time datetime="2026-12-24">December 24, 2026</time> · Updated <time datetime="2026-12-29">December 29, 2026</time></span>
   </p>
   <h3><a href="/jingxiao-cai-blog/when-the-best-recovery-strategy-is-to-stop-waiting.html">When the Best Recovery Strategy Is to Stop Waiting</a></h3>
-  <p>OpenClaw kept waiting on a pending reply no worker was retrying. Follow the session reference. Historical incident and source review, not a runtime retest.</p>
+  <p>A quiet OpenClaw conversation: restart recovery kept deferring to an old reply that nothing was retrying. An incident and source review; later code not rerun.</p>
 
   <ul class="tag-list" aria-label="Tags">
     <li>openclaw</li><li>session-recovery</li><li>liveness</li>
@@ -112,11 +122,16 @@
 <article class="post-card"
   >
   <p class="post-card__meta">
+
+
+  <img class="note-art" src="/jingxiao-cai-blog/assets/notes/probe.svg" alt="A check succeeds before a second check fails." width="160" height="100" loading="lazy">
+
+
     <a class="topic-badge" href="/jingxiao-cai-blog/topics/distributed-runtime-systems.html">Distributed Runtime Systems</a>
-    <span class="post-card__date"><time datetime="2026-12-24">December 24, 2026</time></span>
+    <span class="post-card__date"><time datetime="2026-12-24">December 24, 2026</time> · Updated <time datetime="2026-12-29">December 29, 2026</time></span>
   </p>
   <h3><a href="/jingxiao-cai-blog/why-a-model-probe-passed-and-the-next-check-failed.html">Why a Model Probe Passed and the Next Check Failed</a></h3>
-  <p>OpenClaw lost the verifier, not the binding. A local test of an early patch distinguishes missing evidence from a mismatch. No hosted model or persistent apply.</p>
+  <p>In one OpenClaw setup, probe cleanup dropped the plugin registration needed for the next check. A local test of an early, unmerged patch; no hosted model or saved config.</p>
 
   <ul class="tag-list" aria-label="Tags">
     <li>openclaw</li><li>runtime-plugins</li><li>verification</li>
@@ -127,11 +142,16 @@
 <article class="post-card"
   >
   <p class="post-card__meta">
+
+
+  <img class="note-art" src="/jingxiao-cai-blog/assets/notes/pool.svg" alt="A connection goes back to the pool after cancellation." width="160" height="100" loading="lazy">
+
+
     <a class="topic-badge" href="/jingxiao-cai-blog/topics/distributed-runtime-systems.html">Distributed Runtime Systems</a>
-    <span class="post-card__date"><time datetime="2026-12-23">December 23, 2026</time></span>
+    <span class="post-card__date"><time datetime="2026-12-23">December 23, 2026</time> · Updated <time datetime="2026-12-29">December 29, 2026</time></span>
   </p>
   <h3><a href="/jingxiao-cai-blog/who-returns-the-connection-when-await-is-cancelled.html">Who Returns the Connection When a Waiter Is Cancelled?</a></h3>
-  <p>Cancel a waiter after assignment. Can the next caller borrow exactly once? An asyncio model of python-oracledb #638. The maintainer reported a fix in 26.2.0; this is not a retest.</p>
+  <p>Cancelling an asyncio waiter after assignment can strand a connection. A model of python-oracledb #638 and its test; the reported 26.2.0 fix was not retested.</p>
 
   <ul class="tag-list" aria-label="Tags">
     <li>python</li><li>asyncio</li><li>connection-pools</li><li>cancellation</li>
@@ -142,6 +162,11 @@
 <article class="post-card"
   >
   <p class="post-card__meta">
+
+
+  <img class="note-art" src="/jingxiao-cai-blog/assets/notes/review.svg" alt="A magnifier inspects a document." width="160" height="100" loading="lazy">
+
+
     <a class="topic-badge" href="/jingxiao-cai-blog/topics/distributed-runtime-systems.html">Distributed Runtime Systems</a>
     <span class="post-card__date"><time datetime="2026-07-10">July 10, 2026</time></span>
   </p>
@@ -157,51 +182,11 @@
 <article class="post-card"
   >
   <p class="post-card__meta">
-    <a class="topic-badge" href="/jingxiao-cai-blog/topics/distributed-runtime-systems.html">Distributed Runtime Systems</a>
-    <span class="post-card__date"><time datetime="2026-07-04">July 4, 2026</time> · Updated <time datetime="2026-08-23">August 23, 2026</time></span>
-  </p>
-  <h3><a href="/jingxiao-cai-blog/local-llm-router-not-panel-lane-yet.html">A Local LLM Router Is Not a Panel Lane Yet</a></h3>
-  <p>A private local LLM route can pass health and quality checks and still remain only a candidate until controls, performance, environment integrity, role policy, and activation authority align.</p>
 
-  <ul class="tag-list" aria-label="Tags">
-    <li>ai-agents</li><li>local-llm</li><li>openclaw</li><li>reliability</li><li>agent-ops</li>
-  </ul>
 
-</article>
+  <img class="note-art" src="/jingxiao-cai-blog/assets/notes/runtime.svg" alt="A controller connects to three workers." width="160" height="100" loading="lazy">
 
-<article class="post-card"
-  >
-  <p class="post-card__meta">
-    <a class="topic-badge" href="/jingxiao-cai-blog/topics/distributed-runtime-systems.html">Distributed Runtime Systems</a>
-    <span class="post-card__date"><time datetime="2026-07-03">July 3, 2026</time></span>
-  </p>
-  <h3><a href="/jingxiao-cai-blog/before-raising-reindex-concurrency-prove-memory-lane.html">Before Raising Reindex Concurrency, Prove the Memory Lane</a></h3>
-  <p>Raising embedding reindex concurrency is not just a performance tweak. It becomes eligible only after endpoint identity, index shape, concurrency path, capacity limits, and final behavioral smoke all line up.</p>
 
-  <ul class="tag-list" aria-label="Tags">
-    <li>ai-agents</li><li>agent-ops</li><li>automation</li><li>debugging</li><li>reliability</li>
-  </ul>
-
-</article>
-
-<article class="post-card"
-  >
-  <p class="post-card__meta">
-    <a class="topic-badge" href="/jingxiao-cai-blog/topics/distributed-runtime-systems.html">Distributed Runtime Systems</a>
-    <span class="post-card__date"><time datetime="2026-06-19">June 19, 2026</time></span>
-  </p>
-  <h3><a href="/jingxiao-cai-blog/synthetic-fanout-not-production-approval-agent-probes.html">Synthetic Fanout Is Not Production Approval: A Safer Pattern for Agent-Run Distributed Probes</a></h3>
-  <p>A bounded synthetic fanout can prove that an agent can coordinate a worker plane. It does not prove data approval, production readiness, or service integration. Keep those gates separate.</p>
-
-  <ul class="tag-list" aria-label="Tags">
-    <li>ai-agents</li><li>agent-ops</li><li>distributed-systems</li><li>automation</li><li>reliability</li>
-  </ul>
-
-</article>
-
-<article class="post-card"
-  >
-  <p class="post-card__meta">
     <a class="topic-badge" href="/jingxiao-cai-blog/topics/distributed-runtime-systems.html">Distributed Runtime Systems</a>
     <span class="post-card__date"><time datetime="2026-06-15">June 15, 2026</time></span>
   </p>
@@ -217,6 +202,11 @@
 <article class="post-card"
   >
   <p class="post-card__meta">
+
+
+  <img class="note-art" src="/jingxiao-cai-blog/assets/notes/runtime.svg" alt="A controller connects to three workers." width="160" height="100" loading="lazy">
+
+
     <a class="topic-badge" href="/jingxiao-cai-blog/topics/distributed-runtime-systems.html">Distributed Runtime Systems</a>
     <span class="post-card__date"><time datetime="2026-06-08">June 8, 2026</time></span>
   </p>
@@ -232,6 +222,11 @@
 <article class="post-card"
   >
   <p class="post-card__meta">
+
+
+  <img class="note-art" src="/jingxiao-cai-blog/assets/notes/cost.svg" alt="A document beside a budget gauge." width="160" height="100" loading="lazy">
+
+
     <a class="topic-badge" href="/jingxiao-cai-blog/topics/distributed-runtime-systems.html">Distributed Runtime Systems</a>
     <span class="post-card__date"><time datetime="2026-05-02">May 2, 2026</time></span>
   </p>
@@ -247,11 +242,16 @@
 <article class="post-card"
   >
   <p class="post-card__meta">
+
+
+  <img class="note-art" src="/jingxiao-cai-blog/assets/notes/runtime.svg" alt="A controller connects to three workers." width="160" height="100" loading="lazy">
+
+
     <a class="topic-badge" href="/jingxiao-cai-blog/topics/distributed-runtime-systems.html">Distributed Runtime Systems</a>
-    <span class="post-card__date"><time datetime="2026-02-19">February 19, 2026</time></span>
+    <span class="post-card__date"><time datetime="2026-02-19">February 19, 2026</time> · Updated <time datetime="2026-12-29">December 29, 2026</time></span>
   </p>
-  <h3><a href="/jingxiao-cai-blog/processing-background-shapes.html">Processing Background Shapes: From Radar Signals to Distributed ML Runtime Systems</a></h3>
-  <p>How my PhD in radar signal processing translated into distributed ML runtime systems and backend execution work.</p>
+  <h3><a href="/jingxiao-cai-blog/processing-background-shapes.html">What Radar Signal Processing Taught Me About Distributed ML Runtimes</a></h3>
+  <p>How questions from my PhD in radar signal processing, about noise, latency, and limited compute, carry into my work on distributed ML runtime systems.</p>
 
   <ul class="tag-list" aria-label="Tags">
     <li>radar</li><li>signal processing</li><li>ML runtime systems</li><li>distributed systems</li><li>Oracle</li>

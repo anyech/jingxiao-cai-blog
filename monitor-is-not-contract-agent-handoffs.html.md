@@ -1,5 +1,7 @@
 # The Monitor Is Not the Contract: Durable Handoffs for Long-Running Agents
 
+**Archived.** Historical context only, not current guidance. [Related reading](https://anyech.github.io/jingxiao-cai-blog/checkpoint-is-the-interface-agent-handoffs.html)
+
 URL: https://anyech.github.io/jingxiao-cai-blog/monitor-is-not-contract-agent-handoffs.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/monitor-is-not-contract-agent-handoffs.html.md
 Date: 2026-05-28

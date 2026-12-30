@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="Jingxiao Cai">
-    <meta name="description" content="Cancel a waiter after assignment. Can the next caller borrow exactly once? An asyncio model of python-oracledb #638. The maintainer reported a fix in 26.2.0; this is not a retest.">
+    <meta name="description" content="Cancelling an asyncio waiter after assignment can strand a connection. A model of python-oracledb #638 and its test; the reported 26.2.0 fix was not retested.">
     <meta name="robots" content="index,follow,max-image-preview:large">
     <meta name="theme-color" content="#0f172a">
     <meta name="google-site-verification" content="ldyJIS_0pM696yDpK1lNXgneHDhpHVJyXI4lBWb6ZP8">
@@ -17,20 +17,20 @@
     <link rel="stylesheet" href="/jingxiao-cai-blog/assets/site.css">
     <meta property="og:type" content="article">
     <meta property="og:title" content="Who Returns the Connection When a Waiter Is Cancelled?">
-    <meta property="og:description" content="Cancel a waiter after assignment. Can the next caller borrow exactly once? An asyncio model of python-oracledb #638. The maintainer reported a fix in 26.2.0; this is not a retest.">
+    <meta property="og:description" content="Cancelling an asyncio waiter after assignment can strand a connection. A model of python-oracledb #638 and its test; the reported 26.2.0 fix was not retested.">
     <meta property="og:url" content="https://anyech.github.io/jingxiao-cai-blog/who-returns-the-connection-when-await-is-cancelled.html">
     <meta property="og:site_name" content="Jingxiao Cai&#39;s Blog">
     <meta property="og:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Who Returns the Connection When a Waiter Is Cancelled?">
-    <meta name="twitter:description" content="Cancel a waiter after assignment. Can the next caller borrow exactly once? An asyncio model of python-oracledb #638. The maintainer reported a fix in 26.2.0; this is not a retest.">
+    <meta name="twitter:description" content="Cancelling an asyncio waiter after assignment can strand a connection. A model of python-oracledb #638 and its test; the reported 26.2.0 fix was not retested.">
     <meta name="twitter:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
 
     <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "Article",
   "headline": "Who Returns the Connection When a Waiter Is Cancelled?",
-  "description": "Cancel a waiter after assignment. Can the next caller borrow exactly once? An asyncio model of python-oracledb #638. The maintainer reported a fix in 26.2.0; this is not a retest.",
+  "description": "Cancelling an asyncio waiter after assignment can strand a connection. A model of python-oracledb #638 and its test; the reported 26.2.0 fix was not retested.",
   "author": {
     "@type": "Person",
     "name": "Jingxiao Cai",
@@ -42,7 +42,7 @@
     "url": "https://anyech.github.io/jingxiao-cai/"
   },
   "datePublished": "2026-12-23",
-  "dateModified": "2026-12-23",
+  "dateModified": "2026-12-29",
   "url": "https://anyech.github.io/jingxiao-cai-blog/who-returns-the-connection-when-await-is-cancelled.html",
   "image": "https://anyech.github.io/jingxiao-cai-blog/og-image.png",
   "mainEntityOfPage": "https://anyech.github.io/jingxiao-cai-blog/who-returns-the-connection-when-await-is-cancelled.html"
@@ -75,47 +75,56 @@
   <span data-pagefind-filter="year">2026</span>
   <span data-pagefind-filter="month">12</span>
   <span data-pagefind-sort="published">2026-12-23</span>
-  <span data-pagefind-sort="updated">2026-12-23</span>
+  <span data-pagefind-sort="updated">2026-12-29</span>
   <span data-pagefind-sort="title">Who Returns the Connection When a Waiter Is Cancelled?</span>
   <span data-pagefind-meta="topic">distributed-runtime-systems</span>
   <span data-pagefind-meta="published">2026-12-23</span>
-  <span data-pagefind-meta="updated"></span>
+  <span data-pagefind-meta="updated">2026-12-29</span>
 </div>
+
+
 <header>
   <a href="/jingxiao-cai-blog/" class="back-link">← Back to Blog</a>
   <h1>Who Returns the Connection When a Waiter Is Cancelled?</h1>
-  <div class="meta"><strong>December 23, 2026</strong> | By Jingxiao Cai<br>
+  <div class="meta"><strong>December 23, 2026</strong> | By Jingxiao Cai | Updated December 29, 2026<br>
   <span class="tags">Tags: Python, asyncio, connection pools, cancellation</span></div>
   <div class="disclaimer">This post was co-created with <strong>Clawsistant</strong>, my OpenClaw AI agent. It ran the Python model below and checked the public issue.</div>
 </header>
-<p>The pool had opened every connection it was allowed to open. Nobody was using a connection. The next caller timed out.</p>
-<p>The pool had reserved a connection for a task that was cancelled before it resumed. To test the handoff, ask whether the next caller can borrow that slot <strong>exactly once</strong>. The example below models that gap without a database.</p>
-<p>In <a href="https://github.com/oracle/python-oracledb/issues/638">python-oracledb #638</a>, the telling number was <code>busy == 0</code>. Looking for a borrower that forgot to release a connection would have sent me past the line that mattered: the borrower’s <code>await</code> never returned a connection at all.</p>
-<p>The reporter observed this in Thin mode in 4.0.2 and 26.1.0. <a href="https://github.com/oracle/python-oracledb/issues/638#issuecomment-7139953435">The maintainer confirmed the fix shipped in 26.2.0</a>. I haven’t independently retested that release for this article.</p>
-<h2>The line that never runs</h2>
+<p>Your Python <code>asyncio</code> application stops getting database connections. Each request for one times out, yet the pool reports that none is in use. Connections have been disappearing one at a time, and restarting the process brings them back.</p>
+<p>That is the failure described in <a href="https://github.com/oracle/python-oracledb/issues/638">python-oracledb issue #638</a>, for <code>AsyncConnectionPool</code> in Thin mode (the driver’s mode that needs no Oracle client libraries), versions 4.0.2 and 26.1.0. The reporter saw <code>pool.opened == pool.max</code>, <code>pool.busy == 0</code>, and <code>DPY-4005</code> timeouts. <a href="https://github.com/oracle/python-oracledb/issues/638#issuecomment-7139953435">The maintainer said the fix shipped in 26.2.0</a>. I haven’t retested that release.</p>
+<p><strong>If this matches what you see,</strong> test a supported release containing the fix in an isolated pool before upgrading. After the cancellation, the next borrower should get the connection, and nobody else should get it while that borrower holds it. Then check where your waits for a connection can be cancelled: <code>asyncio.wait_for</code>, <code>asyncio.timeout</code> or a direct <code>task.cancel()</code> in your code, or the pool’s own <code>wait_timeout</code> with <code>POOL_GETMODE_TIMEDWAIT</code>.</p>
+<p>The reporter traced it, by reading the driver’s code, to a <a href="#handoff-gap">gap between assigning a connection and receiving it</a>. To guard against it in a pool of your own, <a href="#next-caller-test">test what the next caller can borrow</a>.</p>
+<h2 id="handoff-gap">The line that never runs</h2>
 <pre><code class="language-python">conn = await pool.acquire()
 try:
     await use(conn)
 finally:
     await pool.release(conn)
 </code></pre>
-<p>Keep the <code>finally</code> block. Now put just one connection in the pool.</p>
+<p>This code looks safe, and the <code>finally</code> block should stay. The problem is on the first line.</p>
+<p>Picture a pool with just one connection and three callers. Alice has the connection, Bob is waiting for it, and Carol will ask after both.</p>
 <figure style="margin:1.5em 0"><figcaption><strong>1 · The pool and Bob disagree about when the handoff is complete.</strong></figcaption><br><div style="padding:.55em;border:1px solid currentColor;border-radius:.45em;text-align:center;overflow-wrap:anywhere;margin-top:.7em">Alice releases. The pool reserves the slot for Bob.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:.6em"><div style="text-align:center">↓ <div style="padding:.55em;border:1px solid currentColor;border-radius:.45em;text-align:center;overflow-wrap:anywhere">Pool: slot reserved<br>↓<br><strong>Pool: no free slot</strong></div></div>
 <div style="text-align:center">↓ <div style="padding:.55em;border:1px solid currentColor;border-radius:.45em;text-align:center;overflow-wrap:anywhere">Bob is cancelled before resuming<br>↓<br><strong>Bob: no connection in hand</strong></div></div>
 </div></figure>
 <ol>
-<li>Alice holds it. Bob is waiting inside acquire.</li>
+<li>Alice holds the connection. Bob is waiting inside <code>acquire</code>.</li>
 <li>Alice releases it. The pool assigns it to Bob’s request and schedules Bob to resume.</li>
-<li>Before Bob runs, his task is cancelled. His await raises instead of assigning to conn.</li>
-<li>Carol asks for the connection. In the reported failure, the pool has neither a free connection nor room to open another.</li>
+<li>Before Bob resumes, his task is cancelled. His <code>await</code> raises an exception, so nothing is ever assigned to <code>conn</code>.</li>
+<li>Carol asks for a connection. In the reported failure, the pool has no free connection and no room to open another.</li>
 </ol>
-<p>Bob’s cleanup starts <strong>after</strong> the handoff succeeds from his point of view. The pool has already taken the connection out of circulation. In between, the acquisition path must keep enough information to undo the assignment.</p>
-<h2>Make Carol the test</h2>
-<p>I would test Carol’s next acquisition rather than assert that Bob saw a cancellation. The two paths below differ only in whether they return the reserved token. The code also tries a deliberately broken third case: returning it twice.</p>
+<p>Bob’s <code>finally</code> can’t help, because his code never received anything to release. The pool has already taken the connection out of circulation. <strong>Inside <code>acquire</code>, something has to remember the assignment long enough to undo it.</strong> In this failure, hunting for a caller that forgot <code>release</code> leads nowhere, because no caller ever got the connection.</p>
+<h2 id="next-caller-test">Test with the next caller</h2>
+<p>Asserting that Bob saw the cancellation proves little. Ask whether Carol can then borrow the connection, and whether only one caller gets it.</p>
+<p>The program below models that gap without a database. It is a one-token teaching model, not the driver and not a test of the driver’s patch.</p>
+<ul>
+<li>A <code>Future</code> stands for the pending grant: the pool’s promise of a connection to Bob.</li>
+<li>A queue holds returned tokens, and so plays the pool’s free list.</li>
+<li>Setting the result schedules the waiter. The task is cancelled before the event loop gets a turn, so no guessed <code>sleep</code> is needed.</li>
+</ul>
+<p>It tries returning the reserved token zero times, once and, deliberately wrongly, twice. In the code, the <code>try</code>/<code>except</code> around <code>await grant</code> plays the inside of <code>acquire</code>; the block after it plays your code.</p>
 <figure style="margin:1.5em 0"><figcaption><strong>2 · Same cancellation, different result for Carol.</strong></figcaption><br><div style="padding:.55em;border:1px solid currentColor;border-radius:.45em;text-align:center;overflow-wrap:anywhere;margin-top:.7em">Bob is cancelled after the grant</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:.6em"><div style="text-align:center">↓ <div style="padding:.55em;border:1px solid currentColor;border-radius:.45em;text-align:center;overflow-wrap:anywhere">A · No rollback<br>↓<br><strong>Carol: empty</strong></div></div>
 <div style="text-align:center">↓ <div style="padding:.55em;border:1px solid currentColor;border-radius:.45em;text-align:center;overflow-wrap:anywhere">B · Return the token<br>↓<br><strong>Carol: slot</strong></div></div>
 </div></figure>
-<p>This is a one-token teaching model, not the driver or a test of its patch. The Future represents a pending grant. The queue holds returned tokens. Setting the result schedules the waiter; there is no yield between granting the token and cancelling the task. That removes the need to guess a sleep interval.</p>
 <pre><code class="language-python">import asyncio
 from contextlib import suppress
 
@@ -129,7 +138,7 @@ async def trial(copies):
         try:
             token = await grant
         except asyncio.CancelledError:
-            if not grant.cancelled():
+            if grant.done() and not grant.cancelled() and grant.exception() is None:
                 for _ in range(copies):
                     free.put_nowait(grant.result())
             raise
@@ -163,11 +172,18 @@ asyncio.run(main())
 1 slot empty
 2 slot slot
 </code></pre>
-<p>None of the three runs printed “entered borrower”. With reclamation off, the token sat in a completed Future that nobody would collect. With one return, the acquisition handler recovered the result before propagating cancellation. Read each row as the number of returns, then two consecutive attempts to borrow without releasing. Only the middle row is right: Carol gets the slot and the next caller gets nothing. The last row simulates duplicate cleanup. These are immediate queue reads, not database timeouts.</p>
-<h2>Where to put the repair</h2>
-<p>In this model the grant can only succeed or be cancelled. If cancellation reaches the pending Future first, there is no result to return. If the grant wins first, cancellation of the waiter does not erase that result. A real pool also has to handle errors and ensure another cleanup path hasn’t already reclaimed the same resource.</p>
-<p>For a more useful comparison than copying the toy handler, read <a href="https://github.com/python/cpython/blob/3.12/Lib/asyncio/locks.py#L380-L395">CPython 3.12’s Semaphore.acquire</a>. When the waiter is cancelled after the permit was reserved, the semaphore restores the count and tries to wake another waiter. A counter is enough for a permit. A connection pool has to account for a particular connection.</p>
-<p>Turn the last two reads into a driver regression test. With a one-slot pool, let Carol borrow after Bob disappears. While Carol still holds the connection, a fourth caller must <strong>not</strong> get it. That catches the opposite bug: two cleanup paths both deciding to give the same connection back.</p>
+<p>Each row shows the number of returns, then two borrow attempts in a row with nothing released between them.</p>
+<ul>
+<li><strong>No return (<code>0</code>):</strong> the token sits in a completed <code>Future</code> that nobody will read.</li>
+<li><strong>One return (<code>1</code>):</strong> correct. Carol gets the slot and the next caller gets nothing.</li>
+<li><strong>Two returns (<code>2</code>):</strong> two callers hold the same connection.</li>
+</ul>
+<p>None of the runs printed “entered borrower”. The two borrow attempts are immediate queue reads, not database timeouts.</p>
+<h2 id="real-pool">Carry this into a real pool</h2>
+<p>In the model, the grant can only succeed or be cancelled. If cancellation reaches the pending <code>Future</code> first, there is nothing to return. If the grant wins, cancelling the waiting task doesn’t erase the result. A real pool also has to handle errors, and make sure no other cleanup path has already reclaimed the same connection.</p>
+<p><a href="https://github.com/python/cpython/blob/3.12/Lib/asyncio/locks.py#L380-L395">CPython 3.12’s <code>Semaphore.acquire</code></a> is a better reference than the toy handler. When a waiter is cancelled after its permit was reserved, the semaphore restores the count and tries to wake another waiter. A counter is enough for a permit. A connection pool has to keep track of a particular connection.</p>
+<p><strong>For a driver regression test,</strong> use a one-slot pool and force this cancellation. The <a href="https://github.com/oracle/python-oracledb/issues/638">script in the issue</a> does it against the real driver: it releases the only connection and calls <code>cancel()</code> on the waiting task on the next line. Run it on an affected version first, to confirm that your setup reaches the gap. Carol must be able to borrow after Bob disappears. While Carol still holds the connection, a fourth caller must <strong>not</strong> get it before a short timeout expires.</p>
+<p>This explanation is for a connection lost during the handoff. If <code>busy</code> stays high, callers are still holding connections, and you should look there first.</p>
 <h2>Related posts</h2>
 <ul>
   <li><a href="/jingxiao-cai-blog/newline-in-file-name-valid-backup-failed-verification.html">A Newline in a File Name Made a Valid Backup Fail Verification</a></li>

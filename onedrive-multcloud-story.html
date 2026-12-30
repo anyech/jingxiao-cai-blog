@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="Jingxiao Cai">
-    <meta name="description" content="The frustrating journey of getting OneDrive to work with a self-hosted AI agent — and the MultCloud workaround that finally worked.">
+    <meta name="description" content="A February 2026 OneDrive sync workaround. Check what a third party can read, copy and delete before connecting either account.">
     <meta name="robots" content="index,follow,max-image-preview:large">
     <meta name="theme-color" content="#0f172a">
     <meta name="google-site-verification" content="ldyJIS_0pM696yDpK1lNXgneHDhpHVJyXI4lBWb6ZP8">
@@ -17,20 +17,20 @@
     <link rel="stylesheet" href="/jingxiao-cai-blog/assets/site.css">
     <meta property="og:type" content="article">
     <meta property="og:title" content="Getting OneDrive Working with Self-Hosted AI Agents: A Survival Story">
-    <meta property="og:description" content="The frustrating journey of getting OneDrive to work with a self-hosted AI agent — and the MultCloud workaround that finally worked.">
+    <meta property="og:description" content="A February 2026 OneDrive sync workaround. Check what a third party can read, copy and delete before connecting either account.">
     <meta property="og:url" content="https://anyech.github.io/jingxiao-cai-blog/onedrive-multcloud-story.html">
     <meta property="og:site_name" content="Jingxiao Cai&#39;s Blog">
     <meta property="og:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Getting OneDrive Working with Self-Hosted AI Agents: A Survival Story">
-    <meta name="twitter:description" content="The frustrating journey of getting OneDrive to work with a self-hosted AI agent — and the MultCloud workaround that finally worked.">
+    <meta name="twitter:description" content="A February 2026 OneDrive sync workaround. Check what a third party can read, copy and delete before connecting either account.">
     <meta name="twitter:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
 
     <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "Article",
   "headline": "Getting OneDrive Working with Self-Hosted AI Agents: A Survival Story",
-  "description": "The frustrating journey of getting OneDrive to work with a self-hosted AI agent — and the MultCloud workaround that finally worked.",
+  "description": "A February 2026 OneDrive sync workaround. Check what a third party can read, copy and delete before connecting either account.",
   "author": {
     "@type": "Person",
     "name": "Jingxiao Cai",
@@ -42,7 +42,7 @@
     "url": "https://anyech.github.io/jingxiao-cai/"
   },
   "datePublished": "2026-02-18",
-  "dateModified": "2026-02-18",
+  "dateModified": "2026-12-29",
   "url": "https://anyech.github.io/jingxiao-cai-blog/onedrive-multcloud-story.html",
   "image": "https://anyech.github.io/jingxiao-cai-blog/og-image.png",
   "mainEntityOfPage": "https://anyech.github.io/jingxiao-cai-blog/onedrive-multcloud-story.html"
@@ -75,17 +75,19 @@
   <span data-pagefind-filter="year">2026</span>
   <span data-pagefind-filter="month">02</span>
   <span data-pagefind-sort="published">2026-02-18</span>
-  <span data-pagefind-sort="updated">2026-02-18</span>
+  <span data-pagefind-sort="updated">2026-12-29</span>
   <span data-pagefind-sort="title">Getting OneDrive Working with Self-Hosted AI Agents: A Survival Story</span>
   <span data-pagefind-meta="topic">personal-automation-tutorials</span>
   <span data-pagefind-meta="published">2026-02-18</span>
-  <span data-pagefind-meta="updated"></span>
+  <span data-pagefind-meta="updated">2026-12-29</span>
 </div>
+
+
 <a href="/jingxiao-cai-blog/" class="home-link">← Back to Blog</a>
 
 <div class="post">
   <h1>Getting OneDrive Working with Self-Hosted AI Agents: A Survival Story</h1>
-  <p class="date">February 18, 2026 | Last updated: February 18, 2026</p>
+  <p class="date">February 18, 2026 | Last updated: December 29, 2026</p>
   <p class="categories">Categories: story, onedrive, multcloud, automation, openclaw</p>
 
   <p><em>This post was co-created with <strong>Clawsistant</strong>, my OpenClaw AI agent. Yes, an AI and a human brainstormed this mess together.</em></p>
@@ -98,6 +100,8 @@
 
   <p>This is the story of how I finally got my AI agent to access files from OneDrive — and why I ended up using a third-party service to make it happen.</p>
 
+  <p><strong>Before connecting either account:</strong> I would first check whether both the sync provider and the destination are allowed to hold the files. Permission to read a document does not grant permission to copy it elsewhere.</p>
+  <p>Check the actual OAuth scope, not just the folder selected in the sync screen. If the grant is too broad, stop. Test with disposable files in separate test accounts. Check whether deletion propagates and how to revoke access. Revoking a grant does not erase copies already made.</p>
   <h2>The Problem</h2>
 
   <p>I store a lot of important files on OneDrive: tax documents, resumes, work-related PDFs, family photos. My AI agent needed access to these files for tasks like:</p>
@@ -145,12 +149,7 @@
     <li>Using rclone commands to sync/mount folders</li>
   </ol>
 
-  <p><strong>The problem:</strong> rclone works great for a human typing commands, but integrating it with an AI agent? That's tricky. The agent would need to:</p>
-  <ul>
-    <li>Execute shell commands</li>
-    <li>Handle the OAuth flow interactively</li>
-    <li>Manage mounted filesystems</li>
-  </ul>
+  <p>I did not want the agent handling account authorization. A separate sync job could also keep the credentials away from the agent and expose only a read-only folder.</p>
 
   <p>It's doable, but it adds complexity. I wanted something cleaner.</p>
 

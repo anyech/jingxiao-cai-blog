@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" stroke-linecap="round" stroke-linejoin="round"><title>Reading a log feeds another entry back into the log.</title>
+<style>
+svg{--bg:#ecf4ff;--grid:#cbdcf4;--line:#244771;--face:#f8fbff;--a:#1558cb;--b:#00786f;--hint:#3968a4;--hot:#bd4a17}
+@media(prefers-color-scheme:dark){svg{--bg:#0c1b32;--grid:#193250;--line:#a4c8f2;--face:#132843;--a:#70acff;--b:#46e7ce;--hint:#6898cf;--hot:#ffb078}}
+</style>
+<defs><pattern id="mesh" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 16V0H16" stroke="var(--grid)" fill="none" stroke-width="1"/></pattern></defs>
+<rect width="160" height="100" fill="var(--bg)"/>
+<rect width="160" height="100" fill="url(#mesh)"/>
+<path d="M5 14V5H14M146 95H155V86" fill="none" stroke="var(--hint)" stroke-width="1.6"/>
+<rect x="17" y="15" width="76" height="70" rx="2" fill="var(--face)" stroke="var(--line)" stroke-width="2.0"/><path d="M29 31h46M29 46h28M29 61h36" fill="none" stroke="var(--line)" stroke-width="2.7"/><path d="M98 75Q144 75 137 41Q134 24 103 24m9 -8l-9 8 9 8" fill="none" stroke="var(--a)" stroke-width="3.4"/><circle cx="87" cy="56" r="14" fill="var(--hot)" stroke="var(--line)" stroke-width="2.0"/><path d="M97 66l14 14" fill="none" stroke="var(--line)" stroke-width="4.1"/>
+</svg>

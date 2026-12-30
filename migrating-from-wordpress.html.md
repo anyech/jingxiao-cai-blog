@@ -1,5 +1,7 @@
 # Migrating from WordPress to GitHub Pages
 
+**Archived.** Historical context only, not current guidance.
+
 URL: https://anyech.github.io/jingxiao-cai-blog/migrating-from-wordpress.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/migrating-from-wordpress.html.md
 Date: 2026-02-17

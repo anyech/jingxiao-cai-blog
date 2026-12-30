@@ -1,5 +1,7 @@
 # When Cleanup Reveals the Real Contract: Bridge Gaps, Watchdogs, and Agent Delivery
 
+**Archived.** Historical context only, not current guidance. [Related reading](https://anyech.github.io/jingxiao-cai-blog/long-running-agent-work-needs-bridge-back.html)
+
 URL: https://anyech.github.io/jingxiao-cai-blog/cleanup-reveals-agent-delivery-contracts.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/cleanup-reveals-agent-delivery-contracts.html.md
 Date: 2026-05-27

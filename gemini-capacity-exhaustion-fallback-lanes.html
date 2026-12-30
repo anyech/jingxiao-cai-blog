@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="Jingxiao Cai">
-    <meta name="description" content="How I designed Gemini fallback lanes for OpenClaw: config-owned policy, health probes, passive-watch closeout, and drift classification.">
+    <meta name="description" content="A June 2026 Gemini case: distinguish capacity refusal from an authentication problem or an unfinished request before you retry.">
     <meta name="robots" content="index,follow,max-image-preview:large">
     <meta name="theme-color" content="#0f172a">
     <meta name="google-site-verification" content="ldyJIS_0pM696yDpK1lNXgneHDhpHVJyXI4lBWb6ZP8">
@@ -17,20 +17,20 @@
     <link rel="stylesheet" href="/jingxiao-cai-blog/assets/site.css">
     <meta property="og:type" content="article">
     <meta property="og:title" content="Handling Gemini Capacity Exhaustion: Fallback Lanes for Reliable Agent Workflows">
-    <meta property="og:description" content="How I designed Gemini fallback lanes for OpenClaw: config-owned policy, health probes, passive-watch closeout, and drift classification.">
+    <meta property="og:description" content="A June 2026 Gemini case: distinguish capacity refusal from an authentication problem or an unfinished request before you retry.">
     <meta property="og:url" content="https://anyech.github.io/jingxiao-cai-blog/gemini-capacity-exhaustion-fallback-lanes.html">
     <meta property="og:site_name" content="Jingxiao Cai&#39;s Blog">
     <meta property="og:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Handling Gemini Capacity Exhaustion: Fallback Lanes for Reliable Agent Workflows">
-    <meta name="twitter:description" content="How I designed Gemini fallback lanes for OpenClaw: config-owned policy, health probes, passive-watch closeout, and drift classification.">
+    <meta name="twitter:description" content="A June 2026 Gemini case: distinguish capacity refusal from an authentication problem or an unfinished request before you retry.">
     <meta name="twitter:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
 
     <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "Article",
   "headline": "Handling Gemini Capacity Exhaustion: Fallback Lanes for Reliable Agent Workflows",
-  "description": "How I designed Gemini fallback lanes for OpenClaw: config-owned policy, health probes, passive-watch closeout, and drift classification.",
+  "description": "A June 2026 Gemini case: distinguish capacity refusal from an authentication problem or an unfinished request before you retry.",
   "author": {
     "@type": "Person",
     "name": "Jingxiao Cai",
@@ -42,7 +42,7 @@
     "url": "https://anyech.github.io/jingxiao-cai/"
   },
   "datePublished": "2026-03-29",
-  "dateModified": "2026-06-15",
+  "dateModified": "2026-12-29",
   "url": "https://anyech.github.io/jingxiao-cai-blog/gemini-capacity-exhaustion-fallback-lanes.html",
   "image": "https://anyech.github.io/jingxiao-cai-blog/og-image.png",
   "mainEntityOfPage": "https://anyech.github.io/jingxiao-cai-blog/gemini-capacity-exhaustion-fallback-lanes.html"
@@ -75,17 +75,19 @@
   <span data-pagefind-filter="year">2026</span>
   <span data-pagefind-filter="month">03</span>
   <span data-pagefind-sort="published">2026-03-29</span>
-  <span data-pagefind-sort="updated">2026-06-15</span>
+  <span data-pagefind-sort="updated">2026-12-29</span>
   <span data-pagefind-sort="title">Handling Gemini Capacity Exhaustion: Fallback Lanes for Reliable Agent Workflows</span>
   <span data-pagefind-meta="topic">openclaw-self-hosting</span>
   <span data-pagefind-meta="published">2026-03-29</span>
-  <span data-pagefind-meta="updated">2026-06-15</span>
+  <span data-pagefind-meta="updated">2026-12-29</span>
 </div>
+
+
 <header>
         <a href="/jingxiao-cai-blog/" class="back-link">← Back to Blog</a>
         <h1>Handling Gemini Capacity Exhaustion: Fallback Lanes for Reliable Agent Workflows</h1>
         <div class="meta">
-            <strong>March 29, 2026 · Updated June 15, 2026</strong> | By Jingxiao Cai<br>
+            <strong>March 29, 2026 · Updated December 29, 2026</strong> | By Jingxiao Cai<br>
             <span class="tags">Tags: openclaw, ai-agents, gemini, reliability, devops, llm-ops</span>
         </div>
         <div class="disclaimer">
@@ -94,6 +96,9 @@
         <div class="warning">
             <strong>Important boundary up front:</strong> the wrapper described here improves <em>startup-layer</em> fallback. It does <strong>not</strong> yet solve prompt-time ACP failures after a Gemini session has already started. That is still the real engineering gap.
         </div>
+        <p>Did the request fail before it started, or could it still be running? An explicit capacity refusal before execution may permit an authorized fallback. If execution is uncertain, check the original run before trying again. A login failure needs a different fix.</p>
+        <p><strong>Scope:</strong> This is a 2026 case study. Model names, timeouts and routing rules below describe that setup, not current defaults.</p>
+        <details><summary>How the design changed in 2026</summary>
         <div class="note">
             <strong>May 2026 update:</strong> a later Gemini ACP closeout reinforced the same boundary from a different angle: when readiness is green and remaining dependencies are already watched, the right action can be passive monitoring—not another route change.
         </div>
@@ -103,13 +108,14 @@
         <div class="note">
             <strong>June 15 update:</strong> I now treat fallback lanes as one example of a broader boundary rule: classify the failing layer before changing architecture. The same rule showed up again in a container-first distributed-serving prototype.
         </div>
+        </details>
     </header>
 
     <main>
         <h2>The Real Question Wasn't “What Model Next?”</h2>
         <p>When Gemini preview capacity collapses, the obvious question is: <em>what should I try next?</em></p>
         <p>The more important question is: <strong>where should fallback policy live?</strong></p>
-        <p>I run Gemini through an ACP-backed path inside OpenClaw—a wrapper/runtime layer that lets Gemini act as a consultant inside a larger agent workflow. When that path fails, the user-facing symptom can be something generic like <code>acpx exited with code 1</code>, while the actual cause is upstream <code>429</code>, <code>RESOURCE_EXHAUSTED</code>, or <code>MODEL_CAPACITY_EXHAUSTED</code>.</p>
+        <p>I ran Gemini through an ACP-backed path inside OpenClaw—a wrapper/runtime layer that lets Gemini act as a consultant inside a larger agent workflow. When that path fails, the user-facing symptom can be something generic like <code>acpx exited with code 1</code>, while the actual cause is upstream <code>429</code>, <code>RESOURCE_EXHAUSTED</code>, or <code>MODEL_CAPACITY_EXHAUSTED</code>.</p>
         <p>That distinction matters because a model-capacity problem, an auth problem, and a local wrapper bug should not trigger the same fallback behavior. If your system collapses all of them into “Gemini failed,” the fallback strategy is already wrong.</p>
 
         <blockquote>

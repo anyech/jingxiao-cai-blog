@@ -3,10 +3,10 @@
 URL: https://anyech.github.io/jingxiao-cai-blog/gemini-capacity-exhaustion-fallback-lanes.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/gemini-capacity-exhaustion-fallback-lanes.html.md
 Date: 2026-03-29
-Updated: 2026-06-15
+Updated: 2026-12-29
 Tags: openclaw, ai-agents, gemini, reliability, devops, llm-ops
 
-Summary: When a coding-agent route drifts, classify the state first: capacity, auth, upstream wait, passive watch, or local adapter repair.
+Summary: A June 2026 Gemini case: distinguish capacity refusal from an authentication problem or an unfinished request before you retry.
 
 ---
 
@@ -15,7 +15,7 @@ Summary: When a coding-agent route drifts, classify the state first: capacity, a
 # Handling Gemini Capacity Exhaustion: Fallback Lanes for Reliable Agent Workflows
 
 
- **March 29, 2026 · Updated June 15, 2026** | By Jingxiao Cai
+ **March 29, 2026 · Updated December 29, 2026** | By Jingxiao Cai
 
  Tags: openclaw, ai-agents, gemini, reliability, devops, llm-ops
 
@@ -28,6 +28,11 @@ Summary: When a coding-agent route drifts, classify the state first: capacity, a
  **Important boundary up front:** the wrapper described here improves *startup-layer* fallback. It does **not** yet solve prompt-time ACP failures after a Gemini session has already started. That is still the real engineering gap.
 
 
+ Did the request fail before it started, or could it still be running? An explicit capacity refusal before execution may permit an authorized fallback. If execution is uncertain, check the original run before trying again. A login failure needs a different fix.
+
+ **Scope:** This is a 2026 case study. Model names, timeouts and routing rules below describe that setup, not current defaults.
+
+ How the design changed in 2026
 
  **May 2026 update:** a later Gemini ACP closeout reinforced the same boundary from a different angle: when readiness is green and remaining dependencies are already watched, the right action can be passive monitoring—not another route change.
 
@@ -44,13 +49,14 @@ Summary: When a coding-agent route drifts, classify the state first: capacity, a
 
 
 
+
 ## The Real Question Wasn't “What Model Next?”
 
  When Gemini preview capacity collapses, the obvious question is: *what should I try next?*
 
  The more important question is: **where should fallback policy live?**
 
- I run Gemini through an ACP-backed path inside OpenClaw—a wrapper/runtime layer that lets Gemini act as a consultant inside a larger agent workflow. When that path fails, the user-facing symptom can be something generic like `acpx exited with code 1`, while the actual cause is upstream `429`, `RESOURCE_EXHAUSTED`, or `MODEL_CAPACITY_EXHAUSTED`.
+ I ran Gemini through an ACP-backed path inside OpenClaw—a wrapper/runtime layer that lets Gemini act as a consultant inside a larger agent workflow. When that path fails, the user-facing symptom can be something generic like `acpx exited with code 1`, while the actual cause is upstream `429`, `RESOURCE_EXHAUSTED`, or `MODEL_CAPACITY_EXHAUSTED`.
 
  That distinction matters because a model-capacity problem, an auth problem, and a local wrapper bug should not trigger the same fallback behavior. If your system collapses all of them into “Gemini failed,” the fallback strategy is already wrong.
 

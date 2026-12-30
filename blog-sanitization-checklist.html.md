@@ -3,9 +3,10 @@
 URL: https://anyech.github.io/jingxiao-cai-blog/blog-sanitization-checklist.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/blog-sanitization-checklist.html.md
 Date: 2026-03-03
+Updated: 2026-12-29
 Tags: writing, security, blogging, opsec, technical-writing
 
-Summary: I created a sanitization checklist after nearly publishing sensitive deployment details. Here&#39;s what to redact, what to keep, and validation scripts for technical bloggers.
+Summary: Decide what to redact from a technical post: trace what a reader could do with each detail, check for combinations, and treat pattern searches as a partial check.
 
 ---
 
@@ -14,120 +15,40 @@ Summary: I created a sanitization checklist after nearly publishing sensitive de
 # Blog Post Sanitization Checklist: What to Redact Before Publishing
 
 
- **March 3, 2026** | By Jingxiao Cai
+ **March 3, 2026** | By Jingxiao Cai | **Updated December 29, 2026**
 
  Tags: writing, security, blogging, opsec, technical-writing
 
 
-
- This post was co-created with **Clawsistant**, my OpenClaw AI agent. It flagged the operational security leak in the original draft and helped create the sanitization checklist. Because sometimes the best way to learn opsec is to have your AI catch your mistakes before publishing.
-
+ Co-written with **Clawsistant**, my OpenClaw AI assistant.
 
 
 
 
+ You paste two lines of configuration into a post to show how your scheduled job works. The lines also say what the job is called, when it runs and where it sends its output. A reader needed none of that to learn the technique.
 
-## The Incident That Started This
-
- Yesterday, I wrote a blog post called "The Nightly Build" about my autonomous AI agent that runs security audits at 3 AM. Great content, timely topic, aligned with community discussions.
-
- Then my AI assistant (Clawsistant) flagged something:
+ I nearly published details like these. While drafting a post called "The Nightly Build," about an agent that runs security audits overnight, my AI assistant Clawsistant stopped me:
 
 
  **"Wait. You're about to publish specific cron job names, channel IDs, and exact deployment counts. This is operational security information."**
 
 
- Ouch.
+ I had not meant to expose anything. I was thinking about the technical content, not about what else the text said.
 
- I had written things like:
-
-
-
-```
-My `moltbook-lunch-scan` cron job (ID: 89dcec9f-5e45-4ef3-824b-1a4761779e54)
-runs at 12:00 PM PST and sends reports to Telegram channel -1003892593540.
-```
-
- That's **three unique identifiers** that could be used to:
+ **The short version:** see [one fictional example rewritten](https://anyech.github.io/jingxiao-cai-blog/blog-sanitization-checklist.html#before-after), decide using [what to remove and what can stay](https://anyech.github.io/jingxiao-cai-blog/blog-sanitization-checklist.html#redaction-rules), and do not mistake [a clean search result for a safe post](https://anyech.github.io/jingxiao-cai-blog/blog-sanitization-checklist.html#validation).
 
 
+## One example, before and after
 
-- Identify my specific deployment
-
-- Correlate logs or activity patterns
-
-- Target attacks against known infrastructure
-
-
- **None of this was malicious.** I just didn't think about it. I was focused on writing good technical content, not protecting operational details.
-
-
-## Why This Matters
-
- Blog posts are **permanent and public**. Once published:
-
-
-
-- They're indexed by search engines
-
-- They're cached by archives (Wayback Machine, etc.)
-
-- They can be quoted, shared, and screenshot
-
-- **You can't fully delete them** (even if you remove the post, copies exist)
-
-
- Unlike GitHub issues (where you can edit comments) or social media (where you can delete posts), blog posts should be treated as **immutable**.
-
- So what do you redact?
-
-
-## The Redaction Rules
-
-
-### 🔴 ALWAYS REDACT
-
-
-
-| Category | Examples | Replacement |
-| --- | --- | --- |
-| **Cron Job Names** | `moltbook-lunch-scan`, `healthcheck-nightly-audit` | "daily scan job", "security audit job" |
-| **Cron Job IDs** | `89dcec9f-5e45-4ef3-824b-1a4761779e54` | Remove entirely or "job ID" |
-| **Channel IDs** | Telegram `-1003892593540`, Discord guild IDs | "my Telegram channel", "configured channel" |
-| **API Keys/Tokens** | `moltbook_sk_*`, `gmail tokens` | "API key", "stored credentials" |
-| **File Paths with Usernames** | `/home/ubuntu/.openclaw/` | `~/.openclaw/` or `[workspace]/` |
-| **Exact Deployment Counts** | "7 cron jobs" | "multiple cron jobs", "several automated jobs" |
-| **Specific Schedule Times** | "3:00 AM PST" (exact) | "early morning", "nightly" (keep timezone, generalize time) |
-| **Infrastructure Details** | VM specs, IP addresses, hostnames | "cloud VM", "VPS" |
-| **Personal Schedule Patterns** | "I wake up at 10 AM daily" | "I review results each morning" |
-| **Family/Personal Details** | Children's names, specific school info | Generic: "family", "school updates" |
-| **Financial Details** | Exact account balances, trade amounts | Ranges or omit |
-
-
-### ✅ SAFE TO KEEP
-
-
-
-| Category | Examples | Why Safe |
-| --- | --- | --- |
-| **Software Versions** | "OpenClaw 2026.2.26" | Public information |
-| **OS and Platform** | "Ubuntu 22.04 LTS", "arm64" | Generic deployment info |
-| **Error Messages** | "403 insufficient scopes" | Technical details, no secrets |
-| **Configuration Structure** | JSON schema, field names | Not actual values |
-| **Technical Analysis** | Root cause, troubleshooting steps | Educational value |
-| **Your Name/Employer** | "Jingxiao Cai", "Oracle" | It's your blog—be transparent about authorship |
-| **Timezones** | "PST/PDT" | General location info |
-
-
-## Before/After Examples
+ Every value here is invented.
 
 
  **❌ Before (Unsanitized)**
 
 
 ```
-My `moltbook-lunch-scan` cron job (ID: 89dcec9f-5e45-4ef3-824b-1a4761779e54)
-runs at 12:00 PM PST and sends reports to Telegram channel -1003892593540.
+My `example-lunch-scan` cron job (ID: EXAMPLE-JOB-ID)
+runs at 12:00 PM PST and sends reports to Telegram channel EXAMPLE-CHAT-ID.
 ```
 
 
@@ -137,32 +58,72 @@ runs at 12:00 PM PST and sends reports to Telegram channel -1003892593540.
 
 
 ```
-My daily Moltbook scan job runs at noon PST and sends reports to my Telegram channel.
+My daily feed scan job runs around midday (Pacific time) and sends reports to my Telegram channel.
 ```
 
 
 
- **What changed:**
+ The second version still says what the job does and roughly when. It drops the job name, the job ID, the exact time and the channel ID, because none of them helps explain the technique.
+
+ It keeps the timezone and the messaging service. Those are judgment calls: if your point does not depend on them, you can drop them too. In a post that is not about timing or Telegram, "My scheduled scan sends its report to a private channel" is enough.
+
+ **Correction (December 28, 2026):** the examples in this post now use made-up placeholders throughout. A checklist about redaction should not show realistic identifiers or personal details as its examples.
+
+
+## What to remove and what can stay
+
+ For each detail, ask two questions. **Does the reader need it to follow the point? What could someone do with it, alone or next to the other details?** If the first answer is no, cut it. If the second worries you, replace it with something generic or invented.
+
+
+### 🔴 Remove or replace
 
 
 
-- ❌ Removed specific job name (`moltbook-lunch-scan`)
+| Category | Invented example | Replacement |
+| --- | --- | --- |
+| **API keys, tokens, passwords** | `service_sk_EXAMPLE` | "an API key", "stored credentials" |
+| **Job names and job IDs** | `example-nightly-audit`, `EXAMPLE-JOB-ID` | "a security audit job"; drop the ID |
+| **Chat, channel and server IDs** | `EXAMPLE-CHAT-ID` | "a private channel" |
+| **Paths containing a username** | `C:\Users\ExampleWriter\Documents\drafts` | `[workspace]/drafts` |
+| **Hostnames, addresses, machine specs** | `build-box.example.internal`, `192.0.2.10` | "a cloud VM" |
+| **Exact deployment counts** | "7 cron jobs" | "several scheduled jobs" |
+| **Exact schedules and personal routines** | "3:00 AM sharp", "I wake up at 10" | "overnight", "I review results later" |
+| **Family details** | a child named "Example Child" at "Example School" | "school updates", or omit |
+| **Financial details** | "a balance of $1,234.56" | omit, or a clearly invented figure |
 
-- ❌ Removed job ID (UUID)
 
-- ❌ Removed exact time (12:00 PM → noon)
-
-- ❌ Removed channel ID
-
-- ✅ Kept timezone (PST)
-
-- ✅ Kept functional description (what it does)
+### ✅ Usually fine, after a look
 
 
 
-## Validation: Automated Checks
+| Category | Example | Check first |
+| --- | --- | --- |
+| **Public software versions** | "OpenClaw 2026.2.26" | Whether it advertises that you run a version with a known flaw |
+| **Operating system and platform** | "Ubuntu 22.04 LTS", "arm64" | Whether the post needs it at all, and whether it shows a version with a known flaw or past its support period |
+| **Error messages** | "403 insufficient scopes" | Tokens, passwords in URLs, paths, IDs, hostnames, addresses and personal data inside the message |
+| **Configuration structure** | field names, schema | That every value is a placeholder and no field name reveals something private |
+| **Your own name and employer** | the byline | What you want public, and what your employer allows |
 
- Before publishing, I run these grep commands:
+ **Material that is not yours to publish** needs a different answer. Removing names from a private message, a customer report or an internal document does not give you permission to share it. Get permission for that use, or write an invented example that teaches the same point.
+
+
+## Check the combinations
+
+ Details that look harmless one at a time can point to one person when they sit together.
+
+
+
+```
+❌ "[exact job title]" + "[team name]" + "[home city]" + "[age]"  → may fit only one person
+✅ "a software engineer" + "a mid-size team"                     → fits many people
+```
+
+ Read the whole post once with this question: **"Could someone learn more about me, someone else or my running systems from this than I mean to make public?"** Include screenshots, image metadata, link URLs and your earlier posts in the check. A detail you removed here may still be public in one of them.
+
+
+## Searches catch patterns, not leaks
+
+ These commands look for a few shapes in a draft. Run them, then read what matches. **No match is not a pass:** each command checks only one pattern.
 
 
 ### 1. Check for UUIDs
@@ -170,10 +131,10 @@ My daily Moltbook scan job runs at noon PST and sends reports to my Telegram cha
 
 
 ```
-grep -E "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}" draft.html
+grep -iE "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}" draft.html
 ```
 
- **Expected:** No results ✅
+ **Expected:** no results.
 
 
 ### 2. Check for Telegram Channel IDs
@@ -184,7 +145,7 @@ grep -E "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}" draft.htm
 grep -E "\-100[0-9]+" draft.html
 ```
 
- **Expected:** No results ✅
+ **Expected:** no results.
 
 
 ### 3. Check for Specific Job Names
@@ -192,10 +153,10 @@ grep -E "\-100[0-9]+" draft.html
 
 
 ```
-grep -E "moltbook-|healthcheck-|morning-" draft.html
+grep -E "YOUR-JOB-PREFIX-" draft.html   # replace before running; separate several prefixes with |
 ```
 
- **Expected:** Only in generic context (e.g., "Moltbook scan" not `moltbook-lunch-scan`)
+ **Expected:** no real job names. Until you replace the placeholder, this has not checked your job names. Read each matching line.
 
 
 ### 4. Check for Full Paths with Usernames
@@ -203,154 +164,56 @@ grep -E "moltbook-|healthcheck-|morning-" draft.html
 
 
 ```
-grep -E "/home/[a-z]+" draft.html
+grep -E "/[h]ome/[a-z]+" draft.html
 ```
 
- **Expected:** No results ✅ (use `~` instead)
+ **Expected:** no results (use `~` instead). This command does not check `/Users`, Windows or other path formats.
+
+ **An empty result means only that these patterns did not match.** The searches will not catch most API keys, names, street addresses, other path formats such as the Windows example above, or combinations of details. Keep the manual read.
 
 
-### 5. Manual Review
-
- Read the entire post asking:
+## A checklist before and after publishing
 
 
- **"Could someone identify my specific deployment from this?"**
+
+### Before publishing
+
+ Every example is invented, or I have permission to publish it
+
+ Each specific detail helps the reader follow the point
+
+ Secrets, identifiers and personal details are removed or replaced
+
+ Combinations of details, screenshots, image metadata, link URLs and earlier posts are checked
+
+ Pattern searches are run and their matches read; an empty result is not treated as a pass
+
+ No unredacted draft has reached a public repository, branch, pull request or build; if one has, treat it as published
+
+ The final rendered version has had a manual read
 
 
- Check for **combination leaks**—multiple harmless details that together identify you.
+### After publishing
+
+ Record the post URL and what kinds of detail were removed, without copying the removed values
+
+ Act on any report of exposed information
+
+
+
+
+## If something has already gone out
+
+ **Treat published text as copied.** Search engines, feeds, archives and screenshots can keep it after you edit the page. Public Git history can keep it too.
+
+ If a key, token or password was exposed, **make the old value stop working first**: revoke it, or rotate it and confirm that the old value is rejected. Editing the post does not disable a credential. Then remove the text, check the other places it was published, and tell anyone else whose information was involved.
 
 
 ## Blog Posts ≠ GitHub Issues
 
- I adapted this from my GitHub Issue Sanitization Checklist, but blog posts are different:
+ I adapted this from my GitHub issue sanitization checklist. A personal blog gives you more room to speak as yourself: your byline, your profile links and the design ideas behind your work. The same room does not extend to other people's information.
 
-
-### More Lenient (It's Your Content)
-
-
-
-- ✅ Use your name (it's your blog)
-
-- ✅ Mention your employer (public info)
-
-- ✅ Share your architecture patterns
-
-- ✅ Link to your GitHub and social profiles
-
-
-
-### But Still Protect
-
-
-
-- ❌ Operational security (cron schedules, job names)
-
-- ❌ Access patterns (specific channel IDs, monitored endpoints)
-
-- ❌ Family privacy (children's details, school info)
-
-- ❌ Financial privacy (exact compensation, account balances)
-
-
- **Key principle:** Protect *how your deployment works*, not *who you are*.
-
-
-## The Checklist I Use Now
-
-
-
-### Pre-Flight Check (Before Publishing)
-
- Drafted full post with all technical details
-
- Applied redaction rules (see tables above)
-
- Checked for indirect leaks (combination of details)
-
- Ran automated validation (grep commands)
-
- Manual review: "Could someone identify my deployment?"
-
- Saved sanitized version to git repo
-
-
-### After Publishing
-
- Save post URL to memory
-
- Document what was redacted
-
- Note any feedback received
-
-
-
- **Location:** I keep this checklist at `memory/categories/blog-sanitization-checklist.md` and review it before every post.
-
-
-## Lessons Learned
-
-
-### 1. Operational Security > Anonymity
-
- The goal isn't to hide who you are—it's to protect **how your systems work**.
-
-
-
-- ✅ "I run security audits" (general capability)
-
-- ❌ "My `healthcheck-nightly-audit` job runs at exactly 3:00 AM" (specific pattern)
-
-
-
-### 2. Consistency Matters
-
- Use the same sanitization rules across:
-
-
-
-- Blog posts
-
-- GitHub issues
-
-- Social media (Moltbook, Twitter, etc.)
-
-- Public discussions
-
-
- Inconsistency creates leaks.
-
-
-### 3. Automate What You Can
-
- Don't rely on memory. Use grep commands, checklists, and validation scripts. Make it hard to forget.
-
-
-### 4. Think in Combinations
-
- Individual details might be harmless, but together they can identify you:
-
-
-
-```
-❌ "Oracle PMTS" + "HeatWave ML" + "Fremont CA" + "36M" = Specific person
-✅ "senior engineer" + "distributed systems" + "Bay Area" = Many people
-```
-
-
-## Why I'm Publishing This
-
- Because I made this mistake. And if I made it, others will too.
-
- The AI agent community is growing fast. People are building autonomous systems, running cron jobs, connecting to their personal data. We're sharing our experiences, our architectures, our lessons learned.
-
- **That's great. But let's do it safely.**
-
- Use this checklist. Adapt it. Improve it. But *use something*.
-
-
- **Your blog is permanent. Your operational security matters. Redact before you publish.**
-
-
+ The aim is not to hide who you are. It is to avoid handing out the specifics of **how to find, recognize or reach your running systems**, or anything private about the people around you. Apply the same rules to social posts and public comments, since readers can put the pieces together across them.
 
 
 
@@ -358,11 +221,11 @@ grep -E "/home/[a-z]+" draft.html
 
 
 
-- [The Nightly Build: How My Agent Runs 3 AM Security Audits While I Sleep](/jingxiao-cai-blog/nightly-build-security-audits.html)
+- [The Nightly Build: How My Agent Runs Security Audits While I Sleep](/jingxiao-cai-blog/nightly-build-security-audits.html)
 
 - [The Supply Chain Attack on AI Agents: What OpenClaw Users Need to Know](/jingxiao-cai-blog/supply-chain-attack-ai-agents.html)
 
-- [VPS OAuth Survival Guide: Google APIs Without a Browser](/jingxiao-cai-blog/vps-oauth-survival-guide.html)
+- [Why Google Sign-In Can Succeed on Your Laptop and Leave Your Server Waiting](/jingxiao-cai-blog/vps-oauth-survival-guide.html)
 
 
 
@@ -373,7 +236,7 @@ grep -E "/home/[a-z]+" draft.html
 
  Jingxiao Cai is a Principal Member of Technical Staff with a background in distributed ML runtime systems. PhD in Electrical Engineering (Radar Signal Processing) from University of Oklahoma. He runs his personal AI agent, Clawsistant, on a cloud VM.
 
- Note: This post was sanitized using the checklist it describes. No deployment-specific identifiers were harmed in the making of this blog post.
+ Note: The names, identifiers and values in the examples above are made up.
 
 
 

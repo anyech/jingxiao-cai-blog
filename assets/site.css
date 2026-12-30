@@ -541,7 +541,6 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 2.5rem 0; }
     line-height: 1.06;
     letter-spacing: -.04em;
   }
-  .hero--home .hero__lede { max-width: 70ch; font-size: 1rem; line-height: 1.58; }
   .hero--home .hero__actions { margin-top: 1.15rem; }
   .hero--home .button { padding: .58rem .85rem; font-size: .9rem; }
   .author-card { grid-area: author; height: 100%; padding: 1.45rem 1.55rem; }
@@ -776,4 +775,26 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 2.5rem 0; }
     overflow-wrap: anywhere;
     word-break: break-word;
   }
+}
+
+.hero--home .featured { margin-top: 1.25rem; }
+.featured .eyebrow { margin: 0; color: var(--accent); }
+.featured-pick { display: grid; grid-template-columns: clamp(7rem, 13vw, 10rem) 1fr; gap: 1rem; align-items: center; padding-top: .7rem; text-decoration: none; }
+.featured-pick + .featured-pick { margin-top: .8rem; border-top: 1px solid var(--border); }
+.featured-pick strong { display: block; font-size: clamp(1.05rem, 1.5vw, 1.25rem); line-height: 1.3; color: var(--brand); }
+.featured-pick span { display: block; margin-top: .25rem; font-size: .95rem; line-height: 1.45; color: var(--muted); }
+.featured-pick:hover { text-decoration: none; }
+.featured-pick:is(:hover, :focus-visible) strong { text-decoration: underline; text-underline-offset: .15em; }
+
+.note-art { display: block; width: 100%; height: auto; border-radius: .65rem; }
+.post-card .note-art, .updated-list .note-art { width: 5.4rem; }
+.post-card__meta { display: grid; grid-template-columns: auto 1fr; justify-items: start; }
+.post-card__meta .note-art { grid-row: 1 / span 3; }
+.updated-list a { flex-direction: row; align-items: center; gap: .85rem; }
+.updated-list span { display: block; }
+.archive-note { border-left: 4px solid var(--accent); padding: 1rem; background: var(--surface-2); }
+@media (max-width: 540px) {
+  .featured-pick { grid-template-columns: 5rem 1fr; gap: .7rem; align-items: start; }
+  .featured-pick span { font-size: .88rem; }
+  .featured-pick .note-art { margin-top: .2rem; }
 }

@@ -3,7 +3,7 @@
 URL: https://anyech.github.io/jingxiao-cai-blog/local-semantic-memory-openclaw-arm-vps.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/local-semantic-memory-openclaw-arm-vps.html.md
 Date: 2026-03-19
-Updated: 2026-06-23
+Updated: 2026-12-29
 Tags: openclaw, ai-agents, self-hosted, memory, embeddings, devops
 
 Summary: How local memory search became a broader source-hygiene lesson: direct evidence should outrank generated echoes, and useful recall still needs placement gates.
@@ -15,7 +15,7 @@ Summary: How local memory search became a broader source-hygiene lesson: direct 
 # Local Semantic Memory on a Small ARM VPS: How I Got OpenClaw Memory Search Working Without External APIs
 
 
- **March 19, 2026** | By Jingxiao Cai | **Updated June 23, 2026**
+ **March 19, 2026** | By Jingxiao Cai | **Updated December 29, 2026**
 
  Tags: openclaw, ai-agents, self-hosted, memory, embeddings, devops
 
@@ -119,7 +119,7 @@ node-llama-cpp
 
 
 
-- memory search is configured under `agents.defaults.memorySearch`, not a top-level `memorySearch` block
+- in March I used `agents.defaults.memorySearch`. The December configuration below uses `memory.search`.
 
 - local mode uses `node-llama-cpp` and supports a GGUF or `hf:` model path
 
@@ -136,6 +136,24 @@ hf:ggml-org/embeddinggemma-300m-qat-q8_0-GGUF/embeddinggemma-300m-qat-Q8_0.gguf
 
 
 ## The Config Shape That Matters
+
+ **Update (December 29, 2026):** The configuration shown after this note is the March 2026 record. In the documentation shipped with OpenClaw 2026.12.23, `agents.defaults.memorySearch` has moved to `memory.search`, and local embeddings run through the llama.cpp provider. For a current install, set up that provider first (the [memory configuration reference](https://docs.openclaw.ai/reference/memory-config) has the steps), then use this shape:
+
+
+```
+{
+  "memory": {
+    "search": {
+      "provider": "local",
+      "fallback": "none"
+    }
+  }
+}
+```
+
+ Verify with `openclaw memory status --deep --agent main`. I have not rerun the March measurements on this setup.
+
+ **March 2026 configuration (historical):**
 
  This is the important part of the config shape, simplified to the pieces that mattered operationally:
 

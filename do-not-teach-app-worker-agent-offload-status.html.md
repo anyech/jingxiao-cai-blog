@@ -1,5 +1,7 @@
 # Do Not Teach the App About the Worker: Status Facades for Agent Runtime Offload
 
+**Archived.** Historical context only, not current guidance. [Related reading](https://anyech.github.io/jingxiao-cai-blog/reachable-is-not-ready-agent-runtime-offload.html)
+
 URL: https://anyech.github.io/jingxiao-cai-blog/do-not-teach-app-worker-agent-offload-status.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/do-not-teach-app-worker-agent-offload-status.html.md
 Date: 2026-06-09

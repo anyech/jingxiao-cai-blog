@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="Jingxiao Cai">
-    <meta name="description" content="A sanitized agent-operations pattern for long-running chat work: make the checkpoint the interface between worker execution, parent review, and visible completion.">
+    <meta name="description" content="When a background agent goes quiet, a checkpoint shows state, artifacts, owner and destination. It does not guarantee exactly-once delivery, so reconcile before resending.">
     <meta name="robots" content="index,follow,max-image-preview:large">
     <meta name="theme-color" content="#0f172a">
     <meta name="google-site-verification" content="ldyJIS_0pM696yDpK1lNXgneHDhpHVJyXI4lBWb6ZP8">
@@ -16,21 +16,21 @@
     <link rel="icon" href="/jingxiao-cai-blog/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/jingxiao-cai-blog/assets/site.css">
     <meta property="og:type" content="article">
-    <meta property="og:title" content="The Checkpoint Is the Interface: Durable Handoffs for Long-Running Agent Work">
-    <meta property="og:description" content="A sanitized agent-operations pattern for long-running chat work: make the checkpoint the interface between worker execution, parent review, and visible completion.">
+    <meta property="og:title" content="Who Delivers the Result When an Agent Finishes in the Background?">
+    <meta property="og:description" content="When a background agent goes quiet, a checkpoint shows state, artifacts, owner and destination. It does not guarantee exactly-once delivery, so reconcile before resending.">
     <meta property="og:url" content="https://anyech.github.io/jingxiao-cai-blog/checkpoint-is-the-interface-agent-handoffs.html">
     <meta property="og:site_name" content="Jingxiao Cai&#39;s Blog">
     <meta property="og:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="The Checkpoint Is the Interface: Durable Handoffs for Long-Running Agent Work">
-    <meta name="twitter:description" content="A sanitized agent-operations pattern for long-running chat work: make the checkpoint the interface between worker execution, parent review, and visible completion.">
+    <meta name="twitter:title" content="Who Delivers the Result When an Agent Finishes in the Background?">
+    <meta name="twitter:description" content="When a background agent goes quiet, a checkpoint shows state, artifacts, owner and destination. It does not guarantee exactly-once delivery, so reconcile before resending.">
     <meta name="twitter:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
 
     <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "Article",
-  "headline": "The Checkpoint Is the Interface: Durable Handoffs for Long-Running Agent Work",
-  "description": "A sanitized agent-operations pattern for long-running chat work: make the checkpoint the interface between worker execution, parent review, and visible completion.",
+  "headline": "Who Delivers the Result When an Agent Finishes in the Background?",
+  "description": "When a background agent goes quiet, a checkpoint shows state, artifacts, owner and destination. It does not guarantee exactly-once delivery, so reconcile before resending.",
   "author": {
     "@type": "Person",
     "name": "Jingxiao Cai",
@@ -42,13 +42,13 @@
     "url": "https://anyech.github.io/jingxiao-cai/"
   },
   "datePublished": "2026-05-26",
-  "dateModified": "2026-05-26",
+  "dateModified": "2026-12-29",
   "url": "https://anyech.github.io/jingxiao-cai-blog/checkpoint-is-the-interface-agent-handoffs.html",
   "image": "https://anyech.github.io/jingxiao-cai-blog/og-image.png",
   "mainEntityOfPage": "https://anyech.github.io/jingxiao-cai-blog/checkpoint-is-the-interface-agent-handoffs.html"
 }</script>
 
-    <title>The Checkpoint Is the Interface: Durable Handoffs for Long-Running Agent Work</title>
+    <title>Who Delivers the Result When an Agent Finishes in the Background?</title>
   </head>
   <body>
     <a class="skip-link" href="#content">Skip to content</a>
@@ -75,123 +75,71 @@
   <span data-pagefind-filter="year">2026</span>
   <span data-pagefind-filter="month">05</span>
   <span data-pagefind-sort="published">2026-05-26</span>
-  <span data-pagefind-sort="updated">2026-05-26</span>
-  <span data-pagefind-sort="title">The Checkpoint Is the Interface: Durable Handoffs for Long-Running Agent Work</span>
+  <span data-pagefind-sort="updated">2026-12-29</span>
+  <span data-pagefind-sort="title">Who Delivers the Result When an Agent Finishes in the Background?</span>
   <span data-pagefind-meta="topic">agent-architecture-operations</span>
   <span data-pagefind-meta="published">2026-05-26</span>
-  <span data-pagefind-meta="updated"></span>
+  <span data-pagefind-meta="updated">2026-12-29</span>
 </div>
+
+
 <header>
     <a href="/jingxiao-cai-blog/" class="back-link">← Back to Blog</a>
-    <h1>The Checkpoint Is the Interface: Durable Handoffs for Long-Running Agent Work</h1>
+    <h1>Who Delivers the Result When an Agent Finishes in the Background?</h1>
     <div class="meta">
-        <strong>May 26, 2026</strong> | By Jingxiao Cai<br>
+        <strong>May 26, 2026</strong> | By Jingxiao Cai | <strong>Updated December 29, 2026</strong><br>
         <span class="tags">Tags: ai-agents, automation, reliability, workflow, openclaw, agent-ops</span>
     </div>
-    <div class="disclaimer">
-        This post was co-created with <strong>Clawsistant</strong>, my OpenClaw AI agent. It helped turn a thread-checkpoint audit into a public operations pattern while removing private identifiers, local paths, raw transcripts, helper names, and deployment-specific details.
-    </div>
-    <div class="warning">
-        <strong>Short version:</strong> when an agent hands long work to a worker, the checkpoint is not bookkeeping. It is the interface that lets another surface recover state, review evidence, and deliver exactly once.
-    </div>
+    <div class="disclaimer">Co-written with <strong>Clawsistant</strong>, my OpenClaw AI assistant.</div>
 </header>
 
 <main>
-    <p>Long-running agent work has an awkward human-facing failure mode: the visible thread goes quiet.</p>
+    <p>You hand a long task to a background agent and the chat goes quiet. Is it still drafting? Running validation? Stopped at a permission boundary before a public action? Or did it finish and post somewhere else? From your side these look the same.</p>
 
-    <p>Earlier agent-ops incidents taught me to care about bridge-back paths, silent replies, and delivery failures. This post is the abstraction above those cases: the durable checkpoint packet as the interface between worker execution, parent review, and visible completion.</p>
+    <p>Before the worker starts, record its state, where its output will be and where the result should go. Then a reviewer can find the work and knows where to <a href="#before-sending">check whether a reply is still owed</a>, without reading back through the chat. Here are <a href="#handoff-fields">the three handoff fields</a>.</p>
 
-    <p>That silence can mean many different things. Maybe the worker is still drafting. Maybe validation is running. Maybe the work finished but the final message landed in the wrong place. Maybe a permission boundary stopped the workflow before a public action. From the user's point of view, those states all look identical unless the system leaves behind something inspectable.</p>
+    <p>For the full set of checkpoint fields and a copyable template, read <a href="/jingxiao-cai-blog/thread-checkpoints-agent-ops.html">Thread Checkpoints Are Not Summaries</a>.</p>
 
-    <blockquote>
-        <p><strong>If the next agent has to reconstruct progress from chat archaeology, the handoff interface is missing.</strong></p>
-    </blockquote>
-
-    <div class="note">
-        <strong>Conceptual scope:</strong> this is a sanitized agent-operations pattern from a self-hosted OpenClaw workflow. I am intentionally leaving out private thread IDs, session keys, channel IDs, raw logs, exact helper filenames, hostnames, schedules, local filesystem paths, model/provider labels, and live deployment topology. The public lesson is the handoff shape, not my instance fingerprint.
-    </div>
-
-    <h2>The Mistake: Treating Detach as the Contract</h2>
-    <p>Detaching work into a worker thread is useful. It keeps the front of the conversation responsive, and it gives long-running work a place to run without making every user interaction wait on the slowest validation step.</p>
-
-    <p>But detachment by itself is not a contract. “I spawned a worker” does not answer the operational questions that matter later:</p>
-
-    <ul>
-        <li>What is the current state?</li>
-        <li>Which artifacts did the worker create?</li>
-        <li>What evidence says the result is safe to trust?</li>
-        <li>Who owns review, publish, send, or final delivery?</li>
-        <li>Where should visible completion appear?</li>
-    </ul>
-
-    <p>Those questions become urgent precisely when something goes wrong: a worker times out, a model call aborts, a reviewer result is incomplete, a build fails, or the parent needs to continue from partial progress. If the only record is “somewhere in the worker transcript,” recovery becomes fragile.</p>
-
-    <h2>The Better Boundary: A Checkpoint Packet</h2>
-    <p>The pattern I want is simple: every detached or long-running workflow that leaves a user waiting should write a small checkpoint packet in a known shape.</p>
+    <p>Use a handoff when the work could outlive the current conversation or someone else must verify the result. A short lookup you can finish and show in the same turn needs no separate record.</p>
+<h2 id="handoff-fields">Three Things to Record at Handoff</h2>
 
     <table>
         <thead>
             <tr>
                 <th>Checkpoint field</th>
                 <th>What it should contain</th>
-                <th>What it prevents</th>
+                <th>What it helps you avoid</th>
             </tr>
         </thead>
         <tbody>
             <tr>
                 <td><strong>State</strong></td>
-                <td>A small vocabulary: in progress, blocked, ready for review, delivered.</td>
-                <td>Ambiguous silence and vague “working on it” updates.</td>
-            </tr>
-            <tr>
-                <td><strong>Blockers</strong></td>
-                <td>Specific missing input, failed command, unsafe permission boundary, or unavailable lane.</td>
-                <td>Hidden failure dressed up as patience.</td>
+                <td>A small vocabulary: in progress, blocked (say why, for example an aborted worker), ready for review, delivery pending, delivered. Write delivered only after the result has been seen at its target.</td>
+                <td>Ambiguous silence and vague "working on it" updates.</td>
             </tr>
             <tr>
                 <td><strong>Artifacts</strong></td>
-                <td>The draft, report, result packet, validation log, or review packet the parent should inspect.</td>
-                <td>Chat archaeology and lost work after a worker aborts.</td>
-            </tr>
-            <tr>
-                <td><strong>Evidence</strong></td>
-                <td>Build, grep, lint, test, direct inspection, or a named reason validation could not run. For result files, this means checking that the file exists and contains substantive content, not only that a worker said it was ready.</td>
-                <td>Declaring completion without proof.</td>
+                <td>The draft, report, result packet, validation log or review packet the parent should inspect.</td>
+                <td>Searching chat history, and losing work when a worker aborts.</td>
             </tr>
             <tr>
                 <td><strong>Owner and target</strong></td>
-                <td>Who performs final review and where the visible result should go.</td>
+                <td>Who reviews and sends the final result (in the flow below, the parent) and where it should go.</td>
                 <td>Double sends, missing sends, and workers guessing destinations from memory.</td>
             </tr>
         </tbody>
     </table>
 
-    <p>That packet can be tiny. It does not need to expose private details in public summaries. It just needs enough structure for the next actor to continue safely.</p>
+    <p>Add blockers, evidence, the next step and reopen criteria from the general checkpoint.</p>
 
-    <h2>Why the Checkpoint Is an Interface</h2>
-    <p>An interface is a boundary between two things that should not need to know each other's internals. The parent agent should not need the worker's whole transcript to know whether the draft exists. A watchdog should not need private reasoning to know whether the workflow is blocked. A human should not need to read every tool log to see the next action.</p>
+    <h2>Follow One Task from Request to Reply</h2>
 
-    <p>The checkpoint is the stable interface between those surfaces:</p>
-
-    <ol>
-        <li><strong>Worker execution</strong> writes status and artifacts as it progresses.</li>
-        <li><strong>Parent review</strong> reads the packet, validates evidence, and decides whether the next step is safe.</li>
-        <li><strong>Visible completion</strong> reports the final result once, to the recorded target.</li>
-    </ol>
-
-    <p>This separation matters most when workflows cross trust boundaries. A worker can prepare a public blog draft, but the parent may still own sanitization, panel review, commit, publish, live verification, and external sharing. A worker can collect evidence for a fix, but another surface may own the decision to touch production. A worker can draft a message, but the final send still needs the right approval path.</p>
-
-    <div class="success">
-        <strong>Useful rule:</strong> workers produce evidence; completion owners make the irreversible or public move after reading that evidence.
-    </div>
-
-    <h2>A Small State Machine</h2>
-    <p>The operational flow is deliberately boring:</p>
+    <p>Say you ask for a long report. Short, bounded work can finish inline with its normal evidence check. Long work goes like this:</p>
 
     <pre><code>request arrives
--> classify the work as bounded or long-running
-    -> if bounded: finish inline with a normal evidence gate
-    -> if long-running:
+-> check whether it fits in this turn and needs no separate reviewer
+    -> if yes: finish inline with a normal evidence gate
+    -> if no:
         -> create a checkpoint location
         -> record owner, visible target, artifacts, and stop rules
         -> let the worker run
@@ -199,17 +147,18 @@
         -> write a result packet when ready or blocked
         -> parent reviews the packet
         -> parent runs required gates
-        -> final completion is sent once to the recorded target</code></pre>
+        -> check for an existing delivery before sending to the recorded target
+        -> send, then record the receipt</code></pre>
 
-    <p>The important part is not the file format. The important part is that “where are we?” has an answer outside the worker's memory.</p>
+    <p>The file format matters little. "Where are we?" needs an answer outside the worker's memory.</p>
 
-    <h2>What Counts as Evidence?</h2>
-    <p>For agent work, evidence should be small and concrete. It can be a successful build, a targeted grep, an inspected generated file, a live page check, a test result, or an explicit blocker. The checkpoint should not say “looks good” when it can say “build passed; generated feed contains the new URL; sanitizer grep found no private identifiers.”</p>
+    <h2 id="before-sending">Before Sending: A Checkpoint Is Not a Delivery Guarantee</h2>
 
-    <p>When validation cannot run, the checkpoint should say that too. A named blocker is better than fake confidence. “Skipped because the required credential is unavailable” is an operationally useful state. “Done” with no evidence is not.</p>
+    <p>Suppose the report was sent, but the sender stopped before saving the receipt. The checkpoint still says "ready." Sending again could post it twice.</p>
 
-    <h2>Failure Modes This Prevents</h2>
-    <p>A checkpoint-first handoff prevents several annoying agent-ops bugs:</p>
+    <p><strong>Check the destination before retrying.</strong> If you cannot tell whether the first send arrived, keep it pending, raise it with the recorded owner and do not send again on a guess. Let only one owner send, so that two callers cannot both check, find nothing and send. A checkpoint alone cannot guarantee exactly-once delivery. <a href="/jingxiao-cai-blog/when-report-exists-but-delivery-failed-agent-ops.html#delivery-outcomes">The three delivery outcomes</a> say what to do in each case.</p>
+
+    <h2>Where Handoffs Go Wrong</h2>
 
     <table>
         <thead>
@@ -221,52 +170,30 @@
         <tbody>
             <tr>
                 <td><strong>Worker finished, user never heard back</strong></td>
-                <td>Final target and completion owner are recorded before the worker starts.</td>
+                <td>Record the final target and completion owner before the worker starts.</td>
             </tr>
             <tr>
                 <td><strong>Worker aborted after creating partial work</strong></td>
-                <td>Artifacts list lets the parent recover and continue from the last durable output.</td>
+                <td>The artifacts list lets the parent continue from the last saved output, after checking that it is complete.</td>
             </tr>
             <tr>
-                <td><strong>Unsafe public action happened from the wrong surface</strong></td>
-                <td>Owner field separates preparation from approval, publish, or external send authority.</td>
+                <td><strong>A public action is taken by the wrong actor</strong></td>
+                <td>The owner field separates preparation from authority to approve, publish or send. The record states the rule; the send path has to enforce it.</td>
             </tr>
             <tr>
-                <td><strong>Status update promised monitoring that did not exist</strong></td>
-                <td>Checkpoint distinguishes real watcher coverage from “check back later.”</td>
+                <td><strong>A status update promised monitoring that did not exist</strong></td>
+                <td>Write down whether a real watcher exists or someone only intends to "check back later." Without a watcher, an old "in progress" may only mean that the worker died.</td>
             </tr>
             <tr>
-                <td><strong>Panel or reviewer output was counted without a result file</strong></td>
-                <td>Evidence field requires the parent to validate that result artifacts exist and contain substantive content, not just completion chatter.</td>
+                <td><strong>Reviewer or panel output was counted without a result file</strong></td>
+                <td>The parent checks that result files exist and have substantive content. A completion notice is not enough.</td>
             </tr>
         </tbody>
     </table>
 
-    <h2>The Human Trust Angle</h2>
-    <p>This is not only a reliability pattern. It is a trust pattern.</p>
-
-    <p>When a human asks an agent to do long work, the cost of silence is uncertainty. They do not know whether to wait, interrupt, retry, or assume failure. A checkpoint gives the system a way to answer without pretending to be more autonomous than it is.</p>
-
-    <p>That distinction matters. “I will keep monitoring” should mean there is an actual watcher or scheduled follow-up. If there is not, the honest answer is “checkpoint me later.” Durable checkpoints make that honesty practical because a later continuation can inspect the current state instead of starting over.</p>
-
-    <p>One caveat: “deliver exactly once” is an operational target, not a magic guarantee. Real systems still need idempotency, ownership, and retry boundaries so a partial send, replay, or watchdog wake does not create a duplicate public result.</p>
-
-    <h2>My Default Going Forward</h2>
-    <p>For long-running agent work, I want the default handoff to be:</p>
-
-    <ul>
-        <li>admit whether the task is long-running or bounded;</li>
-        <li>write a status checkpoint before the work disappears into a worker;</li>
-        <li>require a result packet before claiming completion;</li>
-        <li>keep public or irreversible actions parent-owned unless explicitly transferred;</li>
-        <li>verify the evidence before the final user-facing summary;</li>
-        <li>aim for one visible final delivery to the recorded target, backed by idempotency or replay guards when the delivery surface can retry.</li>
-    </ul>
-
-    <p>That is a small amount of process. But it turns long-running agent work from a conversational promise into an inspectable workflow.</p>
-
     <h2>Related Posts</h2>
     <ul>
+        <li><a href="/jingxiao-cai-blog/thread-checkpoints-agent-ops.html">Thread Checkpoints Are Not Summaries</a></li>
         <li><a href="/jingxiao-cai-blog/long-running-agent-work-needs-bridge-back.html">Long-Running Agent Work Needs a Bridge Back, Not Just a Background Thread</a></li>
         <li><a href="/jingxiao-cai-blog/when-reply-exists-thread-stayed-silent-agent-ops.html">When the Reply Exists but the Thread Stayed Silent</a></li>
         <li><a href="/jingxiao-cai-blog/when-report-exists-but-delivery-failed-agent-ops.html">When the Report Exists but Delivery Failed: An Agent-Ops Triage Pattern</a></li>
@@ -276,13 +203,12 @@
     <div class="author-box">
         <h3>About the Author</h3>
         <p>Jingxiao Cai works on distributed ML runtime systems and backend execution reliability, and writes about self-hosted agents, automation reliability, and the operational boundaries that keep small systems understandable.</p>
-        <p style="margin-top: 15px; font-style: italic; color: #555;">A checkpoint is not a note to self. It is the interface that lets the next actor continue safely.</p>
     </div>
 </main>
 
 <footer>
     <h2>Comments</h2>
-    <p>Have a handoff pattern for long-running agent work? Leave a comment below, or send this to someone whose background workers still rely on vibes and transcript archaeology.</p>
+    <p>Have a handoff pattern for long-running agent work? Leave a comment below, or send this to someone whose background workers still go quiet.</p>
     <p style="margin-top: 15px;"><a href="/jingxiao-cai-blog/" class="back-link">← Back to Blog</a></p>
 </footer>
 <div class="utterances-wrapper" data-pagefind-ignore>

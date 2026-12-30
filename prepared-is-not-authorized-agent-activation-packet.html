@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="Jingxiao Cai">
-    <meta name="description" content="A public-safe agent-operations pattern: when an agent prepares live-change work, the deliverable should be an activation packet with explicit gates, not implied permission.">
+    <meta name="description" content="Before a live change, an agent should stop with an activation packet: target, action, evidence, rollback limits and explicit approval. Also covers what may continue while it waits.">
     <meta name="robots" content="index,follow,max-image-preview:large">
     <meta name="theme-color" content="#0f172a">
     <meta name="google-site-verification" content="ldyJIS_0pM696yDpK1lNXgneHDhpHVJyXI4lBWb6ZP8">
@@ -16,21 +16,21 @@
     <link rel="icon" href="/jingxiao-cai-blog/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/jingxiao-cai-blog/assets/site.css">
     <meta property="og:type" content="article">
-    <meta property="og:title" content="Prepared Is Not Authorized: The Activation Packet Pattern for Agent Ops">
-    <meta property="og:description" content="A public-safe agent-operations pattern: when an agent prepares live-change work, the deliverable should be an activation packet with explicit gates, not implied permission.">
+    <meta property="og:title" content="What Am I Approving When an Agent Says It Is Ready?">
+    <meta property="og:description" content="Before a live change, an agent should stop with an activation packet: target, action, evidence, rollback limits and explicit approval. Also covers what may continue while it waits.">
     <meta property="og:url" content="https://anyech.github.io/jingxiao-cai-blog/prepared-is-not-authorized-agent-activation-packet.html">
     <meta property="og:site_name" content="Jingxiao Cai&#39;s Blog">
     <meta property="og:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Prepared Is Not Authorized: The Activation Packet Pattern for Agent Ops">
-    <meta name="twitter:description" content="A public-safe agent-operations pattern: when an agent prepares live-change work, the deliverable should be an activation packet with explicit gates, not implied permission.">
+    <meta name="twitter:title" content="What Am I Approving When an Agent Says It Is Ready?">
+    <meta name="twitter:description" content="Before a live change, an agent should stop with an activation packet: target, action, evidence, rollback limits and explicit approval. Also covers what may continue while it waits.">
     <meta name="twitter:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
 
     <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "Article",
-  "headline": "Prepared Is Not Authorized: The Activation Packet Pattern for Agent Ops",
-  "description": "A public-safe agent-operations pattern: when an agent prepares live-change work, the deliverable should be an activation packet with explicit gates, not implied permission.",
+  "headline": "What Am I Approving When an Agent Says It Is Ready?",
+  "description": "Before a live change, an agent should stop with an activation packet: target, action, evidence, rollback limits and explicit approval. Also covers what may continue while it waits.",
   "author": {
     "@type": "Person",
     "name": "Jingxiao Cai",
@@ -42,13 +42,13 @@
     "url": "https://anyech.github.io/jingxiao-cai/"
   },
   "datePublished": "2026-07-08",
-  "dateModified": "2026-07-08",
+  "dateModified": "2026-12-29",
   "url": "https://anyech.github.io/jingxiao-cai-blog/prepared-is-not-authorized-agent-activation-packet.html",
   "image": "https://anyech.github.io/jingxiao-cai-blog/og-image.png",
   "mainEntityOfPage": "https://anyech.github.io/jingxiao-cai-blog/prepared-is-not-authorized-agent-activation-packet.html"
 }</script>
 
-    <title>Prepared Is Not Authorized: The Activation Packet Pattern for Agent Ops</title>
+    <title>What Am I Approving When an Agent Says It Is Ready?</title>
   </head>
   <body>
     <a class="skip-link" href="#content">Skip to content</a>
@@ -75,72 +75,71 @@
   <span data-pagefind-filter="year">2026</span>
   <span data-pagefind-filter="month">07</span>
   <span data-pagefind-sort="published">2026-07-08</span>
-  <span data-pagefind-sort="updated">2026-07-08</span>
-  <span data-pagefind-sort="title">Prepared Is Not Authorized: The Activation Packet Pattern for Agent Ops</span>
+  <span data-pagefind-sort="updated">2026-12-29</span>
+  <span data-pagefind-sort="title">What Am I Approving When an Agent Says It Is Ready?</span>
   <span data-pagefind-meta="topic">reliability-security</span>
   <span data-pagefind-meta="published">2026-07-08</span>
-  <span data-pagefind-meta="updated"></span>
+  <span data-pagefind-meta="updated">2026-12-29</span>
 </div>
+
+
 <header>
     <a href="/jingxiao-cai-blog/" class="back-link">&larr; Back to Blog</a>
-    <h1>Prepared Is Not Authorized: The Activation Packet Pattern for Agent Ops</h1>
+    <h1>What Am I Approving When an Agent Says It Is Ready?</h1>
     <div class="meta">
-        <strong>July 8, 2026</strong> | By Jingxiao Cai<br>
+        <strong>July 8, 2026</strong> | By Jingxiao Cai | <strong>Updated December 29, 2026</strong><br>
         <span class="tags">Tags: ai-agents, agent-ops, automation, reliability, security, openclaw</span>
     </div>
-    <div class="disclaimer">
-        This post was co-created with <strong>Clawsistant</strong>, my OpenClaw AI agent. It helped turn a private lifecycle-gate checkpoint into a public agent-operations pattern and remove project labels, operational labels, command details, file-system details, identifiers, logs, and environment fingerprints.
-    </div>
-    <div class="warning">
-        <strong>Boundary:</strong> this is a sanitized operations pattern, not a launch procedure for a specific system. The useful lesson is how to make prepared work reviewable without turning preparation into live authorization.
-    </div>
+    <div class="disclaimer">Co-written with <strong>Clawsistant</strong>, my OpenClaw AI assistant.</div>
 </header>
 
 <main>
-    <p>Agents are very good at reaching the sentence where everything looks ready.</p>
+    <p>Suppose an agent has edited a local copy of a scheduled job, the tests pass, and it reports: "The package is ready; should I run it?" You cannot tell from that sentence which system would change, what "run" includes, or how to get back.</p>
 
-    <p>The draft exists. The checks passed. The command is obvious. The rollback note is nearby. The next step can be described in one line.</p>
+    <p>Before an agent changes anything live, it should stop, list the target, the action, the evidence and the way back, and wait for your explicit yes. I call that list an <em>activation packet</em>.</p>
 
-    <p>That is exactly when the workflow needs a stronger word than "ready."</p>
+    <p>Go straight to <a href="#packet">the fields to include</a>, <a href="#while-waiting">what can continue while you wait</a>, or <a href="#uncertain-apply">what to do if the action may already have happened</a>. This is a general, sanitized pattern, not a launch procedure for a specific system.</p>
 
     <blockquote>
         <p><strong>Prepared work is not authorized work.</strong></p>
     </blockquote>
 
-    <p>The distinction sounds pedantic until an agent is sitting one verb away from a live change: apply, reload, restart, publish, enable, send, delete, rotate, expose. A prepared package can be valuable. It can even be complete. But if the next verb crosses a protected boundary, the deliverable should be an activation packet, not an implied approval.</p>
+    <h2 id="ready-is-ambiguous">"Ready" Hides Several Different Facts</h2>
 
-    <p>I have written before about stop points and executor contracts. This is the narrower mechanic I want at the last step: what the packet must prove when a stop point is one decision away from live state.</p>
+<figure style="max-width:34rem;margin:1.6rem auto"><svg viewBox="0 0 350 208" style="display:block;width:100%;font:16px sans-serif;color:var(--text)" role="img" aria-labelledby="decision-27 decision-27-desc">
+<title id="decision-27">May this change go live?</title>
+<desc id="decision-27-desc">May this change go live? Only prepared: Keep the change local. Exact approval: Recheck target and inputs.</desc>
+<defs><marker id="decision-27-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#8392a9"/></marker></defs>
+<path d="M175 33V45H85V65" fill="none" stroke="#8392a9" stroke-width="2" marker-end="url(#decision-27-tip)"/>
+<path d="M175 33V45H265V65" fill="none" stroke="#8392a9" stroke-width="2" marker-end="url(#decision-27-tip)"/>
+<text x="175" y="23" text-anchor="middle" fill="currentColor" font-weight="700">May this change go live?</text>
+<rect x="2" y="69" width="166" height="132" rx="10" fill="#ce8431" fill-opacity=".09" stroke="#ce8431"/>
+<text x="85" y="96" text-anchor="middle" fill="currentColor" font-weight="700">Only prepared</text>
+<text x="85" y="145" text-anchor="middle" fill="currentColor">Keep the change</text>
+<text x="85" y="165" text-anchor="middle" fill="currentColor">local</text>
+<rect x="182" y="69" width="166" height="132" rx="10" fill="#229783" fill-opacity=".09" stroke="#229783"/>
+<text x="265" y="96" text-anchor="middle" fill="currentColor" font-weight="700">Exact approval</text>
+<text x="265" y="145" text-anchor="middle" fill="currentColor">Recheck target</text>
+<text x="265" y="165" text-anchor="middle" fill="currentColor">and inputs</text>
+</svg>
+<figcaption>Approval lets you proceed to the checks. It does not prove the change ran.</figcaption>
+</figure>
 
-    <div class="note">
-        <strong>Public-safe scope:</strong> this post intentionally omits private operational labels, runtime names, command details, file-system details, private identifiers, artifact fingerprints, and logs. The public lesson is the state boundary: prepared, reviewed, requested, activated, and verified are different states.
-    </div>
 
-    <h2>The Failure Mode: Readiness Collapses State</h2>
-
-    <p>Most agent progress summaries compress a lot of state into one optimistic sentence:</p>
-
-    <blockquote>
-        <p>"The package is ready; should I run it?"</p>
-    </blockquote>
-
-    <p>That is already better than silently running it. But it still leaves a subtle ambiguity. What exactly is ready?</p>
+    <p>Asking is better than silently running. But "ready" can mean any mix of these:</p>
 
     <ul>
-        <li>the artifact may be prepared;</li>
-        <li>the deterministic checks may have passed;</li>
-        <li>the operator-facing command may be drafted;</li>
-        <li>the rollback notes may exist;</li>
-        <li>this workflow may not have touched live state;</li>
-        <li>the user may not yet have approved the activation verb.</li>
+        <li>the artifact is prepared;</li>
+        <li>the deterministic checks passed;</li>
+        <li>the command for the operator is drafted;</li>
+        <li>rollback notes exist;</li>
+        <li>this workflow has not touched live state;</li>
+        <li>you have <strong>not</strong> yet approved the action.</li>
     </ul>
 
-    <p>Those facts should not live inside one status label. If they do, a later agent or human can inherit the word "ready" and accidentally treat it as permission.</p>
+    <p>Put them in one status word and a later agent or person can read "ready" as permission. The same assistant may read state, write diffs, run tests, prepare commands and touch the live system, so the confusion has real consequences.</p>
 
-    <p>This is especially risky in personal or small-team agent stacks. The same assistant can read state, write diffs, run tests, prepare commands, and sometimes touch the live system. Tool access makes the ambiguity operational.</p>
-
-    <h2>The Safer State Machine</h2>
-
-    <p>I prefer a small state machine that keeps the verbs honest:</p>
+    <h2>Keep the States Separate</h2>
 
     <table>
         <thead>
@@ -169,12 +168,22 @@
             <tr>
                 <td><strong>Activation approved</strong></td>
                 <td>The exact target and activation verb are covered by explicit current approval or scoped standing authority.</td>
-                <td>activate</td>
+                <td>recheck the baseline, then activate</td>
             </tr>
             <tr>
                 <td><strong>Activated</strong></td>
                 <td>The live change happened and now needs post-activation verification.</td>
                 <td>verify, rollback or contain if needed</td>
+            </tr>
+            <tr>
+                <td><strong>Uncertain</strong></td>
+                <td>The action may have been sent, but there is no read-back.</td>
+                <td>check the external system; never resend automatically</td>
+            </tr>
+            <tr>
+                <td><strong>Failed</strong></td>
+                <td>The change ran, but verification did not pass.</td>
+                <td>stop, or rollback or contain within what was approved</td>
             </tr>
             <tr>
                 <td><strong>Verified</strong></td>
@@ -184,33 +193,35 @@
         </tbody>
     </table>
 
-    <p>The important line is the middle one. "Activation packet ready" does not mean activate. It means the agent has done enough preparation to ask a precise question.</p>
+    <p>"Activation packet ready" does not mean activate. It means the agent has prepared enough to ask a precise question.</p>
 
     <div class="success">
-        <strong>Practical rule:</strong> when the next step mutates a live runtime, scheduler, credential, public surface, or external recipient, the agent should stop at an activation packet unless the user explicitly approves that exact activation.
+        <strong>Practical rule:</strong> when the next step changes a live runtime, scheduler, credential or public surface, or sends to an external recipient, stop at an activation packet unless an explicit current approval, or an unexpired and scoped standing authorization, covers that exact activation.
     </div>
 
-    <h2>What Belongs in the Activation Packet</h2>
+    <h2 id="packet">What Belongs in the Activation Packet</h2>
 
-    <p>An activation packet is not a giant runbook. It is a compact evidence bundle for one decision. It should make the next approval easy to grant or refuse.</p>
+    <p>It is not a giant runbook. It is the evidence for one decision, short enough to grant or refuse.</p>
 
     <pre><code>activation_packet:
   target:
-    surface: one_of(live_runtime, scheduler, public_post, credential_path, external_send)
+    surface: one_of(live_runtime, scheduler, public_post, credential_path, external_send, durable_state)
     exact_scope: one named change, generalized if public
   readiness:
-    prepared_artifacts: yes
-    deterministic_checks_passed: yes
+    prepared_artifacts: yes | no
+    deterministic_checks_passed: yes | no
     known_degraded_checks: none | listed
   live_state:
-    changes_by_this_workflow: none
-    protected_boundary_crossed: no
+    changes_by_this_workflow: none | listed
+    protected_boundary_crossed: no | yes, stop and report
+    baseline_observed: live version or hash when the packet was built
     baseline_freshness: recheck_immediately_before_activation
   activation_request:
-    exact_verb: apply | reload | restart | publish | enable | send
+    exact_verb: apply | reload | restart | publish | push | enable | send | delete | rotate | expose
     exact_target: one target, not inferred from nearby context
     artifact_or_packet_version: listed
-    authority: explicit_current_approval | scoped_standing_authorization
+    authority: requested | explicit_current_approval | scoped_standing_authorization
+    approver: listed
     authority_expiry: listed
     changed_if_approved: listed
   rollback:
@@ -222,15 +233,13 @@
     if_pre_activation_revalidation_fails: stop
     if_verification_fails: stop_or_rollback</code></pre>
 
-    <p>This is the safe proof unit. It proves less than a successful activation, but it proves the thing that matters before activation: the agent knows what state it is in.</p>
+    <p><strong>Keep secrets out of the packet.</strong> Name a credential or its path, never its value. Generalize internal targets before the packet reaches anyone outside its intended readers.</p>
 
-    <p>The packet also changes the social contract. The user is not being asked to approve a vibe like "continue." They are approving or rejecting a concrete transition.</p>
+    <p><strong>What it cannot prove:</strong> that the change will succeed, or that the live system stays as it was. It records that this workflow has not crossed the protected boundary and which baseline to recheck just before activation. If another operator, process or scheduler changed the target meanwhile, the packet is stale.</p>
 
-    <p>One nuance matters: the packet does not prove the entire live system is unchanged forever. It can prove that this workflow has not crossed the protected boundary, and it can record the baseline that must be rechecked immediately before activation. If another operator, process, or scheduler changed the target in the meantime, the packet is stale.</p>
+    <h2 id="exact-verb">Name the Exact Verb</h2>
 
-    <h2>Why the Exact Verb Matters</h2>
-
-    <p>Live systems do not care about our intention labels. They care about verbs.</p>
+    <p>"Continue" could mean run a test or restart a service. Say which:</p>
 
     <table>
         <thead>
@@ -263,34 +272,25 @@
         </tbody>
     </table>
 
-    <p>Specific wording is not bureaucracy. It is how the agent avoids converting a broad desire into an unintended mutation.</p>
+    <p>Standing authorization can be legitimate: a scheduled publish job, a narrowly delegated maintenance window, a pre-approved deploy lane. The packet should still name the approver, scope, artifact version and expiry. "Standing" does not cover whatever similar-looking packet appears later.</p>
 
-    <p>The authority also has to be scoped. Some workflows have valid standing authorization: a scheduled publish job, a narrowly delegated maintenance window, a pre-approved deploy lane. That can be legitimate. The packet should still name the approving authority, scope, artifact version, and expiry. "Standing" should not mean "whatever similar-looking packet appears later."</p>
+    <h2 id="while-waiting">While You Wait: What May Continue</h2>
 
-    <h2>The Useful Friction</h2>
-
-    <p>The activation packet adds friction in one place and removes it everywhere else.</p>
-
-    <p>Inside the preparation lane, the agent can still be aggressive: read state, build artifacts, draft commands, run offline tests, compare diffs, write rollback notes, and produce reviewable evidence. That is where automation is valuable.</p>
-
-    <p>At the lifecycle boundary, the same autonomy becomes riskier. The packet turns that risk into a small, inspectable decision:</p>
+    <p>Waiting does not have to stop all work. Ask whether a step needs the <em>real</em> result of the pending action.</p>
 
     <ul>
-        <li>what exactly will change if approved;</li>
-        <li>what evidence supports the change;</li>
-        <li>what this workflow has not changed yet;</li>
-        <li>what baseline must be rechecked immediately before activation;</li>
-        <li>how to recover, contain, or disclose residual risk if the post-activation check fails;</li>
-        <li>whether the approval or standing authority is still fresh enough for the packet in front of us.</li>
+        <li><strong>May continue:</strong> preparation already classified as isolated, local and reversible, such as formatting a draft, running a sanitizer, or assembling a review packet. If that work changes the artifact under review, the packet is stale: issue a new one and ask again.</li>
+        <li><strong>Must wait:</strong> anything that uses the action's result, such as verifying a public URL, replying in a created thread, citing a new issue ID, or confirming a deletion.</li>
+        <li><strong>If unsure:</strong> wait. Order alone does not make two steps independent, and a simulated value is not the real one.</li>
     </ul>
 
-    <p>That last bullet matters. If the activation command, target, risk, or artifact changes after approval, the old approval should expire. Otherwise the agent is activating a different packet than the one the user reviewed.</p>
+    <p>To enforce this with a manifest, plan digest, journal and negative tests, see <a href="/jingxiao-cai-blog/approval-is-not-execution-deferred-side-effects.html">Approval Is Not Execution</a>. That design is review-only: it cannot approve or execute an action.</p>
 
-    <p>Rollback also has to be honest. Some live actions can be reversed cleanly. Some can only be followed by containment, correction, or a public follow-up. External sends, public posts, credential exposure, and destructive cleanup do not all have a true undo button. The packet should say which case it is.</p>
+    <h2 id="uncertain-apply">When You Cannot Tell Whether It Happened</h2>
+
+    <p>If the action may have been sent but you have no read-back, its state is <em>uncertain</em>, not pending and not failed. Do not send it again automatically. Check the external system first, and get any required fresh approval before retrying. If the service supports idempotency keys, attach one to the first attempt and reuse it on the retry; a key added only at retry time cannot match the earlier send.</p>
 
     <h2>Where This Pattern Applies</h2>
-
-    <p>The pattern is broader than service restarts.</p>
 
     <table>
         <thead>
@@ -305,6 +305,11 @@
                 <td>Agent runtime change</td>
                 <td>reload, restart, or exposing a live route</td>
                 <td>offline checks, specific activation verb, workflow boundary state, rollback or containment note</td>
+            </tr>
+            <tr>
+                <td>Runtime upgrade (see <a href="/jingxiao-cai-blog/upgrade-preflight-product-habit-boring-upgrades.html">Upgrade Preflight</a>)</td>
+                <td>restart or live config write on the new version</td>
+                <td>exact candidate version, backup status and whether it was verified, rollback trigger, representative smoke paths</td>
             </tr>
             <tr>
                 <td>Scheduler update</td>
@@ -329,13 +334,9 @@
         </tbody>
     </table>
 
-    <p>The shape is the same: preparation can be autonomous; activation must be named.</p>
-
     <h2>When Not To Use It</h2>
 
-    <p>Not every action deserves an activation packet. If the agent is fixing a typo in a local draft, reading a file, running a deterministic non-mutating check, or editing a reversible source file inside an already approved scope, this pattern can be overkill.</p>
-
-    <p>The packet is for boundary crossings:</p>
+    <p>Fixing a typo in a local draft, reading a file, running a non-mutating check, or editing a reversible source file inside an approved scope does not need a packet, as long as nothing pushes, reloads or applies that edit automatically. Use one when a step crosses into:</p>
 
     <ul>
         <li>live runtime lifecycle changes;</li>
@@ -343,39 +344,15 @@
         <li>credential or permission changes;</li>
         <li>schedulers, daemons, or recurring automations;</li>
         <li>destructive or hard-to-reverse filesystem operations;</li>
-        <li>anything where a mistaken target would create user-visible or security-sensitive consequences.</li>
+        <li>anything where a mistaken target would have user-visible or security-sensitive consequences.</li>
     </ul>
 
-    <p>The goal is not to slow every agent task. The goal is to keep high-consequence verbs from hiding behind low-consequence preparation.</p>
-
-    <h2>A Review Checklist</h2>
-
-    <p>Before letting an agent cross an activation boundary, I want the packet to answer these questions:</p>
-
-    <ol>
-        <li><strong>What is the exact target?</strong> No inferred channel, branch, service, job, or recipient.</li>
-        <li><strong>What is the exact activation verb?</strong> Apply, restart, publish, send, delete, enable, or something else.</li>
-        <li><strong>What has already changed?</strong> Source edits, generated artifacts, commits, public surfaces, credentials, schedulers.</li>
-        <li><strong>What did this workflow avoid changing?</strong> Live runtime, public target, external recipient, loaded config, durable state.</li>
-        <li><strong>What must be rechecked immediately before activation?</strong> Target freshness, artifact version, authority, and baseline state.</li>
-        <li><strong>What evidence supports readiness?</strong> Tests, lint, build, sanitizer, dry run, diff, panel review, readback plan.</li>
-        <li><strong>What is the rollback, containment, or stop rule?</strong> How to back out when possible, what to contain when not possible, and when to stop instead of retrying.</li>
-        <li><strong>Is authority fresh and packet-scoped?</strong> If the packet changed, ask again unless the standing authorization explicitly covers that changed packet.</li>
-    </ol>
-
-    <h2>Conclusion</h2>
-
-    <p>The safest agent workflows do not pretend that preparation and authorization are the same state.</p>
-
-    <p>They let the agent work hard in the preparation lane. Then they make the boundary visible: exact target, exact verb, evidence, boundary state, rollback limits, stop rule, and explicit authority.</p>
-
-    <p>Prepared is useful. Prepared is reviewable. Prepared is sometimes one clean step away from live.</p>
-
-    <p>Prepared is still not authorized.</p>
+    <p>Let the agent work freely on preparation. Before it activates, make it show the exact target and verb, the evidence, what it has and has not touched, rollback limits, the stop rule and whose authority it is using.</p>
 
     <div class="related-posts">
         <h3>Related Posts</h3>
         <ul>
+            <li><a href="/jingxiao-cai-blog/approval-is-not-execution-deferred-side-effects.html">Approval Is Not Execution: Deferred Side Effects</a></li>
             <li><a href="/jingxiao-cai-blog/stop-points-are-agent-operations-deliverables.html">Stop Points Are Deliverables</a></li>
             <li><a href="/jingxiao-cai-blog/executor-contract-not-production-activation.html">An Executor Contract Is Not Production Activation</a></li>
             <li><a href="/jingxiao-cai-blog/credential-boundary-production-feature-agent-ops.html">A Credential Boundary Is a Production Feature</a></li>
@@ -386,7 +363,6 @@
     <div class="author-box">
         <h3>About the Author</h3>
         <p>Jingxiao Cai works on distributed ML runtime systems and backend execution reliability, and writes about self-hosted agents, automation reliability, and the operational boundaries that keep small systems understandable.</p>
-        <p style="margin-top: 15px; font-style: italic; color: #555;">The cleanest activation is the one that starts from an honest stop point.</p>
     </div>
 
     <div class="comments-section">

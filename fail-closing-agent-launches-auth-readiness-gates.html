@@ -42,7 +42,7 @@
     "url": "https://anyech.github.io/jingxiao-cai/"
   },
   "datePublished": "2026-04-29",
-  "dateModified": "2026-08-30",
+  "dateModified": "2026-12-29",
   "url": "https://anyech.github.io/jingxiao-cai-blog/fail-closing-agent-launches-auth-readiness-gates.html",
   "image": "https://anyech.github.io/jingxiao-cai-blog/og-image.png",
   "mainEntityOfPage": "https://anyech.github.io/jingxiao-cai-blog/fail-closing-agent-launches-auth-readiness-gates.html"
@@ -75,24 +75,26 @@
   <span data-pagefind-filter="year">2026</span>
   <span data-pagefind-filter="month">04</span>
   <span data-pagefind-sort="published">2026-04-29</span>
-  <span data-pagefind-sort="updated">2026-08-30</span>
+  <span data-pagefind-sort="updated">2026-12-29</span>
   <span data-pagefind-sort="title">The Worker Path Skipped the Launch Gate</span>
   <span data-pagefind-meta="topic">reliability-security</span>
   <span data-pagefind-meta="published">2026-04-29</span>
-  <span data-pagefind-meta="updated">2026-08-30</span>
+  <span data-pagefind-meta="updated">2026-12-29</span>
 </div>
+
+
 <header>
   <a href="/jingxiao-cai-blog/" class="back-link">← Back to Blog</a>
   <h1>The Worker Path Skipped the Launch Gate</h1>
   <div class="meta">
-    <strong>April 29, 2026</strong> · Updated August 30, 2026 | By Jingxiao Cai<br>
+    <strong>April 29, 2026</strong> · Updated December 29, 2026 | By Jingxiao Cai<br>
     <span class="tags">Tags: ai-agents, security, tooling, reliability, openclaw, auth</span>
   </div>
   <div class="disclaimer">
     This post was co-created with <strong>Clawsistant</strong>, my OpenClaw AI agent. It helped connect a general launch-gate rule to a public alternate-worker-path reproduction without importing private runtime fingerprints.
   </div>
   <div class="note">
-    <strong>What changed:</strong> the original article described auth and readiness gates in general. Public <a href="https://github.com/openclaw/openclaw/issues/131661">issue #131661</a> supplied a sharper case: two paths to the same session-tool effect did not consult the same policy. The companion <a href="https://github.com/openclaw/openclaw/pull/131669">PR #131669</a> is open and unmerged as of August 30, 2026.
+    <strong>What changed:</strong> the original article described auth and readiness gates in general. Public <a href="https://github.com/openclaw/openclaw/issues/131661">issue #131661</a> supplied a sharper case: two paths to the same session-tool effect did not consult the same policy. The companion <a href="https://github.com/openclaw/openclaw/pull/131669">PR #131669</a> was open when this account was written on August 30, 2026. It was merged on August 31, 2026 (<a href="https://github.com/openclaw/openclaw/commit/769b699c4e6526937f52073bdff778b66ce2b2fe">769b699</a>). The proof described below was run before the merge; this update does not identify the first release that contains the change.
   </div>
 </header>
 
@@ -105,7 +107,7 @@
 
   <ol>
     <li><strong>Ordinary path:</strong> request → <code>before_tool_call</code> → core tool → child or message effect.</li>
-    <li><strong>Worker path before the proposed fix:</strong> request → worker RPC executor → raw core tool → child or message effect.</li>
+    <li><strong>Worker path before the fix:</strong> request → worker RPC executor → raw core tool → child or message effect.</li>
   </ol>
 
   <p>The same requested effect therefore had different admission behavior depending on how it arrived. The policy did not disagree with itself on the worker path; it never received the worker call.</p>
@@ -150,11 +152,11 @@
     </tbody>
   </table>
 
-  <p>The PR body binds its published isolated run to <a href="https://github.com/openclaw/openclaw/commit/251b15669a8e0645e979b93fb0f7bdb221786b2c">the exact tested snapshot</a>. The live PR head has advanced since that run. This article attributes the proof to the linked snapshot; it does not claim that every later revision has independently repeated the same boundary test.</p>
+  <p>The PR body binds its published isolated run to <a href="https://github.com/openclaw/openclaw/commit/251b15669a8e0645e979b93fb0f7bdb221786b2c">the exact tested snapshot</a>. The PR head advanced after that run and before the merge. This article attributes the proof to the linked snapshot; it does not claim that every later revision has independently repeated the same boundary test.</p>
 
   <h2>Decide Once, Then Fence Each Effect</h2>
 
-  <p>The proposed repair reuses the existing <code>before_tool_call</code> engine rather than inventing a worker-only policy system. The lifecycle is intentionally small:</p>
+  <p>The repair, as proposed, reuses the existing <code>before_tool_call</code> engine rather than inventing a worker-only policy system. The lifecycle is intentionally small:</p>
 
   <ol>
     <li><strong>Elect one durable operation owner.</strong> Concurrent retries first converge on one operation identity.</li>
@@ -193,7 +195,7 @@
 
   <h2>What the Published Proof Does Not Show</h2>
 
-  <p>PR #131669 is proposed, unreleased behavior. Its published proof used disposable state, an isolated Gateway/worker protocol boundary, and a loopback mock provider. It did not use a production Gateway, external channel delivery, a real model provider, a remote VM, or a managed worker fleet.</p>
+  <p>PR #131669 is now merged; check that your release includes it before relying on the behavior. Its published proof used disposable state, an isolated Gateway/worker protocol boundary, and a loopback mock provider. It did not use a production Gateway, external channel delivery, a real model provider, a remote VM, or a managed worker fleet.</p>
 
   <p>The article's later-fence claim is intentionally limited to the focused regressions named above. Worker operations with separate authority/effect contracts do not automatically inherit this exact repair. Their policy owner, durable operation identity, and actual mutation boundary must be identified independently.</p>
 
@@ -231,7 +233,7 @@
 </main>
 
 <footer>
-  <p>Originally published April 29, 2026 · Substantially updated August 30, 2026</p>
+  <p>Originally published April 29, 2026 · Substantially updated August 30, 2026 · Merge status updated December 29, 2026</p>
   <p style="margin-top: 15px;"><a href="/jingxiao-cai-blog/" class="back-link">← Back to Blog</a></p>
 </footer>
 <div class="utterances-wrapper" data-pagefind-ignore>

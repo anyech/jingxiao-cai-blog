@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" stroke-linecap="round" stroke-linejoin="round"><title>Three parallel workers queue decisions for one person.</title>
+<style>
+svg{--bg:#ecf4ff;--grid:#cbdcf4;--line:#244771;--face:#f8fbff;--a:#1558cb;--b:#00786f;--hint:#3968a4;--hot:#bd4a17}
+@media(prefers-color-scheme:dark){svg{--bg:#0c1b32;--grid:#193250;--line:#a4c8f2;--face:#132843;--a:#70acff;--b:#46e7ce;--hint:#6898cf;--hot:#ffb078}}
+</style>
+<defs><pattern id="mesh" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 16V0H16" stroke="var(--grid)" fill="none" stroke-width="1"/></pattern></defs>
+<rect width="160" height="100" fill="var(--bg)"/>
+<rect width="160" height="100" fill="url(#mesh)"/>
+<path d="M5 14V5H14M146 95H155V86" fill="none" stroke="var(--hint)" stroke-width="1.6"/>
+<g stroke-width="2.6" stroke="var(--a)" fill="none">
+<path d="M42 22H53L71 50H103M42 78H53L71 50H42M97 44L103 50L97 56"/>
+<path d="M13 14H37L43 20V30H13ZM13 42H37L43 48V58H13ZM13 70H37L43 76V86H13Z" fill="var(--face)"/>
+<path d="M20 22H29M20 50H29M20 78H29" stroke="var(--b)" stroke-width="4"/>
+<path d="M72 44V56M81 44V56M90 44V56" stroke="var(--hot)" stroke-width="4"/>
+<g stroke="var(--b)" fill="var(--face)"><circle cx="127" cy="36" r="12"/><path d="M108 75V66L118 55H136L146 66V75Z"/></g></g>
+</svg>

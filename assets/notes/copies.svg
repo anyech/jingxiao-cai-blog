@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" stroke-linecap="round" stroke-linejoin="round"><title>Two branches connect to one resource.</title>
+<style>
+svg{--bg:#ecf4ff;--grid:#cbdcf4;--line:#244771;--face:#f8fbff;--a:#1558cb;--b:#00786f;--hint:#3968a4;--hot:#bd4a17}
+@media(prefers-color-scheme:dark){svg{--bg:#0c1b32;--grid:#193250;--line:#a4c8f2;--face:#132843;--a:#70acff;--b:#46e7ce;--hint:#6898cf;--hot:#ffb078}}
+</style>
+<defs><pattern id="mesh" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 16V0H16" stroke="var(--grid)" fill="none" stroke-width="1"/></pattern></defs>
+<rect width="160" height="100" fill="var(--bg)"/>
+<rect width="160" height="100" fill="url(#mesh)"/>
+<path d="M5 14V5H14M146 95H155V86" fill="none" stroke="var(--hint)" stroke-width="1.6"/>
+<path d="M48 34L81 50 48 66M81 50h32" fill="none" stroke="var(--line)" stroke-width="2.7"/><rect x="14" y="15" width="39" height="27" rx="2" fill="var(--a)" stroke="var(--line)" stroke-width="2.0"/><rect x="14" y="58" width="39" height="27" rx="2" fill="var(--b)" stroke="var(--line)" stroke-width="2.0"/><circle cx="115" cy="50" r="22" fill="var(--hot)" stroke="var(--line)" stroke-width="2.0"/><path d="M115 39v12l9 5" fill="none" stroke="var(--line)" stroke-width="2.7"/>
+</svg>

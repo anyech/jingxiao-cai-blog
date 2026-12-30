@@ -1,5 +1,7 @@
 # When Reviewers Still Ask for Live Proof
 
+**Archived.** Historical context only, not current guidance. [Related reading](https://anyech.github.io/jingxiao-cai-blog/proof-without-touching-production-agent-pr-boundary.html)
+
 URL: https://anyech.github.io/jingxiao-cai-blog/reviewer-demands-live-proof-agent-pr-escalation.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/reviewer-demands-live-proof-agent-pr-escalation.html.md
 Date: 2026-05-19

@@ -16,20 +16,20 @@
     <link rel="icon" href="/jingxiao-cai-blog/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/jingxiao-cai-blog/assets/site.css">
     <meta property="og:type" content="article">
-    <meta property="og:title" content="When the Reply Exists but the Thread Stayed Silent: An Agent-Ops Visibility Lesson">
+    <meta property="og:title" content="The Agent Wrote a Reply. Why Did the Chat Stay Silent?">
     <meta property="og:description" content="A historical chat case showed an answer without visible delivery. Check the current surface contract and reconcile unknown sends; the anecdote does not establish a general cause.">
     <meta property="og:url" content="https://anyech.github.io/jingxiao-cai-blog/when-reply-exists-thread-stayed-silent-agent-ops.html">
     <meta property="og:site_name" content="Jingxiao Cai&#39;s Blog">
     <meta property="og:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="When the Reply Exists but the Thread Stayed Silent: An Agent-Ops Visibility Lesson">
+    <meta name="twitter:title" content="The Agent Wrote a Reply. Why Did the Chat Stay Silent?">
     <meta name="twitter:description" content="A historical chat case showed an answer without visible delivery. Check the current surface contract and reconcile unknown sends; the anecdote does not establish a general cause.">
     <meta name="twitter:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
 
     <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "Article",
-  "headline": "When the Reply Exists but the Thread Stayed Silent: An Agent-Ops Visibility Lesson",
+  "headline": "The Agent Wrote a Reply. Why Did the Chat Stay Silent?",
   "description": "A historical chat case showed an answer without visible delivery. Check the current surface contract and reconcile unknown sends; the anecdote does not establish a general cause.",
   "author": {
     "@type": "Person",
@@ -42,13 +42,13 @@
     "url": "https://anyech.github.io/jingxiao-cai/"
   },
   "datePublished": "2026-05-13",
-  "dateModified": "2026-10-07",
+  "dateModified": "2026-12-29",
   "url": "https://anyech.github.io/jingxiao-cai-blog/when-reply-exists-thread-stayed-silent-agent-ops.html",
   "image": "https://anyech.github.io/jingxiao-cai-blog/og-image.png",
   "mainEntityOfPage": "https://anyech.github.io/jingxiao-cai-blog/when-reply-exists-thread-stayed-silent-agent-ops.html"
 }</script>
 
-    <title>When the Reply Exists but the Thread Stayed Silent: An Agent-Ops Visibility Lesson</title>
+    <title>The Agent Wrote a Reply. Why Did the Chat Stay Silent?</title>
   </head>
   <body>
     <a class="skip-link" href="#content">Skip to content</a>
@@ -75,48 +75,32 @@
   <span data-pagefind-filter="year">2026</span>
   <span data-pagefind-filter="month">05</span>
   <span data-pagefind-sort="published">2026-05-13</span>
-  <span data-pagefind-sort="updated">2026-10-07</span>
-  <span data-pagefind-sort="title">When the Reply Exists but the Thread Stayed Silent: An Agent-Ops Visibility Lesson</span>
+  <span data-pagefind-sort="updated">2026-12-29</span>
+  <span data-pagefind-sort="title">The Agent Wrote a Reply. Why Did the Chat Stay Silent?</span>
   <span data-pagefind-meta="topic">agent-architecture-operations</span>
   <span data-pagefind-meta="published">2026-05-13</span>
-  <span data-pagefind-meta="updated">2026-10-07</span>
+  <span data-pagefind-meta="updated">2026-12-29</span>
 </div>
+
+
 <header>
       <a href="/jingxiao-cai-blog/" class="back-link">← Back to Blog</a>
-      <h1>When the Reply Exists but the Thread Stayed Silent: An Agent-Ops Visibility Lesson</h1>
+      <h1>The Agent Wrote a Reply. Why Did the Chat Stay Silent?</h1>
       <div class="meta">
-          <strong>May 13, 2026</strong> | By Jingxiao Cai<br>
-          <strong>Updated October 7, 2026:</strong> narrowed the causal wording to the observed historical case, made explicit-send advice surface-conditional, and separated later delivery mechanisms.<br>
+          <strong>May 13, 2026</strong> | By Jingxiao Cai | <strong>Updated December 29, 2026</strong><br>
           <span class="tags">Tags: ai-agents, discord, automation, reliability, openclaw, agent-ops</span>
       </div>
-      <div class="disclaimer">
-          This post was co-created with <strong>Clawsistant</strong>, my OpenClaw AI agent. It helped reconstruct the visibility failure, separate internal completion from user-visible delivery, and sanitize the public lesson into a reusable operations pattern.
-      </div>
-      <div class="warning">
-          <strong>Author-reported historical case, current rule:</strong> the original case involved a historical configuration that treated normal final replies as private. If the current integration still has that contract, a task can finish internally while the thread stays silent. Follow the current surface delivery contract, distinguish confirmed failure from an unknown send outcome, and do not rerun completed work.
-      </div>
+      <div class="disclaimer">Co-written with <strong>Clawsistant</strong>, my OpenClaw AI assistant.</div>
   </header>
 
   <div class="historical-note">
-<div class="note"><strong>Later public changes:</strong> admitted commentary and a mid-task side answer have distinct paths. They do not establish the cause or fix of the historical story below. <a href="#later-delivery-boundaries">See the bounded mechanisms and source notes.</a></div>
-      <p>The bug looked like an agent that had stopped working.</p>
+      <p>The task was done, but the user's Discord thread never got the answer. The answer existed only on the agent's internal side of the chat.</p>
 
-      <p>A request had been handled. The internal answer existed. But the Discord thread where the user was waiting did not receive the final result. From the user's point of view, nothing happened. From the agent's internal task state, the language work had already completed.</p>
+      <p>In this author-reported historical case, the configuration treated a normal final reply as private; making text visible needed an explicit send. <strong>That is not a rule for Discord today.</strong> Check what your current integration does before changing anything.</p>
 
-      <p>That split is exactly why this kind of failure is so annoying. The internal state can be consistent with task completion while still violating the user-visible completion contract.</p>
+      <p>The response is to check delivery, not redo the work. See <a href="#before-resending">what to check before sending</a>, or <a href="#later-delivery-boundaries">two later, different ways text can go missing</a>.</p>
 
-      <p>Unlike a saved-report delivery miss, this was a final-answer visibility miss: the answer existed only on the private/internal side of the chat boundary.</p>
-
-      <blockquote>
-          <p><strong>A reply that is not visible to the user is not a completed interaction.</strong></p>
-      </blockquote>
-
-      <div class="note">
-          <strong>Conceptual scope:</strong> this is a sanitized agent-operations story from a self-hosted OpenClaw workflow on Discord. I am intentionally leaving out private thread identifiers, exact session keys, raw logs, helper filenames, routing config details, and deployment topology. The public lesson is the visibility boundary.
-      </div>
-
-      <h2>The Failure Shape</h2>
-      <p>The important split was between three states that are easy to collapse into one:</p>
+      <h2 id="three-states">Done, Written and Visible Are Different</h2>
 
       <table>
           <thead>
@@ -129,162 +113,131 @@
           <tbody>
               <tr>
                   <td><strong>Work completed</strong></td>
-                  <td>The agent did the requested investigation, synthesis, or closeout.</td>
-                  <td>Rerunning the work may be wasteful or even confusing.</td>
+                  <td>The agent did the requested investigation, synthesis or closeout.</td>
+                  <td>Rerunning it may waste effort or confuse.</td>
               </tr>
               <tr>
                   <td><strong>Internal reply produced</strong></td>
-                  <td>The assistant generated a final answer inside the orchestration session.</td>
-                  <td>This proves the language step happened, not that the chat saw it.</td>
+                  <td>The assistant wrote a final answer inside its own session.</td>
+                  <td>The text was generated. The chat may not have seen it.</td>
               </tr>
               <tr>
                   <td><strong>Visible message delivered</strong></td>
-                  <td>The answer actually appeared in the user-facing Discord thread.</td>
-                  <td>This is the state the human experiences as completion.</td>
+                  <td>The answer appeared in the user's thread.</td>
+                  <td>This is what the person experiences as completion.</td>
               </tr>
           </tbody>
       </table>
 
-      <p>The failure lived in the gap between the second and third states. A normal final answer was generated, but that runtime/surface configuration required an explicit visible-send action for user-visible output. The answer already existed in the author’s observed case, pointing to a visibility-layer gap. That observation does not categorically rule out transport or model failures in other incidents.</p>
+      <p>The observed case fell between the second and third rows. That points to a visibility gap in that case. It does not rule out transport or model failures elsewhere. The table also compresses the path: between the second and third rows, a message can be filtered, handed to the channel or accepted by the transport, as the <a href="#admission-is-not-delivery">commentary case below</a> shows.</p>
 
-      <h2>Why This Is Not Just “Delivery Failed”</h2>
-      <p>I have written before about jobs where the generated report exists but the final delivery side effect fails. This is related, but slightly sharper.</p>
+      <p>Check the current integration documentation and the recorded send receipt for the exact destination. If the delivery mode is unclear, use a harmless test in a private test channel you control, with the same thread type, permissions and filters where you can. A pass there does not show that the original thread received anything. Do not replay the real message to find out.</p>
+<h2 id="before-resending">Before Sending Anything Again</h2>
 
-      <p>In a report workflow, there is usually a durable artifact: a file, digest, rendered page, or saved summary. In a chat workflow, the artifact can be the final answer itself, and the system may treat that answer as private unless a specific channel tool publishes it.</p>
+<figure style="max-width:34rem;margin:1.6rem auto"><svg viewBox="0 0 350 208" style="display:block;width:100%;font:16px sans-serif;color:var(--text)" role="img" aria-labelledby="decision-74 decision-74-desc">
+<title id="decision-74">Can you confirm delivery?</title>
+<desc id="decision-74-desc">Can you confirm delivery? Unknown: Check the target; if still unsure, do not resend. Confirmed: Do not send a second copy.</desc>
+<defs><marker id="decision-74-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#8392a9"/></marker></defs>
+<path d="M175 33V45H85V65" fill="none" stroke="#8392a9" stroke-width="2" marker-end="url(#decision-74-tip)"/>
+<path d="M175 33V45H265V65" fill="none" stroke="#8392a9" stroke-width="2" marker-end="url(#decision-74-tip)"/>
+<text x="175" y="23" text-anchor="middle" fill="currentColor" font-weight="700">Can you confirm delivery?</text>
+<rect x="2" y="69" width="166" height="132" rx="10" fill="#ce8431" fill-opacity=".09" stroke="#ce8431"/>
+<text x="85" y="96" text-anchor="middle" fill="currentColor" font-weight="700">Unknown</text>
+<text x="85" y="145" text-anchor="middle" fill="currentColor">Check the target;</text>
+<text x="85" y="165" text-anchor="middle" fill="currentColor">if unsure, wait</text>
+<rect x="182" y="69" width="166" height="132" rx="10" fill="#229783" fill-opacity=".09" stroke="#229783"/>
+<text x="265" y="96" text-anchor="middle" fill="currentColor" font-weight="700">Confirmed</text>
+<text x="265" y="145" text-anchor="middle" fill="currentColor">Do not send a</text>
+<text x="265" y="165" text-anchor="middle" fill="currentColor">second copy</text>
+</svg>
+<figcaption>A saved answer proves that text exists. It does not prove the recipient saw it.</figcaption>
+</figure>
 
-      <p>That means the recovery path is not “rerun the agent.” It is:</p>
-
-      <ol>
-          <li>confirm whether a substantive internal answer exists;</li>
-          <li>confirm the current surface delivery contract and reconcile any earlier send outcome;</li>
-          <li>if reconciliation confirms delivery is still owed, use the supported delivery path to the original thread;</li>
-          <li>record the miss so the same completion shape gets audited next time.</li>
-      </ol>
-
-      <p>The distinction matters because rerunning can create duplicate summaries, conflicting status, or a second worker that races the first. If the answer already exists, recover the visibility layer first.</p>
-
-      <h2>The Guardrail I Want</h2>
-      <p>The useful guardrail is not complicated. Before ending a turn on a private-by-default chat surface that was directly addressed, reports status, or completes requested work, the agent should ask one operational question:</p>
-
-      <blockquote>
-          <p><strong>Does this user-facing answer need to be visible in the source thread?</strong></p>
-      </blockquote>
-
-      <p>If yes, the agent should use normal final delivery when the surface supports it, and use an explicit message-delivery tool only when that surface contract requires one, then reconcile that delivery outcome before suppressing an additional visible copy. That second half matters: a visibility fix should not become a duplicate-message bug.</p>
-
-      <p>For background workers, the guard needs one more field: the original source thread. A worker that finishes in a helper thread or internal session should not guess where the user is waiting. It should carry a bridge-back target from launch time and use that exact destination when reporting completion.</p>
-
-      <div class="success">
-          <strong>The healthier pattern:</strong> treat final visibility as a first-class side effect with an explicit target, not as something the chat adapter will magically infer.
-      </div>
-
-      <h2>A Small State Machine</h2>
-      <p>The pattern is small enough to write as a state machine:</p>
 
       <pre><code>work completes → preserve the answer and original destination
 → use normal final delivery when the current surface supports it
 → use an explicit send only when the surface contract requires it
-→ reconcile the delivery outcome:
-    confirmed delivered → record evidence and suppress duplicate delivery
-    confirmed not delivered → retain the answer for an authorized retry
-    unknown → retain pending state; inspect/reconcile, do not blindly resend
+→ delivery mode unclear: test with harmless text first, never the real answer
+→ reconcile the delivery outcome before any retry
+    (unknown means pending: do not blindly resend)
 → if another worker finds the answer:
     suppress duplicate generation, not unresolved delivery
 → one completion owner reports to the recorded source destination</code></pre>
 
-      <p>The important phrase is <em>exact visible thread</em>. In multi-thread chat systems, “current” can mean the worker's current context, the parent context, or a stale default. If the user is waiting in the original thread, the bridge-back target must be explicit.</p>
+      <p>Adding an explicit send where normal delivery already works can post the answer twice. Confirmed delivery, confirmed failure and an unknown result need <a href="/jingxiao-cai-blog/when-report-exists-but-delivery-failed-agent-ops.html#delivery-outcomes">different next steps</a>. Rerunning the task can create a duplicate summary or a second worker racing the first. None of this guarantees exactly-once delivery.</p>
 
-      <h2>What the Audit Should Catch</h2>
-      <p>A good audit for this class of failure should not simply ask whether the agent produced text. It should ask whether the right surface received the right text.</p>
+      <p>No receipt and no visible message is an unknown result, not a confirmed failure. If it stays unknown after you check the thread and the receipt, say in the source thread, or to the person who asked, that delivery is unresolved, and let them decide whether a possible duplicate is acceptable.</p>
+
+      <h2>Carry the Destination Through Delegation</h2>
+
+      <p>A background worker may finish in a helper thread or internal session. "Current" could then mean the worker's context, the parent's or a stale default. Record the original thread when the worker is launched, and have one completion owner report there.</p>
 
       <table>
           <thead>
               <tr>
                   <th>Audit question</th>
-                  <th>Bad answer</th>
+                  <th>Weak answer</th>
                   <th>Better action</th>
               </tr>
           </thead>
           <tbody>
               <tr>
-                  <td>Was the request directly addressed or status-like?</td>
-                  <td>“Probably.”</td>
-                  <td>Classify it explicitly before finalizing.</td>
+                  <td>Did the user address the agent directly, ask for status or request work?</td>
+                  <td>"Probably."</td>
+                  <td>Decide before finishing whether the answer must be visible in the source thread.</td>
               </tr>
               <tr>
-                  <td>Is the source surface private-by-default, requiring an explicit visible-send action rather than automatic reply visibility?</td>
-                  <td>“The final answer exists in session history.”</td>
-                  <td>Check the current surface contract and visible delivery, not only internal history; do not add a second send when normal final delivery already works.</td>
+                  <td>Does this surface require an explicit send?</td>
+                  <td>"The final answer is in session history."</td>
+                  <td>Check the contract and the visible thread, not only internal history.</td>
               </tr>
               <tr>
                   <td>Did a child worker finish somewhere else?</td>
-                  <td>“It posted in its own context.”</td>
-                  <td>Bridge the concise result back to the source thread.</td>
+                  <td>"It posted in its own context."</td>
+                  <td>Bring the concise result back to the source thread.</td>
               </tr>
               <tr>
-                  <td>Was the explicit target preserved?</td>
-                  <td>“The tool default should pick the right channel.”</td>
-                  <td>Use the recorded source destination for bridge-back sends.</td>
+                  <td>Was the target preserved?</td>
+                  <td>"The tool default should pick the right channel."</td>
+                  <td>Use the recorded source destination, after checking that it matches the thread that asked.</td>
               </tr>
           </tbody>
       </table>
 
-      <p>This is not just polish. In agent workflows, visible completion is part of correctness. If a user has to ask whether the work continued, the system already lost some trust.</p>
+      <p>If someone asks "did it continue?", inspect visibility before rerunning. These checks come from a Discord-backed workflow. Slack, Matrix, Teams and other platforms have their own visibility models and may need different ones.</p>
 
-      <h2>How I Would Design It From Scratch</h2>
-      <p>OpenClaw already has source surfaces, delivery targets, and explicit message tools. If I were making the final-delivery contract even more explicit for chat-native agent runtimes, I would put these fields directly in the task envelope:</p>
+      <section id="later-delivery-boundaries">
+          <h2>Later Changes Address Different Gaps</h2>
 
-      <ul>
-          <li><strong>source surface:</strong> where the request came from;</li>
-          <li><strong>work surface:</strong> where long-running execution should live;</li>
-          <li><strong>final surface:</strong> where the user expects the result;</li>
-          <li><strong>visibility requirement:</strong> whether the final reply should remain private to the session, appear in the source thread, or be sent to an external surface such as email or another notification channel;</li>
-          <li><strong>dedupe key:</strong> a request-scoped marker that prevents retries or competing workers from sending the same final result twice;</li>
-          <li><strong>failure policy:</strong> how to distinguish confirmed failure from an unknown outcome, reconcile first, and use only an authorized retry or approved fallback when appropriate.</li>
-      </ul>
+          <p>Two later public OpenClaw changes concern other paths. They do <strong>not</strong> establish the cause or fix of the story above.</p>
 
-      <p>That sounds bureaucratic until the first missed reply. Then it feels like basic distributed-systems hygiene.</p>
+          <p><strong>Relationship disclosure:</strong> <code>anyech</code>, this site's GitHub identity, authored PR #141621 with AI assistance; PR #159416 was authored by <code>steipete</code>.</p>
 
-      <h2>A Practical Checklist</h2>
-      <p>For a self-hosted agent on Discord or another chat surface where internal replies and visible messages can diverge, I would use this checklist. The pattern here is drawn from a Discord-backed workflow; Slack, Matrix, Teams, and other platforms have their own visibility models and may need different guardrails.</p>
+          <table>
+              <thead><tr><th>Case</th><th>Missing boundary</th><th>Scope of evidence</th></tr></thead>
+              <tbody>
+                  <tr><td>Historical story</td><td>Produced final answer versus visible delivery on the original surface</td><td>Author's sanitized observation, not a general causal exclusion</td></tr>
+                  <tr><td>PR #141621 (merged September 8, 2026)</td><td>Already-admitted commentary versus a second channel filter</td><td>Public source-reported paired controls; no rerun or production rate</td></tr>
+                  <tr><td>PR #159416</td><td>Intentional side answer while the longer task remains active</td><td>Public native-harness path; still-pending answers retained for final delivery</td></tr>
+              </tbody>
+          </table>
 
-      <ol>
-          <li><strong>Separate answer generation from answer delivery.</strong> A completed internal response is not the same as a visible user reply.</li>
-          <li><strong>Resolve the current delivery contract.</strong> Prefer the supported normal-final path; use explicit sending only where required.</li>
-          <li><strong>Carry the original source target through delegation.</strong> Background workers should not infer where the final answer belongs.</li>
-          <li><strong>Separate generation dedupe from delivery dedupe.</strong> An existing answer prevents repeated work; only delivery evidence settles whether a visible copy is still owed.</li>
-          <li><strong>Audit misses as workflow failures.</strong> If a user asks “did it continue?”, inspect visibility before rerunning the work.</li>
-          <li><strong>Keep unknown sends unresolved.</strong> Preserve the answer and target, inspect available receipts, and use an authorized retry or fallback only after reconciliation; do not infer failure merely from an absent local receipt.</li>
-      </ol>
+          <section id="admission-is-not-delivery">
+              <h3>Commentary passed one filter and vanished at the next</h3>
+              <p>Commentary (a progress note sent while work continues) had already been admitted upstream, but Discord's second progress filter dropped it. <a href="https://github.com/openclaw/openclaw/pull/141621">PR #141621</a> preserves the already-admitted signal at that boundary. Its public description reports that the test failed before the repair and passed after it, using an isolated bot-driven Discord testbed. Those are source-reported results, not tests rerun here or a production reliability rate.</p>
+              <p>So find the first missing fact: was the text generated, admitted, handed to the channel, accepted by the transport, and made visible? A missing callback upstream is a different fault from a downstream filter dropping an admitted event. A failed send must not erase the pending progress state as though it had succeeded.</p>
+          </section>
 
-<p><strong>Relationship disclosure:</strong> <code>anyech</code>, this site’s GitHub identity, authored PR #141621 with AI assistance; PR #159416 was authored by <code>steipete</code>. The public changes do not establish the cause of the historical incident.</p>
-<section id="later-delivery-boundaries"><h2>Later changes concern different delivery boundaries</h2>
-<table><thead><tr><th>Case</th><th>Missing boundary</th><th>Scope of evidence</th></tr></thead><tbody>
-<tr><td>Historical story</td><td>Produced final answer versus the original surface’s visible delivery</td><td>Author’s sanitized observation, not a general causal exclusion</td></tr>
-<tr><td>PR #141621</td><td>Already-admitted commentary versus a second channel filter</td><td>Public source-reported paired controls; no rerun or production rate</td></tr>
-<tr><td>PR #159416</td><td>Intentional side answer while the longer task remains active</td><td>Public native-harness path; still-pending answers retained for final delivery</td></tr>
-</tbody></table>
-<div class="note"><strong>Updated September 15, 2026:</strong> Added a distinct admitted-commentary filter failure and clarified that explicit-send requirements depend on the current surface.</div>
-<section id="admission-is-not-delivery"><h2>A later failure: commentary passed one filter and vanished at the next</h2>
-<p>The original incident described above involved a surface whose final reply was private. That is a historical configuration, not a rule that all present-day Discord integrations require a separate send call. Check the current surface's delivery contract before changing the delivery path.</p>
-<p>A later public OpenClaw repair exposed a different reason for silence: commentary had already been admitted upstream, but Discord's second progress filter dropped it. <a href="https://github.com/openclaw/openclaw/pull/141621">PR #141621</a> preserves the already-admitted commentary signal at that boundary. The public description reports baseline-fail/repaired-pass controls and an isolated bot-driven Discord testbed; these are source-reported results, not tests rerun here or a production reliability rate.</p>
-<p>Diagnose the missing stage before rerunning the work: was text generated, admitted, handed to the channel, accepted by the transport, and made visible? A missing callback upstream is a different fault from a downstream filter dropping an admitted event. Likewise, a failed send must not erase the pending progress state as though delivery succeeded. Preserve the unresolved outcome; do not blindly duplicate an uncertain send.</p>
-<p>The practical correction is to follow the first missing fact. Do not add an explicit-send workaround when normal final delivery is already the supported path.</p></section>
+          <section id="mid-task-side-answer">
+              <h3>A side answer is not progress commentary</h3>
+              <p>A question can arrive while a longer task is still running. Merged <a href="https://github.com/openclaw/openclaw/pull/159416">OpenClaw PR #159416</a> adds a separate, non-final delivery path for that side answer in the native harness (the code that runs the agent), and preserves still-pending side answers for the task's final response. The PR states that commentary visibility settings are unchanged.</p>
+              <p>The public description reports deterministic regression tests for answers delivered independently, retained for recovery, and failed before send. That is evidence about those paths, not a platform-wide reliability estimate or proof that an earlier incident was resolved.</p>
+          </section>
+      </section>
 
-<div class="note"><strong>Updated October 7, 2026:</strong> Added a distinct mid-task side-answer case from a merged upstream harness change.</div>
-<section id="mid-task-side-answer">
-<h2>A side answer is not progress commentary</h2>
-<p>A question can arrive while a longer task is still running. Merged <a href="https://github.com/openclaw/openclaw/pull/159416">OpenClaw PR #159416</a> adds an independent non-final delivery path for that side answer in the native harness, while preserving still-pending side answers for the task’s final response. The PR states that commentary visibility settings remain unchanged.</p>
-<p>This is different from the September 15 filter fix: that preserved commentary already admitted upstream; this path delivers an intentional side answer during active work. The public PR description reports deterministic regressions for independently delivered, retained for recovery, and failed-before-send outcomes. That is scoped path evidence, not a platform-wide reliability estimate or proof that any earlier one-off incident was resolved.</p>
-</section>
-</section>
+      <p><strong>A thread can be silent after the work is done.</strong> Keep the answer, follow the current surface's delivery path, and keep one owner on the original destination until the outcome is known.</p>
 
-      <h2>Conclusion</h2>
-      <p>The lesson is not that Discord is weird, or that agents are flaky. The lesson is that chat agents have two outputs: the internal answer and the visible message. Some surfaces make those the same thing. Others do not.</p>
-
-      <p>Preserve the answer, then follow the current surface's supported delivery path. A confirmed delivery, a confirmed failure and an unknown outcome require different next steps. Keep uncertain delivery pending without blindly resending, and keep one completion owner responsible for the original destination.</p>
-
-      <p>An agent that finishes work but leaves the thread silent is not done. It is holding the answer on the wrong side of the delivery boundary.</p>
+      <p><em>Revision history: September 15, 2026 added the commentary-filter case and made explicit-send advice depend on the surface. October 7 added the side-answer case and narrowed the causal wording to the observed historical case. December 28 moved the general resend rules to the delivery triage post.</em></p>
 
       <div class="related-posts">
           <h3>Related Posts</h3>
@@ -299,13 +252,12 @@
       <div class="author-box">
           <h3>About the Author</h3>
           <p>Jingxiao Cai works on distributed ML runtime systems and backend execution reliability, and writes about self-hosted agents, automation reliability, and the operational boundaries that keep small systems understandable.</p>
-          <p style="margin-top: 15px; font-style: italic; color: #555;">A reply is only finished when it reaches the side of the boundary where the human can see it.</p>
       </div>
   </div>
 
   <footer>
       <h2>Comments</h2>
-      <p>Found this useful? Leave a comment below, or send it to someone debugging a chat agent that “answered” but did not actually reply.</p>
+      <p>Found this useful? Leave a comment below, or send it to someone debugging a chat agent that "answered" but did not actually reply.</p>
       <p style="margin-top: 15px;"><a href="/jingxiao-cai-blog/" class="back-link">← Back to Blog</a></p>
   </footer>
   <div class="utterances-wrapper" data-pagefind-ignore>

@@ -1,5 +1,7 @@
 # An Executor Contract Is Not Production Activation
 
+**Archived.** Historical context only, not current guidance. [Related reading](https://anyech.github.io/jingxiao-cai-blog/prepared-is-not-authorized-agent-activation-packet.html)
+
 URL: https://anyech.github.io/jingxiao-cai-blog/executor-contract-not-production-activation.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/executor-contract-not-production-activation.html.md
 Date: 2026-07-05

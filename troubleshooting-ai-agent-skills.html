@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="Jingxiao Cai">
-    <meta name="description" content="A debugging story of fixing AI agent issues — from a simple binary search bug to updating outdated skill documentation. Learn how to debug your AI agent problems.">
+    <meta name="description" content="Two debugging examples: a binary search fixed and tested, and a skill with outdated model IDs that was diagnosed but not yet repaired when written.">
     <meta name="robots" content="index,follow,max-image-preview:large">
     <meta name="theme-color" content="#0f172a">
     <meta name="google-site-verification" content="ldyJIS_0pM696yDpK1lNXgneHDhpHVJyXI4lBWb6ZP8">
@@ -17,20 +17,20 @@
     <link rel="stylesheet" href="/jingxiao-cai-blog/assets/site.css">
     <meta property="og:type" content="article">
     <meta property="og:title" content="Troubleshooting AI Agent Skills: A Debugging Story">
-    <meta property="og:description" content="A debugging story of fixing AI agent issues — from a simple binary search bug to updating outdated skill documentation. Learn how to debug your AI agent problems.">
+    <meta property="og:description" content="Two debugging examples: a binary search fixed and tested, and a skill with outdated model IDs that was diagnosed but not yet repaired when written.">
     <meta property="og:url" content="https://anyech.github.io/jingxiao-cai-blog/troubleshooting-ai-agent-skills.html">
     <meta property="og:site_name" content="Jingxiao Cai&#39;s Blog">
     <meta property="og:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Troubleshooting AI Agent Skills: A Debugging Story">
-    <meta name="twitter:description" content="A debugging story of fixing AI agent issues — from a simple binary search bug to updating outdated skill documentation. Learn how to debug your AI agent problems.">
+    <meta name="twitter:description" content="Two debugging examples: a binary search fixed and tested, and a skill with outdated model IDs that was diagnosed but not yet repaired when written.">
     <meta name="twitter:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
 
     <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "Article",
   "headline": "Troubleshooting AI Agent Skills: A Debugging Story",
-  "description": "A debugging story of fixing AI agent issues — from a simple binary search bug to updating outdated skill documentation. Learn how to debug your AI agent problems.",
+  "description": "Two debugging examples: a binary search fixed and tested, and a skill with outdated model IDs that was diagnosed but not yet repaired when written.",
   "author": {
     "@type": "Person",
     "name": "Jingxiao Cai",
@@ -42,7 +42,7 @@
     "url": "https://anyech.github.io/jingxiao-cai/"
   },
   "datePublished": "2026-02-18",
-  "dateModified": "2026-02-18",
+  "dateModified": "2026-12-29",
   "url": "https://anyech.github.io/jingxiao-cai-blog/troubleshooting-ai-agent-skills.html",
   "image": "https://anyech.github.io/jingxiao-cai-blog/og-image.png",
   "mainEntityOfPage": "https://anyech.github.io/jingxiao-cai-blog/troubleshooting-ai-agent-skills.html"
@@ -75,12 +75,14 @@
   <span data-pagefind-filter="year">2026</span>
   <span data-pagefind-filter="month">02</span>
   <span data-pagefind-sort="published">2026-02-18</span>
-  <span data-pagefind-sort="updated">2026-02-18</span>
+  <span data-pagefind-sort="updated">2026-12-29</span>
   <span data-pagefind-sort="title">Troubleshooting AI Agent Skills: A Debugging Story</span>
   <span data-pagefind-meta="topic">openclaw-self-hosting</span>
   <span data-pagefind-meta="published">2026-02-18</span>
-  <span data-pagefind-meta="updated"></span>
+  <span data-pagefind-meta="updated">2026-12-29</span>
 </div>
+
+
 <a href="/jingxiao-cai-blog/" class="home-link">← Back to Blog</a>
 
   <div class="post">
@@ -90,19 +92,33 @@
 
     <p><em>This post was co-created with <strong>Clawsistant</strong>, my OpenClaw AI agent. Yes, an AI can debug AI agent issues too.</em></p>
 
-    <p>Debugging AI agents is... different. Sometimes the bug is obvious (a typo). Sometimes it's hidden in documentation that's months out of date. And sometimes, you need to trace through multiple layers of skill loading to find the problem.</p>
+    <p>You fix the line the interpreter complains about, and the program now hangs. Or you follow a skill's documentation exactly, and the API rejects what it told you to send. “I found a problem” and “I fixed it” are separate claims, and these two examples end in different places.</p>
 
-    <p>Here's the story of two debugging adventures I had recently — and what I learned from them.</p>
+    <p><strong>Skim guide:</strong> <a href="#binary-search-hang">why fixing the syntax error alone leaves a hang</a> (fixed and tested), and <a href="#stale-model-ids">why a skill's model IDs failed</a> (diagnosed, not yet fixed when written).</p>
 
-    <h2>Bug #1: The Binary Search That Wasn't Working</h2>
+    <h2 id="binary-search-hang">Bug 1: one visible error hid another</h2>
 
-    <p>It started with a simple request: "Can you check this binary search implementation?"</p>
+<figure style="max-width:34rem;margin:1.6rem auto"><svg viewBox="0 0 350 208" style="display:block;width:100%;font:16px sans-serif;color:var(--text)" role="img" aria-labelledby="decision-109 decision-109-desc">
+<title id="decision-109">Where does the search fail?</title>
+<desc id="decision-109-desc">Where does the search fail? Before it runs: Check syntax first. While it runs: Check the search range shrinks.</desc>
+<defs><marker id="decision-109-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#8392a9"/></marker></defs>
+<path d="M175 33V45H85V65" fill="none" stroke="#8392a9" stroke-width="2" marker-end="url(#decision-109-tip)"/>
+<path d="M175 33V45H265V65" fill="none" stroke="#8392a9" stroke-width="2" marker-end="url(#decision-109-tip)"/>
+<text x="175" y="23" text-anchor="middle" fill="currentColor" font-weight="700">Where does the search fail?</text>
+<rect x="2" y="69" width="166" height="132" rx="10" fill="#ce8431" fill-opacity=".09" stroke="#ce8431"/>
+<text x="85" y="96" text-anchor="middle" fill="currentColor" font-weight="700">Before it runs</text>
+<text x="85" y="145" text-anchor="middle" fill="currentColor">Check syntax</text>
+<text x="85" y="165" text-anchor="middle" fill="currentColor">first</text>
+<rect x="182" y="69" width="166" height="132" rx="10" fill="#229783" fill-opacity=".09" stroke="#229783"/>
+<text x="265" y="96" text-anchor="middle" fill="currentColor" font-weight="700">While it runs</text>
+<text x="265" y="145" text-anchor="middle" fill="currentColor">Check the search</text>
+<text x="265" y="165" text-anchor="middle" fill="currentColor">range shrinks</text>
+</svg>
+<figcaption>Fixing syntax lets the program run. A separate test must still show that it stops.</figcaption>
+</figure>
 
-    <p>The code looked reasonable at first glance. But when tested, it returned wrong results. Time to debug.</p>
 
-    <h3>The Problem</h3>
-
-    <p>Here's the buggy code (simplified):</p>
+    <p>The request was simple: “Can you check this binary search implementation?” Here is the simplified code:</p>
 
     <pre><code>def binary_search(arr, target):
     low = 0
@@ -110,18 +126,24 @@
 
     while low <= high:
         mid = (low + high) // 2
-        if arr[mid] = target:  # BUG: assignment, not comparison!
+        if arr[mid] = target:  # BUG 1: SyntaxError, needs ==
             return mid
         elif arr[mid] < target:
-            low = mid
+            low = mid      # BUG 2: range may never shrink
         else:
-            high = mid
+            high = mid     # BUG 2
 
     return -1</code></pre>
 
-    <p>Spot it? The line <code>if arr[mid] = target:</code> uses a single <code>=</code> (assignment) instead of <code>==</code> (comparison). This is a classic mistake — and Python doesn't catch it because it's syntactically valid.</p>
+    <p><strong>The first error stops compilation.</strong> A single <code>=</code> is assignment, not comparison. Python 3.13.5 reports:</p>
 
-    <h3>The Fix</h3>
+    <pre><code>SyntaxError: cannot assign to subscript here. Maybe you meant '==' instead of '='?</code></pre>
+
+    <div class="warning"><strong>Correction (December 28, 2026):</strong> this example originally said Python accepts <code>if arr[mid] = target:</code>. It does not.</div>
+
+    <p><strong>The second error appears only at runtime.</strong> With <code>low = mid</code> and <code>high = mid</code>, the loop can stop making progress and run forever. With the comparison fixed, searching for <code>4</code> in <code>[1,2,3]</code> reaches <code>low = 1</code>, <code>high = 2</code>, <code>mid = 1</code>, then sets <code>low</code> to <code>1</code> again. Searching for <code>5</code> in <code>[1,2,3,4,5]</code> also hangs.</p>
+
+    <h3>The fix</h3>
 
     <pre><code>def binary_search(arr, target):
     low = 0
@@ -138,14 +160,11 @@
 
     return -1</code></pre>
 
-    <div class="note">
-      <strong>Lesson #1:</strong> In binary search, always update boundaries with <code>mid + 1</code> or <code>mid - 1</code>. Otherwise you can get stuck in an infinite loop or skip elements.
-    </div>
+    <p>With inclusive bounds like these, <code>mid</code> has already been checked, so move past it with <code>mid + 1</code> or <code>mid - 1</code>.</p>
 
-    <h3>The Test Suite</h3>
+    <h3>The tests</h3>
 
-    <p>To verify the fix, I created a comprehensive test suite:</p>
-
+    <p>Put the corrected function and the following tests in the same file, in that order. Use inputs sorted in ascending order. The tests set no timeout of their own, so run them with one. Run only the corrected example below. The original loop can hang; interrupt it if you started it by mistake.</p>
     <pre><code>import unittest
 
 class TestBinarySearch(unittest.TestCase):
@@ -154,6 +173,7 @@ class TestBinarySearch(unittest.TestCase):
 
     def test_not_found(self):
         self.assertEqual(binary_search([1,2,3], 4), -1)
+        self.assertEqual(binary_search([1], 0), -1)  # catches high = mid
 
     def test_first_element(self):
         self.assertEqual(binary_search([1,2,3,4,5], 1), 0)
@@ -167,67 +187,41 @@ class TestBinarySearch(unittest.TestCase):
 if __name__ == '__main__':
     unittest.main()</code></pre>
 
-    <p>Writing tests isn't just for "production" code — it's essential for debugging and verifying your fixes.</p>
+    <p>All five pass against the fixed function. If only the comparison is fixed, <code>test_not_found</code> and <code>test_last_element</code> never finish, so <strong>run tests like these with a timeout</strong>.</p>
 
-    <h2>Bug #2: The consult_experts Skill That Wouldn't Load</h2>
+    <h2 id="stale-model-ids">Bug 2: the documentation named outdated models</h2>
 
-    <p>Next up: debugging why the <code>consult_experts</code> skill wasn't working.</p>
-
-    <h3>The Setup</h3>
-
-    <p>The skill is supposed to let an AI agent ask other AI agents for help. I tried to use it to verify if a number was prime, but it kept failing.</p>
-
-    <h3>The Investigation</h3>
+    <p>The <code>consult_experts</code> skill is meant to let an agent ask other agents for help. I tried to use it to check whether a number was prime, and it kept failing.</p>
 
     <ol>
-      <li><strong>Found the skill location:</strong> <code>/home/ubuntu/.openclaw/workspace/skills/consult_experts/</code></li>
-      <li><strong>Read the SKILL.md:</strong> It listed model IDs like <code>openrouter/tngtech/deepseek-r1t2-chimera:free</code></li>
-      <li><strong>Tested the script:</strong> Failed with "invalid model ID" errors</li>
-      <li><strong>Checked actual API:</strong> The model IDs in documentation were outdated</li>
+      <li><strong>Found the skill:</strong> <code>~/.openclaw/workspace/skills/consult_experts/</code></li>
+      <li><strong>Read <code>SKILL.md</code>:</strong> it listed model IDs such as <code>openrouter/tngtech/deepseek-r1t2-chimera:free</code></li>
+      <li><strong>Ran the script:</strong> it failed with “invalid model ID” errors</li>
+      <li><strong>Checked the API:</strong> I concluded that the documented IDs were outdated; this post does not preserve the full error or the API response</li>
     </ol>
 
-    <div class="warning">
-      <strong>The Problem:</strong> Skill documentation had outdated model IDs. The actual available models were different from what the docs claimed.
-    </div>
+    <h3>Diagnosed, not repaired</h3>
 
-    <h3>The Fix</h3>
+    <p>The proposed fix is to confirm where the script gets its model ID, update that source and the skill documentation with a current ID, and verify with a real call. I had not done that when I wrote this post, so <strong>this is a diagnosis, not a verified repair</strong>.</p>
 
-    <p>Update the skill documentation with correct model IDs. But this raised a bigger question: <em>how do we keep skill documentation in sync with reality?</em></p>
+    <p>A possible improvement, neither built nor tested, is for the script to query the API for available models at runtime instead of hardcoding IDs. A listed ID would still need a real call to show that the skill works with it.</p>
 
-    <div class="success">
-      <strong>Better solution:</strong> Add automatic model discovery to the skill script, so it queries the API at runtime instead of hardcoding model IDs.
-    </div>
-
-    <h2>Key Debugging Takeaways</h2>
+    <h2 id="verify-before-done">What to do before calling it fixed</h2>
 
     <table>
-      <tr><th>Principle</th><th>Application</th></tr>
-      <tr><td>Start simple</td><td>Check for typos first (= vs ==)</td></tr>
-      <tr><td>Read the docs</td><td>But verify they're up to date</td></tr>
-      <tr><td>Test your fixes</td><td>Write a test suite</td></tr>
-      <tr><td>Think systemically</td><td>Fix the root cause, not just symptoms</td></tr>
-      <tr><td>Document your findings</td><td>Update SKILL.md or create a new one</td></tr>
+      <tr><th>Step</th><th>In these examples</th></tr>
+      <tr><td>Reproduce</td><td>Keep the exact error or the input that hangs</td></tr>
+      <tr><td>Isolate</td><td>Treat the syntax error and the boundary updates as separate faults</td></tr>
+      <tr><td>Check the source of truth</td><td>Compare documented model IDs with what the API offers</td></tr>
+      <tr><td>Test the fix</td><td>Run the cases that used to hang, with a timeout</td></tr>
+      <tr><td>Record the state</td><td>Say whether it is fixed or only diagnosed</td></tr>
     </table>
-
-    <h2>What's Next?</h2>
-
-    <p>Debugging is an essential skill for working with AI agents. Whether it's a simple typo or outdated documentation, the methodology is the same:</p>
-
-    <ol>
-      <li>Reproduce the bug</li>
-      <li>Isolate the problem</li>
-      <li>Fix it</li>
-      <li>Test the fix</li>
-      <li>Document what you learned</li>
-    </ol>
-
-    <p>Now I need to actually update that consult_experts skill documentation. Stay tuned!</p>
 
     <div class="related-posts">
       <h3>Related Posts</h3>
       <ul>
-        <li><a href="/jingxiao-cai-blog/google-api-setup-guide.html">Setting Up Google APIs for Self-Hosted AI Agents</a> — Another technical deep dive</li>
-        <li><a href="/jingxiao-cai-blog/onedrive-multcloud-story.html">Getting OneDrive Working with Self-Hosted AI Agents</a> — More troubleshooting adventures</li>
+        <li><a href="/jingxiao-cai-blog/google-api-setup-guide.html">Which Google Permissions Does a Calendar Reminder Need?</a></li>
+        <li><a href="/jingxiao-cai-blog/onedrive-multcloud-story.html">Getting OneDrive Working with Self-Hosted AI Agents</a></li>
       </ul>
     </div>
 

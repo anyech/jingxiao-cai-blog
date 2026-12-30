@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" stroke-linecap="round" stroke-linejoin="round"><title>A lock protects the access boundary.</title>
+<style>
+svg{--bg:#ecf4ff;--grid:#cbdcf4;--line:#244771;--face:#f8fbff;--a:#1558cb;--b:#00786f;--hint:#3968a4;--hot:#bd4a17}
+@media(prefers-color-scheme:dark){svg{--bg:#0c1b32;--grid:#193250;--line:#a4c8f2;--face:#132843;--a:#70acff;--b:#46e7ce;--hint:#6898cf;--hot:#ffb078}}
+</style>
+<defs><pattern id="mesh" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 16V0H16" stroke="var(--grid)" fill="none" stroke-width="1"/></pattern></defs>
+<rect width="160" height="100" fill="var(--bg)"/>
+<rect width="160" height="100" fill="url(#mesh)"/>
+<path d="M5 14V5H14M146 95H155V86" fill="none" stroke="var(--hint)" stroke-width="1.6"/>
+<path d="M57 45V35a23 23 0 0 1 46 0v10" fill="none" stroke="var(--line)" stroke-width="6.1"/><rect x="42" y="39" width="76" height="49" rx="3" fill="var(--hot)" stroke="var(--line)" stroke-width="2.0"/><circle cx="80" cy="59" r="6" fill="var(--line)" stroke="var(--line)" stroke-width="2.0"/><path d="M80 59v12" fill="none" stroke="var(--line)" stroke-width="4.1"/>
+</svg>

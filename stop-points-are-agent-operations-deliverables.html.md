@@ -1,5 +1,7 @@
 # Stop Points Are Deliverables: How Agent Work Helps Prevent Accidental Authorization
 
+**Archived.** Historical context only, not current guidance. [Related reading](https://anyech.github.io/jingxiao-cai-blog/prepared-is-not-authorized-agent-activation-packet.html)
+
 URL: https://anyech.github.io/jingxiao-cai-blog/stop-points-are-agent-operations-deliverables.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/stop-points-are-agent-operations-deliverables.html.md
 Date: 2026-06-26

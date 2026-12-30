@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="Jingxiao Cai">
-    <meta name="description" content="Complete tutorial on OAuth 2.0 for headless servers, with OAuth Playground setup, token lifecycle checks, and a fail-closed readiness gate that now links to the broader agent-launch pattern.">
+    <meta name="description" content="A browser can finish Google consent while a program on your server keeps waiting. Find where the response goes, then test a read-only job before scheduling it.">
     <meta name="robots" content="index,follow,max-image-preview:large">
     <meta name="theme-color" content="#0f172a">
     <meta name="google-site-verification" content="ldyJIS_0pM696yDpK1lNXgneHDhpHVJyXI4lBWb6ZP8">
@@ -16,21 +16,21 @@
     <link rel="icon" href="/jingxiao-cai-blog/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/jingxiao-cai-blog/assets/site.css">
     <meta property="og:type" content="article">
-    <meta property="og:title" content="VPS OAuth Survival Guide: Google APIs Without a Browser">
-    <meta property="og:description" content="Complete tutorial on OAuth 2.0 for headless servers, with OAuth Playground setup, token lifecycle checks, and a fail-closed readiness gate that now links to the broader agent-launch pattern.">
+    <meta property="og:title" content="Why Google Sign-In Can Succeed on Your Laptop and Leave Your Server Waiting">
+    <meta property="og:description" content="A browser can finish Google consent while a program on your server keeps waiting. Find where the response goes, then test a read-only job before scheduling it.">
     <meta property="og:url" content="https://anyech.github.io/jingxiao-cai-blog/vps-oauth-survival-guide.html">
     <meta property="og:site_name" content="Jingxiao Cai&#39;s Blog">
     <meta property="og:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="VPS OAuth Survival Guide: Google APIs Without a Browser">
-    <meta name="twitter:description" content="Complete tutorial on OAuth 2.0 for headless servers, with OAuth Playground setup, token lifecycle checks, and a fail-closed readiness gate that now links to the broader agent-launch pattern.">
+    <meta name="twitter:title" content="Why Google Sign-In Can Succeed on Your Laptop and Leave Your Server Waiting">
+    <meta name="twitter:description" content="A browser can finish Google consent while a program on your server keeps waiting. Find where the response goes, then test a read-only job before scheduling it.">
     <meta name="twitter:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
 
     <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "Article",
-  "headline": "VPS OAuth Survival Guide: Google APIs Without a Browser",
-  "description": "Complete tutorial on OAuth 2.0 for headless servers, with OAuth Playground setup, token lifecycle checks, and a fail-closed readiness gate that now links to the broader agent-launch pattern.",
+  "headline": "Why Google Sign-In Can Succeed on Your Laptop and Leave Your Server Waiting",
+  "description": "A browser can finish Google consent while a program on your server keeps waiting. Find where the response goes, then test a read-only job before scheduling it.",
   "author": {
     "@type": "Person",
     "name": "Jingxiao Cai",
@@ -42,13 +42,13 @@
     "url": "https://anyech.github.io/jingxiao-cai/"
   },
   "datePublished": "2026-02-25",
-  "dateModified": "2026-04-29",
+  "dateModified": "2026-12-29",
   "url": "https://anyech.github.io/jingxiao-cai-blog/vps-oauth-survival-guide.html",
   "image": "https://anyech.github.io/jingxiao-cai-blog/og-image.png",
   "mainEntityOfPage": "https://anyech.github.io/jingxiao-cai-blog/vps-oauth-survival-guide.html"
 }</script>
 
-    <title>VPS OAuth Survival Guide: Google APIs Without a Browser</title>
+    <title>Why Google Sign-In Can Succeed on Your Laptop and Leave Your Server Waiting</title>
   </head>
   <body>
     <a class="skip-link" href="#content">Skip to content</a>
@@ -75,437 +75,95 @@
   <span data-pagefind-filter="year">2026</span>
   <span data-pagefind-filter="month">02</span>
   <span data-pagefind-sort="published">2026-02-25</span>
-  <span data-pagefind-sort="updated">2026-04-29</span>
-  <span data-pagefind-sort="title">VPS OAuth Survival Guide: Google APIs Without a Browser</span>
+  <span data-pagefind-sort="updated">2026-12-29</span>
+  <span data-pagefind-sort="title">Why Google Sign-In Can Succeed on Your Laptop and Leave Your Server Waiting</span>
   <span data-pagefind-meta="topic">personal-automation-tutorials</span>
   <span data-pagefind-meta="published">2026-02-25</span>
-  <span data-pagefind-meta="updated">2026-04-29</span>
+  <span data-pagefind-meta="updated">2026-12-29</span>
 </div>
+
+
 <header>
         <a href="/jingxiao-cai-blog/" class="back-link">← Back to Blog</a>
-        <h1>VPS OAuth Survival Guide: Google APIs Without a Browser</h1>
+        <h1>Why Google Sign-In Can Succeed on Your Laptop and Leave Your Server Waiting</h1>
         <div class="meta">
-            <strong>February 25, 2026</strong> | By Jingxiao Cai | <strong>Updated April 29, 2026</strong><br>
+            <strong>February 25, 2026</strong> | By Jingxiao Cai | <strong>Updated December 29, 2026</strong><br>
             <span class="tags">Tags: tutorial, oauth, vps, devops, automation, google-cloud</span>
         </div>
         <div class="disclaimer">
-            This post was co-created with Clawsistant, my OpenClaw AI agent. After spending 6 hours fighting OAuth on my VPS, I figured the least the AI could do was help me write about it.
-        </div>
-        <div class="update-banner">
-            <strong>📝 Update (April 2026):</strong> Added a fail-closed readiness-gate pattern so OAuth-backed automation stops before side effects when credentials, scopes, or cheap API probes are not healthy. April 29 follow-up: linked that OAuth-specific gate to the broader agent-launch gate pattern.
-        </div>
-    </header>
-
-    <main>
-        <h2>The Problem: OAuth on a Headless Server</h2>
-        <p>You've set up your Google Cloud project, enabled the APIs, and created OAuth credentials. But now you're stuck:</p>
-        <pre><code>Error: Unable to open browser automatically. Please visit this URL manually:
-https://accounts.google.com/o/oauth2/auth?client_id=...</code></pre>
-        <p>Your AI agent runs on a VPS (Virtual Private Server) without a browser. The standard OAuth 2.0 flow requires clicking through Google's consent screen in a browser—but there's no browser on your server.</p>
-        <p><strong>This is the headless OAuth problem.</strong> And it's surprisingly common.</p>
-        <p>In this guide, I'll show you:</p>
-        <ul>
-            <li>✅ <strong>The OAuth Playground workaround</strong> (works today, no waiting)</li>
-            <li>✅ <strong>Two Python scripts</strong> to automate the flow (ready to use)</li>
-            <li>✅ <strong>Token lifecycle management</strong> (detect expiring tokens, auto-refresh)</li>
-            <li>✅ <strong>Security best practices</strong> (where to store credentials, rotation strategies)</li>
-            <li>✅ <strong>Fail-closed readiness gates</strong> (credential/scopes/API checks before automation or agent tool launches run)</li>
-            <li>✅ <strong>Troubleshooting flowchart</strong> (for when things go wrong)</li>
-            <li>✅ <strong>NEW: Calendar/Drive 403 troubleshooting</strong> (token.json scope staleness fix)</li>
-        </ul>
-
-        <h2>Why Standard OAuth Fails on VPS</h2>
-        <p>The typical OAuth 2.0 flow for installed applications looks like this:</p>
-        <pre><code>1. App generates authorization URL
-2. App opens browser to that URL
-3. User clicks "Allow" on Google's consent screen
-4. Google redirects to localhost with authorization code
-5. App exchanges code for access token</code></pre>
-        <p><strong>Step 2 is the problem.</strong> On a headless VPS, there's no browser to open. The <code>run_local_server()</code> function from Google's OAuth library fails immediately.</p>
-        <p>You might think: "Can't I just SSH with X11 forwarding and run a browser?" Technically yes, but:</p>
-        <ul>
-            <li>❌ Requires X11 setup (complex, security concerns)</li>
-            <li>❌ Slow and laggy over SSH</li>
-            <li>❌ Doesn't work for automated deployments</li>
-            <li>❌ Breaks the "infrastructure as code" philosophy</li>
-        </ul>
-
-        <h2>Solution Overview: The OAuth Playground Workaround</h2>
-        <p>Google provides an official tool called the <strong>OAuth 2.0 Playground</strong> that can act as a redirect target for headless servers. Here's how it works:</p>
-        <pre><code>1. Generate auth URL with OAuth Playground as redirect URI
-2. Copy URL from VPS terminal to your LOCAL browser
-3. Click "Allow" on Google's consent screen (on your laptop)
-4. Google redirects to OAuth Playground with authorization code
-5. Copy the code from OAuth Playground back to VPS
-6. Exchange code for token via Python script</code></pre>
-        <p><strong>No browser needed on the VPS.</strong> All browser interaction happens on your local machine.</p>
-
-        <div class="note">
-            <strong>Prerequisites:</strong> Before you start, make sure you have:
-            <ul>
-                <li>✅ Google Cloud project with APIs enabled (Gmail, Calendar, Drive, etc.)</li>
-                <li>✅ OAuth 2.0 Client ID (Web application type)</li>
-                <li>✅ OAuth Playground added as an authorized redirect URI</li>
-                <li>✅ Python 3.8+ installed on your VPS</li>
-                <li>✅ SSH access to your VPS (for copying URLs/codes)</li>
-            </ul>
-            <p>If you haven't completed the Google Cloud setup, see <a href="/jingxiao-cai-blog/google-api-setup-guide.html">Google API Setup Guide</a> first.</p>
+            This post was co-created with Clawsistant, my OpenClaw AI agent.
         </div>
 
-        <h2>Step 1: Add OAuth Playground as Redirect URI</h2>
-        <p>Go to your Google Cloud Console:</p>
-        <ol>
-            <li>Navigate to <strong>APIs &amp; Services → Credentials</strong></li>
-            <li>Click on your OAuth 2.0 Client ID</li>
-            <li>Under <strong>Authorized redirect URIs</strong>, add:
-                <pre><code>https://developers.google.com/oauthplayground</code></pre>
-            </li>
-            <li>Click <strong>Save</strong></li>
-        </ol>
-        <p><strong>Important:</strong> This is the official Google OAuth Playground URL. Do NOT use any other redirect URI for this workflow.</p>
+</header>
+<main>
+<p>You start a script on a server. It asks you to sign in to Google, so you open the link on your laptop and approve the request. The browser then fails to load a <code>localhost</code> page, and the script keeps waiting.</p>
+<p>The approval happened in one place. The program waiting to hear about it is in another.</p>
+<p><strong>In this guide:</strong> <a href="#where-the-response-goes">find out which machine receives the browser's answer</a>, then <a href="#oauth-readiness-gate">test the reads your job depends on and check renewal</a> before you schedule it. If sign-in worked and a later call fails, go to <a href="#calendar-drive-403">the 403 and seven-day cases</a>.</p>
 
-        <div class="screenshot-placeholder">
-            <strong>📸 Screenshot: Google Cloud Console - OAuth Credentials</strong><br>
-            <em>Shows "Authorized redirect URIs" section with https://developers.google.com/oauthplayground added</em><br>
-            <small>(Screenshot to be added: OAuth-credentials-redirect-uri.png)</small>
-        </div>
+<h2 id="where-the-response-goes">Where will the browser send its answer?</h2>
 
-        <h2>Step 2: Install Python Dependencies</h2>
-        <pre><code class="language-bash"># Create virtual environment
-python3 -m venv venv
-source venv/bin/activate
+<figure style="max-width:34rem;margin:1.6rem auto"><svg viewBox="0 0 350 208" style="display:block;width:100%;font:16px sans-serif;color:var(--text)" role="img" aria-labelledby="decision-101 decision-101-desc">
+<title id="decision-101">Where does localhost point?</title>
+<desc id="decision-101-desc">Where does localhost point? Browser on PC: The redirect goes to that PC. Remote server: Its listener may still be waiting.</desc>
+<defs><marker id="decision-101-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#8392a9"/></marker></defs>
+<path d="M175 33V45H85V65" fill="none" stroke="#8392a9" stroke-width="2" marker-end="url(#decision-101-tip)"/>
+<path d="M175 33V45H265V65" fill="none" stroke="#8392a9" stroke-width="2" marker-end="url(#decision-101-tip)"/>
+<text x="175" y="23" text-anchor="middle" fill="currentColor" font-weight="700">Where does localhost point?</text>
+<rect x="2" y="69" width="166" height="132" rx="10" fill="#ce8431" fill-opacity=".09" stroke="#ce8431"/>
+<text x="85" y="96" text-anchor="middle" fill="currentColor" font-weight="700">Browser on PC</text>
+<text x="85" y="145" text-anchor="middle" fill="currentColor">The redirect goes</text>
+<text x="85" y="165" text-anchor="middle" fill="currentColor">to that PC</text>
+<rect x="182" y="69" width="166" height="132" rx="10" fill="#229783" fill-opacity=".09" stroke="#229783"/>
+<text x="265" y="96" text-anchor="middle" fill="currentColor" font-weight="700">Remote server</text>
+<text x="265" y="145" text-anchor="middle" fill="currentColor">Its listener may</text>
+<text x="265" y="165" text-anchor="middle" fill="currentColor">still be waiting</text>
+</svg>
+<figcaption>A browser redirect to localhost stays on the browser’s machine unless a supported connection carries it elsewhere.</figcaption>
+</figure>
 
-# Install Google Auth libraries + requests (for token exchange)
-pip install google-auth google-auth-oauthlib google-auth-httplib2 requests
+<p>After you consent, Google redirects the browser to an address that the application registered or supplied, called the redirect URI. Many desktop tools use a <strong>local listener</strong>: a temporary web server on <code>localhost</code>.</p>
+<p>In a browser, <code>localhost</code> means the computer running that browser. If you browse on your laptop and the listener is on the server, the browser tries your laptop, and the server does not receive the response unless a supported connection carries it there.</p>
+<p>What to do depends on the kind of application:</p>
+<ul>
+<li><strong>A desktop tool you can run locally:</strong> run its supported sign-in flow on the same computer as your browser.</li>
+<li><strong>A tool that must stay on the server:</strong> use its documented remote authorization procedure. If it has none, stop here. Do not improvise one by putting the redirect URL into a command line, script or chat, because the URL can contain a code that helps grant access.</li>
+<li><strong>A web application you operate:</strong> register its exact HTTPS callback and let a maintained OAuth library check the response and exchange the code.</li>
+</ul>
+<p>In every case, keep credentials in protected storage and never log authorization codes or tokens, even in part. Google describes the web and desktop designs in its <a href="https://developers.google.com/identity/protocols/oauth2/web-server">web server guide</a> and <a href="https://developers.google.com/identity/protocols/oauth2/native-app">native app guide</a>.</p>
 
-# Freeze dependencies (for reproducibility)
-pip freeze > requirements.txt</code></pre>
+<h2 id="oauth-readiness-gate">Before scheduling a job</h2>
+<p>A finished consent screen shows that you approved something. It does not show that the server can do its work tomorrow. Check that in order, repeating the first three checks for each read the job depends on:</p>
+<ol>
+<li><strong>Run one read-only operation</strong> from the place and user account where the job will run.</li>
+<li><strong>Check whose data came back.</strong> It should belong to the Google account you meant to connect.</li>
+<li><strong>Test renewal.</strong> Use the client library's expiry information to run the same operation again after the first access token has expired. It should succeed without another sign-in.</li>
+<li><strong>Keep delivery off until both runs pass.</strong> Even then, verify the destination separately with harmless test data before enabling a scheduled send. A scheduled message built on a failed read is worse than no message. On every scheduled run, if a required read fails, do not send the message; report the failure.</li>
+</ol>
+<p><strong>Check the consent screen's publishing status too.</strong> A same-day renewal test cannot reveal the <a href="#seven-day-limit">seven-day limit for external apps in Testing</a>.</p>
+<p>Do not print the token to do any of this. Each result covers only the service you called: a successful mailbox read says nothing about calendar access. It also cannot promise that the grant will still be valid next month, since access can be revoked or expire, so the job should report a failed read as a failure.</p>
+<p>Only connect an account you are entitled to connect. For a work or school account, the organization's rules decide which applications may access it.</p>
 
-        <div class="note">
-            <strong>📦 Complete Scripts Available on GitHub</strong><br>
-            Instead of copying code from this page, clone the complete repository with both scripts, README, and requirements.txt:<br>
-            <a href="https://github.com/anyech/openclaw-gmail-reader/tree/main/oauth" target="_blank">github.com/anyech/openclaw-gmail-reader/oauth</a>
-        </div>
+<h2 id="calendar-drive-403">Mail works. Why does Calendar return 403?</h2>
+<p>Read the error reason. If it says the app lacks a scope (a named permission), compare what Google granted with what that specific operation requires. If the feature really needs the missing scope, request it through the normal consent screen.</p>
+<p>Other 403 responses can come from a disabled API or an administrator's policy. More consent will not fix those. If an administrator blocks the app, ask them; do not work around it.</p>
+<p><strong>Editing a local list of permissions cannot extend a grant.</strong> Google decides what the token may do, not your file.</p>
 
-        <h2>Step 3: Create the OAuth URL Generator Script</h2>
-        <p>The full script is available on <a href="https://github.com/anyech/openclaw-gmail-reader/tree/main/oauth" target="_blank">GitHub</a>. Here are the key parts:</p>
+<h3 id="seven-day-limit">It worked for a week, then stopped</h3>
+<p>Check the publishing status of the consent screen. For an external app in Testing, Google generally issues refresh tokens that expire after seven days, with an exception when only basic identity scopes are requested. See <a href="https://developers.google.com/identity/protocols/oauth2#expiration">Google's expiration rules</a>, which also list other reasons a token can stop working.</p>
+<p>A renewal test run on the first day will not reveal this limit.</p>
 
-        <pre><code># Key parameters for headless OAuth
-params = {
-    'client_id': client_id,
-    'redirect_uri': 'https://developers.google.com/oauthplayground',
-    'response_type': 'code',
-    'access_type': 'offline',  # critical: get refresh token
-    'prompt': 'consent',  # critical: always get refresh token
-    'scope': ' '.join(SCOPES),
-}
+<h2>What changed from the original guide</h2>
+<p>I removed my old code-exchange recipe. It passed sensitive information through command arguments and relied on unverified token handling. If you copied it, do not keep using it. If a code or token from it may have reached a shared log, shell history or chat, revoke the app's access in your Google account and sign in again through a supported flow.</p>
 
-# Generate URL
-base_url = 'https://accounts.google.com/o/oauth2/auth'
-auth_url = f"{base_url}?{urlencode(params)}"</code></pre>
-
-        <p><strong>Full script:</strong> <a href="https://github.com/anyech/openclaw-gmail-reader/blob/main/oauth/generate_oauth_url.py" target="_blank">generate_oauth_url.py</a> on GitHub</p>
-
-        <h2>Step 4: Create the Code Exchange Script</h2>
-        <p>The full script is available on <a href="https://github.com/anyech/openclaw-gmail-reader/tree/main/oauth" target="_blank">GitHub</a>. Here are the key parts:</p>
-
-        <pre><code># Token exchange endpoint
-token_uri = 'https://oauth2.googleapis.com/token'
-
-# Prepare request
-data = {
-    'code': auth_code,
-    'client_id': client_id,
-    'client_secret': client_secret,
-    'redirect_uri': REDIRECT_URI,
-    'grant_type': 'authorization_code',
-}
-
-# Make POST request
-response = requests.post(token_uri, data=data)
-response.raise_for_status()
-
-token_data = response.json()
-
-# Add metadata and save with secure permissions
-token_data['expiry'] = datetime.utcnow().timestamp() + token_data.get('expires_in', 3600)
-os.chmod(filename, 0o600)  # Owner read/write only</code></pre>
-
-        <p><strong>Full script:</strong> <a href="https://github.com/anyech/openclaw-gmail-reader/blob/main/oauth/exchange_code.py" target="_blank">exchange_code.py</a> on GitHub</p>
-
-        <div class="success">
-            <strong>💡 Pro Tip:</strong> Clone the entire repository to get both scripts, README with full instructions, and requirements.txt:<br>
-            <code>git clone https://github.com/anyech/openclaw-gmail-reader.git</code>
-        </div>
-
-        <h2>Step 5: Run the OAuth Flow</h2>
-        <p>Now let's put it all together. If you cloned the repository:</p>
-
-        <h3>5.1 Generate Authorization URL</h3>
-        <pre><code class="language-bash">cd openclaw-gmail-reader/oauth
-source venv/bin/activate
-python3 generate_oauth_url.py</code></pre>
-
-        <h3>5.2 Authorize in Your Local Browser</h3>
-        <ol>
-            <li><strong>Copy the URL</strong> from the VPS terminal</li>
-            <li><strong>Paste into your local browser</strong> (Chrome, Firefox, Safari on your laptop)</li>
-            <li><strong>Click "Allow"</strong> on Google's consent screen</li>
-            <li><strong>You'll be redirected</strong> to OAuth Playground</li>
-        </ol>
-
-        <div class="screenshot-placeholder">
-            <strong>📸 Screenshot: Google Consent Screen</strong><br>
-            <em>Shows the Google OAuth consent screen with scopes listed and "Allow" button</em><br>
-            <small>(Screenshot to be added: google-consent-screen.png)</small>
-        </div>
-
-        <h3>5.3 Copy Authorization Code</h3>
-        <p>On the OAuth Playground page, you'll see:</p>
-        <pre><code>Authorization code: 4/0AY0e-g7ZxKqL9vN8mP3rT6sU2wV5xY8zA1bC4dE7fG</code></pre>
-        <p><strong>Copy this code</strong> (the long string after <code>code=</code>).</p>
-
-        <div class="screenshot-placeholder">
-            <strong>📸 Screenshot: OAuth Playground - Authorization Code</strong><br>
-            <em>Shows OAuth Playground page with authorization code displayed in "Step 2" section</em><br>
-            <small>(Screenshot to be added: oauth-playground-code.png)</small>
-        </div>
-
-        <h3>5.4 Exchange Code for Tokens</h3>
-        <pre><code class="language-bash">python3 exchange_code.py 4/0AY0e-g7ZxKqL9vN8mP3rT6sU2wV5xY8zA1bC4dE7fG</code></pre>
-
-        <div class="success">
-            <strong>✅ Success!</strong> Your <code>token.json</code> file is now ready to use with your AI agent or any Google API application.
-        </div>
-
-        <h2>Security Best Practices</h2>
-
-        <h3>1. Where to Store Credentials</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>File</th>
-                    <th>Contains</th>
-                    <th>Permissions</th>
-                    <th>Location</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td><code>client_secrets.json</code></td>
-                    <td>Client ID + Secret</td>
-                    <td>600 (owner rw)</td>
-                    <td><code>/etc/myapp/</code> or <code>~/.config/myapp/</code></td>
-                </tr>
-                <tr>
-                    <td><code>token.json</code></td>
-                    <td>Access + Refresh tokens</td>
-                    <td>600 (owner rw)</td>
-                    <td>Same as above</td>
-                </tr>
-                <tr>
-                    <td><code>.env</code></td>
-                    <td>API keys, paths</td>
-                    <td>600 (owner rw)</td>
-                    <td>App root directory</td>
-                </tr>
-            </tbody>
-        </table>
-
-        <div class="warning">
-            <strong>Never:</strong>
-            <ul>
-                <li>❌ Commit to git (add to <code>.gitignore</code>)</li>
-                <li>❌ Store in world-readable directories</li>
-                <li>❌ Log token values (redact in logs)</li>
-            </ul>
-        </div>
-
-        <h2 id="oauth-readiness-gate">2026 Update: Add a Fail-Closed OAuth Readiness Gate</h2>
-        <p>The headless OAuth flow gets you credentials. It does not, by itself, prove that every automated job should run.</p>
-        <p>A later automation lesson made this stricter for me: if an AI-agent cron job depends on OAuth-backed APIs, the job should perform a cheap readiness gate before it starts doing useful work or sending reports. If the gate fails, the job should stop with a clear credential/scope/readiness error instead of drifting into partial output.</p>
-
-        <div class="warning">
-            <strong>Fail-closed rule:</strong> missing credentials, stale scopes, refresh failure, or a failed cheap API probe should block the automation before side effects. Do not let a downstream report pretend the integration is merely empty.
-        </div>
-
-        <p>The gate I now prefer checks:</p>
-        <ul>
-            <li><strong>Credential file exists</strong> and has restrictive permissions</li>
-            <li><strong>Refresh works</strong> before the main script starts</li>
-            <li><strong>Expected scopes are present</strong> in the loaded token metadata</li>
-            <li><strong>One cheap API probe succeeds</strong> for each required integration family</li>
-            <li><strong>Failure exits nonzero</strong> with a layer-specific message such as credential missing, scope mismatch, refresh failure, or API probe failure</li>
-        </ul>
-
-        <pre><code class="language-python">def oauth_readiness_gate(creds, required_scopes, probes):
-    if not creds:
-        raise SystemExit("oauth readiness failed: credentials missing")
-    if not required_scopes.issubset(set(creds.scopes or [])):
-        raise SystemExit("oauth readiness failed: scope mismatch")
-    if creds.expired and creds.refresh_token:
-        creds.refresh(request)
-    for name, probe in probes.items():
-        if not probe(creds):
-            raise SystemExit(f"oauth readiness failed: {name} probe")</code></pre>
-
-        <p>This is the same reliability shape as my <a href="/jingxiao-cai-blog/ai-cron-jobs-exact-exec-drivers.html">exact-exec cron driver</a> rule: make the deterministic preconditions explicit before asking an agent wrapper to summarize or deliver anything.</p>
-
-        <p>The same gate also applies one layer above OAuth itself. In <a href="/jingxiao-cai-blog/fail-closing-agent-launches-auth-readiness-gates.html">Fail-Closing Agent Launches</a>, I describe the broader pattern: prove auth intent, isolate unrelated ambient credentials, run cheap route-readiness probes, and block before starting the tool adapter if the launch contract is not healthy.</p>
-
-        <h2>Troubleshooting</h2>
-        <div class="note">
-            <strong>Note:</strong> If the flowchart below doesn't render well, view the <a href="https://github.com/anyech/jingxiao-cai-blog/blob/main/vps-oauth-survival-guide.md">source on GitHub</a>.
-        </div>
-        <pre><code>OAuth Flow Fails
-    │
-    ├─▶ "client_secrets.json not found"
-    │   └─▶ Download from Google Cloud Console
-    │       (APIs &amp; Services → Credentials → Download)
-    │
-    ├─▶ "redirect_uri_mismatch"
-    │   └─▶ Add https://developers.google.com/oauthplayground
-    │       to Authorized redirect URIs in Google Cloud Console
-    │
-    ├─▶ "Authorization code expired"
-    │   └─▶ Codes valid for 10 minutes
-    │       Generate new URL and re-authorize
-    │
-    ├─▶ "Code already used"
-    │   └─▶ Authorization codes are single-use
-    │       Generate new URL and re-authorize
-    │
-    ├─▶ "App not verified" warning
-    │   └─▶ Click Advanced → Go to (unsafe)
-    │       This is normal for personal projects
-    │
-    └─▶ "Token expired"
-        └─▶ Access tokens expire in 1 hour (normal)
-            Use refresh token to get new access token
-            If refresh token expired (6 months), re-authorize</code></pre>
-
-        <h2 id="calendar-drive-403">Troubleshooting: Calendar/Drive 403 Errors (Updated March 2026)</h2>
-        <div class="warning">
-            <strong>⚠️ Critical Issue Discovered:</strong> Calendar and Drive APIs returning 403 "insufficient scopes" even after re-authorization. <strong>Don't re-authorize immediately!</strong>
-        </div>
-
-        <h3>Symptoms</h3>
-        <p>Your morning memo or API scripts show:</p>
-        <pre><code>📅 CALENDAR
-⚠️ Auth Error (403) - Calendar API has insufficient authentication scopes
-
-📁 GOOGLE DRIVE
-⚠️ Auth Error (403) - Drive API has insufficient authentication scopes</code></pre>
-
-        <h3>Root Cause: token.json Scope Staleness</h3>
-        <p><strong>The OAuth refresh token may have all scopes, but <code>token.json</code> has stale scope metadata.</strong></p>
-
-        <p>When you re-authorize Google OAuth:</p>
-        <ol>
-            <li>✅ Refresh token is updated with <strong>all requested scopes</strong></li>
-            <li>❌ <code>token.json</code> file may <strong>not be properly saved/updated</strong> after refresh</li>
-            <li>❌ Python Google library reads <strong>stale scope list</strong> from <code>token.json</code></li>
-            <li>❌ API calls fail with 403 "insufficient scopes" even though refresh token is valid</li>
-        </ol>
-
-        <h3>The Fix (Without Re-authorizing!)</h3>
-
-        <h4>Step 1: Check Current Token Scopes</h4>
-        <pre><code class="language-bash">cat ~/.openclaw/workspace/gmail-reader/credentials/token.json | \
-  python3 -m json.tool | grep -A 10 "scopes"</code></pre>
-
-        <h4>Step 2: Test APIs with Explicit Scopes</h4>
-        <pre><code class="language-bash">cd ~/.openclaw/workspace/gmail-reader
-source venv/bin/activate
-
-# Test Calendar (explicitly requests calendar.readonly scope)
-python3 calendar_events.py
-
-# Test Drive
-python3 drive_indexer.py</code></pre>
-        <p>If these work, the <strong>refresh token has the scopes</strong> — just need to update <code>token.json</code>.</p>
-
-        <h4>Step 3: Update token.json Scopes Manually</h4>
-        <pre><code class="language-bash">cd ~/.openclaw/workspace/gmail-reader
-source venv/bin/activate
-python3 << 'PYEOF'
-from google.oauth2.credentials import Credentials
-import json
-
-# Load current token
-with open('credentials/token.json', 'r') as f:
-    token_data = json.load(f)
-
-print("Current scopes:", token_data.get('scopes'))
-
-# Update with all 5 scopes
-new_scopes = [
-    'https://www.googleapis.com/auth/gmail.readonly',
-    'https://www.googleapis.com/auth/gmail.send',
-    'https://www.googleapis.com/auth/calendar.readonly',
-    'https://www.googleapis.com/auth/drive.readonly',
-    'https://www.googleapis.com/auth/spreadsheets.readonly'
-]
-
-token_data['scopes'] = new_scopes
-
-with open('credentials/token.json', 'w') as f:
-    json.dump(token_data, f, indent=2)
-
-print("✅ Updated scopes:", token_data.get('scopes'))
-PYEOF</code></pre>
-
-        <h4>Step 4: Verify Fix</h4>
-        <pre><code class="language-bash">python3 -c "
-from google.oauth2.credentials import Credentials
-from googleapiclient.discovery import build
-
-creds = Credentials.from_authorized_user_file('credentials/token.json')
-print('Token scopes:', creds.scopes)
-
-# Test Calendar
-cal = build('calendar', 'v3', credentials=creds)
-events = cal.events().list(calendarId='primary', maxResults=1).execute()
-print('Calendar API: ✅ Working')
-
-# Test Drive
-drive = build('drive', 'v3', credentials=creds)
-files = drive.files().list(pageSize=1).execute()
-print('Drive API: ✅ Working')
-"</code></pre>
-
-        <div class="success">
-            <strong>✅ Key Lesson:</strong> The refresh token is the source of truth, not token.json! Refresh token retains all scopes permanently; <code>token.json</code> scope list can become stale.
-        </div>
-
-        <h3>Prevention</h3>
-        <p>After any OAuth re-authorization, always:</p>
-        <ol>
-            <li>Verify <code>token.json</code> was saved correctly</li>
-            <li>Check scopes match what was requested</li>
-            <li>Test Calendar/Drive APIs immediately</li>
-        </ol>
-
-        <div class="related-posts">
-            <h3>Related Posts</h3>
-            <ul>
-                <li><a href="/jingxiao-cai-blog/google-api-setup-guide.html">Google API Setup Guide</a></li>
-                <li><a href="/jingxiao-cai-blog/fail-closing-agent-launches-auth-readiness-gates.html">Fail-Closing Agent Launches: Why Auth and Readiness Gates Should Block Before Tooling Starts</a></li>
-                <li><a href="/jingxiao-cai-blog/ai-cron-jobs-exact-exec-drivers.html">Why AI Cron Jobs Need Exact-Exec Drivers Instead of Freeform Agent Prompts</a></li>
-                <li><a href="/jingxiao-cai-blog/personal-ai-assistant-gmail-morning-memo.html">Building a Personal AI Assistant with Gmail</a></li>
-            </ul>
-        </div>
-
-        <div class="author-box">
+<div class="author-box">
             <h3>About the Author</h3>
             <p>Jingxiao Cai is a Principal Member of Technical Staff with a background in distributed ML runtime systems. PhD in Radar Signal Processing from University of Oklahoma. Previously worked on backend/runtime systems for production ML workloads.</p>
-            <p style="margin-top: 15px; font-style: italic; color: #555;">Note: This guide was born from pain. After spending 6 hours fighting OAuth on my VPS, I created these scripts so you don't have to. May your tokens never expire unexpectedly.</p>
         </div>
 
 </main>
 
     <footer>
-        <p>Updated April 29, 2026 • Found this helpful? Share it with someone else fighting headless OAuth.</p>
+        <p>Updated December 29, 2026 • Found this helpful? Share it with someone else fighting headless OAuth.</p>
         <p style="margin-top: 15px;"><a href="/jingxiao-cai-blog/" class="back-link">← Back to Blog</a></p>
     </footer>
   <div class="utterances-wrapper" data-pagefind-ignore>

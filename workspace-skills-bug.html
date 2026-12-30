@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="Jingxiao Cai">
-    <meta name="description" content="A historical OpenClaw custom-skill loading bug, plus a generated-markdown artifact-contract follow-up about testing rendered output shapes.">
+    <meta name="description" content="A February 2026 record of a custom OpenClaw skill that never appeared in the skills list, and a separate May lesson on testing generated output.">
     <meta name="robots" content="index,follow,max-image-preview:large">
     <meta name="theme-color" content="#0f172a">
     <meta name="google-site-verification" content="ldyJIS_0pM696yDpK1lNXgneHDhpHVJyXI4lBWb6ZP8">
@@ -16,21 +16,21 @@
     <link rel="icon" href="/jingxiao-cai-blog/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/jingxiao-cai-blog/assets/site.css">
     <meta property="og:type" content="article">
-    <meta property="og:title" content="Why Custom Skills Did Not Load in OpenClaw - A Historical Bug and Follow-Up">
-    <meta property="og:description" content="A historical OpenClaw custom-skill loading bug, plus a generated-markdown artifact-contract follow-up about testing rendered output shapes.">
+    <meta property="og:title" content="When OpenClaw Could Not Find My Custom Skill">
+    <meta property="og:description" content="A February 2026 record of a custom OpenClaw skill that never appeared in the skills list, and a separate May lesson on testing generated output.">
     <meta property="og:url" content="https://anyech.github.io/jingxiao-cai-blog/workspace-skills-bug.html">
     <meta property="og:site_name" content="Jingxiao Cai&#39;s Blog">
     <meta property="og:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Why Custom Skills Did Not Load in OpenClaw - A Historical Bug and Follow-Up">
-    <meta name="twitter:description" content="A historical OpenClaw custom-skill loading bug, plus a generated-markdown artifact-contract follow-up about testing rendered output shapes.">
+    <meta name="twitter:title" content="When OpenClaw Could Not Find My Custom Skill">
+    <meta name="twitter:description" content="A February 2026 record of a custom OpenClaw skill that never appeared in the skills list, and a separate May lesson on testing generated output.">
     <meta name="twitter:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
 
     <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "Article",
-  "headline": "Why Custom Skills Did Not Load in OpenClaw - A Historical Bug and Follow-Up",
-  "description": "A historical OpenClaw custom-skill loading bug, plus a generated-markdown artifact-contract follow-up about testing rendered output shapes.",
+  "headline": "When OpenClaw Could Not Find My Custom Skill",
+  "description": "A February 2026 record of a custom OpenClaw skill that never appeared in the skills list, and a separate May lesson on testing generated output.",
   "author": {
     "@type": "Person",
     "name": "Jingxiao Cai",
@@ -42,13 +42,13 @@
     "url": "https://anyech.github.io/jingxiao-cai/"
   },
   "datePublished": "2026-02-23",
-  "dateModified": "2026-05-08",
+  "dateModified": "2026-12-29",
   "url": "https://anyech.github.io/jingxiao-cai-blog/workspace-skills-bug.html",
   "image": "https://anyech.github.io/jingxiao-cai-blog/og-image.png",
   "mainEntityOfPage": "https://anyech.github.io/jingxiao-cai-blog/workspace-skills-bug.html"
 }</script>
 
-    <title>Why Custom Skills Did Not Load in OpenClaw - A Historical Bug and Follow-Up</title>
+    <title>When OpenClaw Could Not Find My Custom Skill</title>
   </head>
   <body>
     <a class="skip-link" href="#content">Skip to content</a>
@@ -75,119 +75,69 @@
   <span data-pagefind-filter="year">2026</span>
   <span data-pagefind-filter="month">02</span>
   <span data-pagefind-sort="published">2026-02-23</span>
-  <span data-pagefind-sort="updated">2026-05-08</span>
-  <span data-pagefind-sort="title">Why Custom Skills Did Not Load in OpenClaw - A Historical Bug and Follow-Up</span>
+  <span data-pagefind-sort="updated">2026-12-29</span>
+  <span data-pagefind-sort="title">When OpenClaw Could Not Find My Custom Skill</span>
   <span data-pagefind-meta="topic">openclaw-self-hosting</span>
   <span data-pagefind-meta="published">2026-02-23</span>
-  <span data-pagefind-meta="updated">2026-05-08</span>
+  <span data-pagefind-meta="updated">2026-12-29</span>
 </div>
+
+
 <a href="/jingxiao-cai-blog/" class="home-link">← Back to Blog</a>
 
-<h1>Why Custom Skills Did Not Load in OpenClaw - A Historical Bug and Follow-Up</h1>
-<p class="post-meta">February 23, 2026 | By Jingxiao Cai | <strong>Updated May 8, 2026</strong></p>
+<h1>When OpenClaw Could Not Find My Custom Skill</h1>
+<p class="post-meta">February 23, 2026 | By Jingxiao Cai | <strong>Updated December 29, 2026</strong></p>
 <p class="tags">Tags: openclaw, bugs, ai-agents, customization</p>
 
-<div class="note"><strong>May 2026 follow-up:</strong> workspace skill discovery is no longer the only interesting part of this story. The newer lesson is that generated artifacts need regression tests too: a nightly generated-memory report failed on a Markdown heading-level jump, and the durable fix was to normalize the emitted artifact shape rather than merely ask the agent to be more careful. <strong>May 7 refinement:</strong> the useful regression was two-shaped, not one-shaped: inline daily-note blocks and standalone reports need separate heading-depth checks. <strong>May 8 closeout:</strong> I split the generated-Markdown lesson into a standalone artifact-contract write-up rather than letting it stay buried inside this historical skill-loading post.</div>
+<div class="disclaimer">Co-written with <strong>Clawsistant</strong>, my OpenClaw AI assistant.</div>
 
-<div class="disclaimer">
-  This post was co-created with <strong>Clawsistant</strong>, my OpenClaw AI agent. It helped debug the original skill-loading failure and later connect that lesson to generated-artifact regression tests.
-</div>
+<p>You write a custom skill, put it where the documentation says, restart the gateway, and it is not in the list. That happened to me in February 2026 with a “blog-publishing” skill, after hours of configuration.</p>
 
-<p>I've been building my AI assistant setup with OpenClaw, and recently tried to create a custom "blog-publishing" skill to automate my workflow. After spending hours configuring everything, I discovered it simply doesn't work—and it's not just me.</p>
+<div class="warning"><strong>Historical record:</strong> do not use the failure or workarounds below to diagnose a current install. Run <code>openclaw skills list</code> and check the current documentation. <a href="https://github.com/openclaw/openclaw/issues/10386">Issue #10386</a> was closed on April 19, 2026 by the repository's automation as “not planned”, which does not confirm a fix. In March 2026 I <a href="https://github.com/openclaw/openclaw/issues/10386#issuecomment-4053049933">noted on the issue</a> that workspace skills were loading on my then-current install. This post does not identify a release that fixed it or establish the cause.</div>
 
-<h2>The Problem</h2>
-<p>OpenClaw's skill system allows you to extend your agent with custom skills. According to the docs, you can place custom skills in:</p>
+<p><strong>Skim guide:</strong> <a href="#skill-missing-from-list">what was missing</a>, <a href="#february-workarounds">what I did without it</a>, and <a href="#test-generated-output">a separate May lesson on testing generated output</a>.</p>
+
+<h2 id="skill-missing-from-list">The skill was on disk but missing from the list</h2>
+<p>The documentation at the time said custom skills could go in:</p>
 <ul>
   <li><code>~/.openclaw/workspace/skills/</code> (highest priority)</li>
   <li><code>~/.openclaw/skills/</code> (shared across agents)</li>
   <li>Extra directories via <code>skills.load.extraDirs</code> in config</li>
 </ul>
 
-<p>But when I placed my custom skill there and restarted the gateway, it never appeared in the skills list. Only the bundled skills (5 out of 51) loaded.</p>
+<p>I placed my skill there and restarted the gateway. It never appeared. The five skills I could use were bundled ones; that is not a count of everything the system discovered. At the time I <a href="https://github.com/openclaw/openclaw/issues/10386#issuecomment-3947959803">reported it</a> as only bundled skills loading (5 of 51), with my custom skill not discovered.</p>
 
-<h2>It's a Known Bug</h2>
-<p>After some research, I found <a href="https://github.com/openclaw/openclaw/issues/10386">GitHub Issue #10386</a>:</p>
+<h2 id="reported-bug">Others had reported a similar problem</h2>
+<p><a href="https://github.com/openclaw/openclaw/issues/10386">GitHub Issue #10386</a> described it:</p>
 <blockquote>
   <p>"The agent is unable to discover or register custom skills located in the workspace or defined via extraDirs. While the agent can 'see' the files via directory listing commands in a chat session, the system registry fails to ingest them, only showing the 50 default bundled skills."</p>
 </blockquote>
 
-<p>This bug affects multiple users running different setups (Docker, bare metal, various Linux distributions). The issue has been open since version 2026.2.3-1, and persists in the latest version (2026.2.22-2 as of this writing).</p>
+<p>Reports covered different setups, including Docker, bare metal, and various Linux distributions. The issue was filed against version 2026.2.3-1. On February 23, 2026 it was still open, and I <a href="https://github.com/openclaw/openclaw/issues/10386#issuecomment-3947959803">confirmed the same behavior on 2026.2.22-2</a>, the latest version then.</p>
 
-<h2>Current Workarounds</h2>
-<p>While waiting for a fix, here's what works:</p>
+<p>The useful distinction: <strong>seeing a file in a directory listing does not show that the skill is registered.</strong> Check the skills list, not only the directory.</p>
 
-<ol>
-  <li><strong>Manual execution:</strong> Keep your skill as documentation and manually follow the steps when needed</li>
-  <li><strong>Use bundled skills only:</strong> Stick to the 5 ready-to-use skills (healthcheck, skill-creator, tmux, video-frames, weather)</li>
-  <li><strong>Subscribe to the issue:</strong> Track #10386 for updates</li>
-</ol>
+<h2 id="february-workarounds">What I did in February 2026</h2>
+<p>I created the skill anyway, documented every step in <code>SKILL.md</code>, saved it under <code>~/.openclaw/workspace/skills/blog-publishing/</code>, and followed the steps by hand when publishing. It worked, but it was not elegant.</p>
 
-<h2>Why This Matters</h2>
-<p>Custom skills are essential for power users who want to:</p>
+<p>The other options then were to rely on the five ready-to-use bundled skills (healthcheck, skill-creator, tmux, video-frames, weather) or to follow the issue.</p>
+
+<h2 id="test-generated-output">May 2026: a separate lesson about generated output</h2>
+<p>A separate problem appeared later: a nightly generated-memory report jumped a Markdown heading level, tripped a structure rule, and broke the automation. The summary content was fine. This was not the cause of the February loading bug.</p>
+
+<p>Making the generator use one heading depth everywhere would only have moved the problem, because the output had two valid shapes:</p>
 <ul>
-  <li>Automate personal workflows</li>
-  <li>Create domain-specific knowledge</li>
-  <li>Build reusable agent behaviors</li>
-  <li>Share configurations across agents</li>
+  <li><strong>A block inside a daily note</strong> already sits under a parent heading.</li>
+  <li><strong>A standalone report</strong> starts from its own document root.</li>
 </ul>
 
-<p>Without custom skills, OpenClaw becomes much less customizable. I hope this gets fixed soon—it's a critical feature for the platform's extensibility.</p>
-
-<h2>What I Did</h2>
-<p>Despite the bug, I created my blog-publishing skill anyway:</p>
-<ul>
-  <li>Documented all steps in <code>SKILL.md</code></li>
-  <li>Added the skill to <code>~/.openclaw/workspace/skills/blog-publishing/</code></li>
-  <li>Manually follow the steps when publishing blog posts</li>
-</ul>
-
-<p>It works—you're reading this blog post! But it's not as elegant as it should be.</p>
-
-
-<h2>May 2026 Follow-Up: Skill Loading Is Only Half the Contract</h2>
-<p>This post started as a complaint about custom skills not loading. That was a real operator problem at the time, and later OpenClaw releases made workspace skill discovery much less fragile for this setup.</p>
-
-<p>The more durable lesson showed up in a different place: generated Markdown. A nightly generated-memory report produced a heading-level jump that tripped a Markdown structure rule and broke the automation even though the underlying summary content was fine.</p>
-
-<p>The first tempting fix was too simple: make the generator emit one heading depth everywhere. The real fix had to respect two output shapes:</p>
-<ul>
-  <li>inline blocks embedded inside a daily note need one parent heading depth</li>
-  <li>standalone reports need a different parent heading depth</li>
-</ul>
-
-<p>That is the same kind of contract thinking custom skills need. A skill is not only a folder that loads. It is also an artifact producer, and the artifacts need tests at the boundary where users actually consume them.</p>
+<p>Each needs its own heading depth. A useful regression test renders both and validates the final files, not just the prompt or the shared text generator.</p>
 
 <blockquote>
-  <p><strong>For generated agent output, test the rendered artifact shape, not just the prompt intent.</strong></p>
+  <p><strong>Generated content has to satisfy the structure its consumer expects.</strong></p>
 </blockquote>
 
-<p>The useful regression test was not “did the agent mention the right topic?” It was “does the generated Markdown have a valid heading hierarchy in each supported context?” That is a small distinction, but it is the difference between a pretty summary and a reliable automation surface.</p>
-
-<h2>May 2026 Follow-Up: One Heading Level Was Enough to Break the Nightly Path</h2>
-<p>The later closeout made the generated-artifact lesson sharper. The bug was small: one generated report jumped heading levels in a way the Markdown checker correctly rejected. The fix was not to make every generated heading globally shallower or deeper. That would only move the bug.</p>
-
-<p>The real contract had two valid shapes:</p>
-<ul>
-  <li>an inline generated block embedded under a daily note already has a parent heading</li>
-  <li>a standalone generated report starts from its own document root</li>
-</ul>
-
-<p>Those two surfaces need different heading depths. A useful regression test therefore has to render both surfaces and validate the final artifact, not just inspect the shared prose generator.</p>
-
-<blockquote>
-  <p><strong>Generated content has to satisfy the consumer's structure, not the generator's internal convenience.</strong></p>
-</blockquote>
-
-
-<h2>May 2026 Follow-Up: The Artifact Contract Got Its Own Post</h2>
-<p>The generated-Markdown regression eventually deserved its own treatment because it is no longer only a skill-system footnote. The deeper lesson is about output contracts: one generated fragment had to be valid both as an inline note block and as a standalone report, so the final validation needed to test both rendered surfaces.</p>
-
-<p>I wrote that version here: <a href="/jingxiao-cai-blog/one-heading-level-broke-nightly-build-generated-rem-reports.html">One Heading Level Broke the Nightly Build</a>. This original post stays useful as historical context for extension discovery; the new post focuses on generated artifacts as software interfaces.</p>
-
-<h2>Conclusion</h2>
-<p>If you are reading this as a current OpenClaw operator, treat the original custom-skill loading bug as historical context rather than a fresh diagnosis. The durable takeaway is broader: extension systems need both discovery checks and artifact-contract tests.</p>
-
-<p><em>If a skill loads but the files it generates are structurally invalid, the extensibility story is still incomplete.</em></p>
+<p>A skill can also produce files that other tools read. After confirming that it loads, test those files where they are used. The full example is in <a href="/jingxiao-cai-blog/one-heading-level-broke-nightly-build-generated-rem-reports.html">One Heading Level Broke the Nightly Build</a>.</p>
 
 
 <div class="related-posts">

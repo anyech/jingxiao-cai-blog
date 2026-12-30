@@ -3,9 +3,10 @@
 URL: https://anyech.github.io/jingxiao-cai-blog/onedrive-multcloud-story.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/onedrive-multcloud-story.html.md
 Date: 2026-02-18
+Updated: 2026-12-29
 Tags: cloud, onedrive, multcloud
 
-Summary: How I migrated my cloud storage using MultCloud.
+Summary: A February 2026 OneDrive sync workaround. Check what a third party can read, copy and delete before connecting either account.
 
 ---
 
@@ -14,7 +15,7 @@ Summary: How I migrated my cloud storage using MultCloud.
 
 # Getting OneDrive Working with Self-Hosted AI Agents: A Survival Story
 
- February 18, 2026 | Last updated: February 18, 2026
+ February 18, 2026 | Last updated: December 29, 2026
 
  Categories: story, onedrive, multcloud, automation, openclaw
 
@@ -27,6 +28,10 @@ Summary: How I migrated my cloud storage using MultCloud.
 
 
  This is the story of how I finally got my AI agent to access files from OneDrive — and why I ended up using a third-party service to make it happen.
+
+ **Before connecting either account:** I would first check whether both the sync provider and the destination are allowed to hold the files. Permission to read a document does not grant permission to copy it elsewhere.
+
+ Check the actual OAuth scope, not just the folder selected in the sync screen. If the grant is too broad, stop. Test with disposable files in separate test accounts. Check whether deletion propagates and how to revoke access. Revoking a grant does not erase copies already made.
 
 
 ## The Problem
@@ -96,16 +101,7 @@ Summary: How I migrated my cloud storage using MultCloud.
 - Using rclone commands to sync/mount folders
 
 
- **The problem:** rclone works great for a human typing commands, but integrating it with an AI agent? That's tricky. The agent would need to:
-
-
-
-- Execute shell commands
-
-- Handle the OAuth flow interactively
-
-- Manage mounted filesystems
-
+ I did not want the agent handling account authorization. A separate sync job could also keep the credentials away from the agent and expose only a read-only folder.
 
  It's doable, but it adds complexity. I wanted something cleaner.
 

@@ -1,5 +1,7 @@
 # Proof Expires: Why Agent PR Evidence Needs a Refresh Window
 
+**Archived.** Historical context only, not current guidance. [Related reading](https://anyech.github.io/jingxiao-cai-blog/proof-without-touching-production-agent-pr-boundary.html)
+
 URL: https://anyech.github.io/jingxiao-cai-blog/agent-pr-proof-expiration-refresh-window.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/agent-pr-proof-expiration-refresh-window.html.md
 Date: 2026-05-18

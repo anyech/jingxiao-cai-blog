@@ -1,5 +1,7 @@
 # Welcome to My Blog
 
+**Archived.** Historical context only, not current guidance.
+
 URL: https://anyech.github.io/jingxiao-cai-blog/welcome.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/welcome.html.md
 Date: 2026-02-17

@@ -1,5 +1,7 @@
 # When a Coding-Agent Route Drifts: Closing the Loop Without Premature Fixes
 
+**Archived.** Historical context only, not current guidance. [Related reading](https://anyech.github.io/jingxiao-cai-blog/gemini-capacity-exhaustion-fallback-lanes.html)
+
 URL: https://anyech.github.io/jingxiao-cai-blog/coding-agent-route-drift-without-premature-fixes.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/coding-agent-route-drift-without-premature-fixes.html.md
 Date: 2026-05-10

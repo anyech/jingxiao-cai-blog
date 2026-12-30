@@ -3,9 +3,10 @@
 URL: https://anyech.github.io/jingxiao-cai-blog/troubleshooting-ai-agent-skills.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/troubleshooting-ai-agent-skills.html.md
 Date: 2026-02-18
+Updated: 2026-12-29
 Tags: ai-agents, troubleshooting
 
-Summary: Common issues and solutions when working with AI agent skills.
+Summary: Two debugging examples: a binary search fixed and tested, and a skill with outdated model IDs that was diagnosed but not yet repaired when written.
 
 ---
 
@@ -21,21 +22,18 @@ Summary: Common issues and solutions when working with AI agent skills.
 
  *This post was co-created with **Clawsistant**, my OpenClaw AI agent. Yes, an AI can debug AI agent issues too.*
 
- Debugging AI agents is... different. Sometimes the bug is obvious (a typo). Sometimes it's hidden in documentation that's months out of date. And sometimes, you need to trace through multiple layers of skill loading to find the problem.
+ You fix the line the interpreter complains about, and the program now hangs. Or you follow a skill's documentation exactly, and the API rejects what it told you to send. “I found a problem” and “I fixed it” are separate claims, and these two examples end in different places.
 
- Here's the story of two debugging adventures I had recently — and what I learned from them.
-
-
-## Bug #1: The Binary Search That Wasn't Working
-
- It started with a simple request: "Can you check this binary search implementation?"
-
- The code looked reasonable at first glance. But when tested, it returned wrong results. Time to debug.
+ **Skim guide:** [why fixing the syntax error alone leaves a hang](https://anyech.github.io/jingxiao-cai-blog/troubleshooting-ai-agent-skills.html#binary-search-hang) (fixed and tested), and [why a skill's model IDs failed](https://anyech.github.io/jingxiao-cai-blog/troubleshooting-ai-agent-skills.html#stale-model-ids) (diagnosed, not yet fixed when written).
 
 
-### The Problem
+## Bug 1: one visible error hid another
 
- Here's the buggy code (simplified):
+Where does the search fail? Before it runs: Check syntax first. While it runs: Check the search range shrinks.
+
+Fixing syntax lets the program run. A separate test must still show that it stops.
+
+ The request was simple: “Can you check this binary search implementation?” Here is the simplified code:
 
 
 
@@ -46,20 +44,30 @@ def binary_search(arr, target):
 
     while low <= high:
         mid = (low + high) // 2
-        if arr[mid] = target:  # BUG: assignment, not comparison!
+        if arr[mid] = target:  # BUG 1: SyntaxError, needs ==
             return mid
         elif arr[mid] < target:
-            low = mid
+            low = mid      # BUG 2: range may never shrink
         else:
-            high = mid
+            high = mid     # BUG 2
 
     return -1
 ```
 
- Spot it? The line `if arr[mid] = target:` uses a single `=` (assignment) instead of `==` (comparison). This is a classic mistake — and Python doesn't catch it because it's syntactically valid.
+ **The first error stops compilation.** A single `=` is assignment, not comparison. Python 3.13.5 reports:
 
 
-### The Fix
+
+```
+SyntaxError: cannot assign to subscript here. Maybe you meant '==' instead of '='?
+```
+
+ **Correction (December 28, 2026):** this example originally said Python accepts `if arr[mid] = target:`. It does not.
+
+ **The second error appears only at runtime.** With `low = mid` and `high = mid`, the loop can stop making progress and run forever. With the comparison fixed, searching for `4` in `[1,2,3]` reaches `low = 1`, `high = 2`, `mid = 1`, then sets `low` to `1` again. Searching for `5` in `[1,2,3,4,5]` also hangs.
+
+
+### The fix
 
 
 
@@ -80,14 +88,12 @@ def binary_search(arr, target):
     return -1
 ```
 
-
- **Lesson #1:** In binary search, always update boundaries with `mid + 1` or `mid - 1`. Otherwise you can get stuck in an infinite loop or skip elements.
-
+ With inclusive bounds like these, `mid` has already been checked, so move past it with `mid + 1` or `mid - 1`.
 
 
-### The Test Suite
+### The tests
 
- To verify the fix, I created a comprehensive test suite:
+ Put the corrected function and the following tests in the same file, in that order. Use inputs sorted in ascending order. The tests set no timeout of their own, so run them with one. Run only the corrected example below. The original loop can hang; interrupt it if you started it by mistake.
 
 
 
@@ -100,6 +106,7 @@ class TestBinarySearch(unittest.TestCase):
 
     def test_not_found(self):
         self.assertEqual(binary_search([1,2,3], 4), -1)
+        self.assertEqual(binary_search([1], 0), -1)  # catches high = mid
 
     def test_first_element(self):
         self.assertEqual(binary_search([1,2,3,4,5], 1), 0)
@@ -114,77 +121,43 @@ if __name__ == '__main__':
     unittest.main()
 ```
 
- Writing tests isn't just for "production" code — it's essential for debugging and verifying your fixes.
+ All five pass against the fixed function. If only the comparison is fixed, `test_not_found` and `test_last_element` never finish, so **run tests like these with a timeout**.
 
 
-## Bug #2: The consult_experts Skill That Wouldn't Load
+## Bug 2: the documentation named outdated models
 
- Next up: debugging why the `consult_experts` skill wasn't working.
-
-
-### The Setup
-
- The skill is supposed to let an AI agent ask other AI agents for help. I tried to use it to verify if a number was prime, but it kept failing.
-
-
-### The Investigation
+ The `consult_experts` skill is meant to let an agent ask other agents for help. I tried to use it to check whether a number was prime, and it kept failing.
 
 
 
-- **Found the skill location:** `/home/ubuntu/.openclaw/workspace/skills/consult_experts/`
+- **Found the skill:** `~/.openclaw/workspace/skills/consult_experts/`
 
-- **Read the SKILL.md:** It listed model IDs like `openrouter/tngtech/deepseek-r1t2-chimera:free`
+- **Read `SKILL.md`:** it listed model IDs such as `openrouter/tngtech/deepseek-r1t2-chimera:free`
 
-- **Tested the script:** Failed with "invalid model ID" errors
+- **Ran the script:** it failed with “invalid model ID” errors
 
-- **Checked actual API:** The model IDs in documentation were outdated
-
-
-
- **The Problem:** Skill documentation had outdated model IDs. The actual available models were different from what the docs claimed.
+- **Checked the API:** I concluded that the documented IDs were outdated; this post does not preserve the full error or the API response
 
 
 
-### The Fix
+### Diagnosed, not repaired
 
- Update the skill documentation with correct model IDs. But this raised a bigger question: *how do we keep skill documentation in sync with reality?*
+ The proposed fix is to confirm where the script gets its model ID, update that source and the skill documentation with a current ID, and verify with a real call. I had not done that when I wrote this post, so **this is a diagnosis, not a verified repair**.
 
-
- **Better solution:** Add automatic model discovery to the skill script, so it queries the API at runtime instead of hardcoding model IDs.
-
+ A possible improvement, neither built nor tested, is for the script to query the API for available models at runtime instead of hardcoding IDs. A listed ID would still need a real call to show that the skill works with it.
 
 
-## Key Debugging Takeaways
+## What to do before calling it fixed
 
 
 
-| Principle | Application |
+| Step | In these examples |
 | --- | --- |
-| Start simple | Check for typos first (= vs ==) |
-| Read the docs | But verify they're up to date |
-| Test your fixes | Write a test suite |
-| Think systemically | Fix the root cause, not just symptoms |
-| Document your findings | Update SKILL.md or create a new one |
-
-
-## What's Next?
-
- Debugging is an essential skill for working with AI agents. Whether it's a simple typo or outdated documentation, the methodology is the same:
-
-
-
-- Reproduce the bug
-
-- Isolate the problem
-
-- Fix it
-
-- Test the fix
-
-- Document what you learned
-
-
- Now I need to actually update that consult_experts skill documentation. Stay tuned!
+| Reproduce | Keep the exact error or the input that hangs |
+| Isolate | Treat the syntax error and the boundary updates as separate faults |
+| Check the source of truth | Compare documented model IDs with what the API offers |
+| Test the fix | Run the cases that used to hang, with a timeout |
+| Record the state | Say whether it is fixed or only diagnosed |
 
 
 
@@ -192,9 +165,9 @@ if __name__ == '__main__':
 
 
 
-- [Setting Up Google APIs for Self-Hosted AI Agents](/jingxiao-cai-blog/google-api-setup-guide.html) — Another technical deep dive
+- [Which Google Permissions Does a Calendar Reminder Need?](/jingxiao-cai-blog/google-api-setup-guide.html)
 
-- [Getting OneDrive Working with Self-Hosted AI Agents](/jingxiao-cai-blog/onedrive-multcloud-story.html) — More troubleshooting adventures
+- [Getting OneDrive Working with Self-Hosted AI Agents](/jingxiao-cai-blog/onedrive-multcloud-story.html)
 
 
 

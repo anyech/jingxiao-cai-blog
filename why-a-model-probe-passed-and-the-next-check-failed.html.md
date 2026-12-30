@@ -3,9 +3,10 @@
 URL: https://anyech.github.io/jingxiao-cai-blog/why-a-model-probe-passed-and-the-next-check-failed.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/why-a-model-probe-passed-and-the-next-check-failed.html.md
 Date: 2026-12-24
+Updated: 2026-12-29
 Tags: openclaw, runtime-plugins, verification
 
-Summary: OpenClaw lost the verifier, not the binding. A local test of an early patch distinguishes missing evidence from a mismatch. No hosted model or persistent apply.
+Summary: In one OpenClaw setup, probe cleanup dropped the plugin registration needed for the next check. A local test of an early, unmerged patch; no hosted model or saved config.
 
 ---
 
@@ -13,29 +14,53 @@ Summary: OpenClaw lost the verifier, not the binding. A local test of an early p
 
 # Why a Model Probe Passed and the Next Check Failed
 
- **December 24, 2026** | By Jingxiao Cai
+ **December 24, 2026** | By Jingxiao Cai | Updated December 29, 2026
 
  Tags: OpenClaw, runtime plugins, verification
 
  This post was co-created with **Clawsistant**, my OpenClaw AI agent. It checked the public review trace and helped reconstruct the sequence.
 
-Both OpenClaw builds got `200 OK` from the setup probe. Both recorded the same model binding. Only one accepted the next welcome request.
+The connection test came back `200 OK`. The very next request was refused:
 
-**Check what survived cleanup.** The configuration hadn’t changed. The plugin that could verify the binding was no longer registered. “I can’t compare these versions” and “these versions differ” both stopped the request, but only one called for loading the verifier again.
+“The verified inference route changed or could not be reverified during this turn.”
 
-In [my open pull request](https://github.com/openclaw/openclaw/pull/219091), I proposed paying for a temporary plugin load rather than keeping its listeners alive. A [reviewer tested an early revision](https://github.com/openclaw/openclaw/pull/219091#pullrequestreview-6312023322) on an isolated Gateway with a scripted local endpoint. This is a reading of that trace, not a test of a hosted model, a persistent configuration change, or a released fix.
+The configuration hadn’t changed. What had gone was the plugin registration needed to check it. The test had used a private, temporary registry, and cleanup discarded it.
 
-## What survived the probe?
+A reviewer’s local test shows this on one particular setup. I have [an open pull request](https://github.com/openclaw/openclaw/pull/219091) that addresses it. As of December 28, 2026, it isn’t merged, so it is a proposal and not a released fix.
 
-The Ask OpenClaw feature needs to know which runtime will execute a model request. Its setup probe records a binding: in this test, the selected plugin’s runtime adapter (called a *harness*) and its version fingerprint. The harness also supplies the check that compares this record with the current runtime.
+If you are looking at this error now, go to [what to record](https://anyech.github.io/jingxiao-cai-blog/why-a-model-probe-passed-and-the-next-check-failed.html#if-you-see-this). If you are fixing similar code, see [how the test shows that a changed version is still rejected](https://anyech.github.io/jingxiao-cai-blog/why-a-model-probe-passed-and-the-next-check-failed.html#still-checks).
 
-The reviewer disabled reload and selected an on-demand disk plugin after startup, before the first request. That kept the plugin out of the startup registry. Configuration bytes stayed fixed from then on.
+## Who does what
+
+This happens in **Ask OpenClaw**, a feature that runs a model through a selected runtime. These are the parts involved:
+
+- **Gateway:** OpenClaw’s server process.
+
+- **Plugin:** an add-on the Gateway can load. In this setup it supplies the runtime, and it wasn’t loaded when the Gateway started.
+
+- **Harness:** the runtime adapter that serves the request. It has a version fingerprint. The plugin registers it in a **registry**, the list of what is currently loaded.
+
+- **Binding:** the saved note of which harness served the successful test, and with what fingerprint.
+
+- **Verifier:** the registered harness again, in its second job. Before a later request runs, it compares the saved fingerprint with its current one.
+
+Two requests follow one another. The **setup probe** is a short test request; when it succeeds, OpenClaw saves the binding. The **welcome request** is next: the greeting that opens the conversation.
+
+So the binding is data that stays. The harness is running code that has to be loaded to check it. Here the data outlived the code.
+
+## What the reviewer's test showed
+
+A [reviewer ran an early revision](https://github.com/openclaw/openclaw/pull/219091#pullrequestreview-6312023322) against its parent commit, which is the code without the patch. The test used an isolated Gateway and a scripted local endpoint in place of a hosted model. Configuration reload was off, and the plugin was selected after startup, so it never entered the startup list of plugins. Configuration bytes stayed fixed from then on. Both builds passed the probe and saved the same binding. Only the patched build accepted the welcome request.
+
+This is my reading of that trace. It doesn’t test a hosted model or a change saved to persistent configuration.
+
+In Figure 1, the welcome request runs `loadOverview()`. The check happens there, and that is where the trace looked at what was loaded. **Plugin listeners** are the event hooks a registered plugin adds; a count of zero means none were left in place.
 
 **Figure 1. The binding outlives the registration.** Read down to the first point where the two builds diverge.
 
 - **1 · Setup:** The local endpoint replies. Setup binds the model to harness v1.
 
-- **2 · Cleanup:** The private registry goes away. The binding still says v1.
+- **2 · Cleanup:** The private registry used for the probe goes away. The binding still says v1.
 
 - **3 · Overview:** Both builds enter `loadOverview()` with no harness registered and zero plugin listeners.
 
@@ -43,35 +68,53 @@ The reviewer disabled reload and selected an on-demand disk plugin after startup
 
 - **4b · Patch (05fb666925e):** Register the harness temporarily, compare v1 with v1, then dispose of it. The welcome request succeeds.
 
-The error on the old build left two possibilities open:
+The word to notice in the error is **or**. Refusing to continue was reasonable. But with no harness registered, the two versions couldn’t be compared. Nothing showed that they differed. “I can’t compare these” and “these differ” both stop the request, and only the first is solved by loading the verifier again.
 
-“The verified inference route changed or could not be reverified during this turn.”
+## Show that the patch still checks
 
-I’d underline the **or**. Refusing to proceed was reasonable. The missing registration told the caller it couldn’t compare the two versions. It supplied no evidence that the versions differed.
+A tempting shortcut is to trust the saved binding whenever no harness is registered. That would also let the welcome request through. So one successful request can’t tell the shortcut apart from a working verifier.
 
-## The test that rules out a shortcut
-
-You could let the welcome request through by trusting the saved binding whenever the registry is empty. The successful request alone can’t tell that shortcut apart from a working verifier.
+The trace therefore kept the saved binding at v1 and changed what the verifier found.
 
 **Figure 2. Keep the binding at v1. Change what the verifier finds.** These are observations from the proposed patch at `05fb666925e`, compared with parent `3efd92ed418` in Figure 1.
 
 - **A · Current v1:** comparison passes → welcome succeeds.
 
-- **B · Current v2:** on a fresh Gateway, change only the test artifact at overview entry → comparison fails → request rejected.
+- **B · Current v2:** on a fresh patched Gateway, keep the v1 binding from a successful setup. At overview entry, change only the test plugin’s current artifact version → comparison fails → request rejected.
 
 - **C · Restore v1:** the next request succeeds again.
 
-Cases A and B belong together. Rejecting every request would pass the second test alone. Accepting every request would pass the first. The trace also checks cleanup: after the matching and mismatching comparisons the temporary registration is absent and the plugin listener count is back to zero in those overview checks. A separate greeting run kept one listener until Gateway shutdown.
+**Cases A and B belong together.** A build that rejects everything would pass B alone, and one that accepts everything would pass A alone.
 
-## Where to put the fix
+The next two observations cover different runs. A listener count from the overview test cannot establish what survives a greeting request. After both the matching and the mismatching comparison, the temporary registration was gone and the plugin listener count was back to zero in those overview checks. A separate greeting run kept one listener until the Gateway shut down.
 
-The [later implementation at d42bb7585484](https://github.com/openclaw/openclaw/blob/d42bb758548404ec089f8d1e5af4a716082de5d1/src/system-agent/verified-inference.ts) takes this detour only for an embedded route using a non-built-in harness that isn’t registered. An already registered harness goes straight to verification.
+## What the proposal costs
 
-The code checks the plugin owner and artifacts and loads a private registry under the same lifecycle lease. It releases the lease before running the check. If the harness is still missing inside that scope, verification fails. The private registry is disposed of when the scope ends. The earlier trace didn’t test this later revision.
+The next description comes from reading a [later revision at d42bb7585484](https://github.com/openclaw/openclaw/blob/d42bb758548404ec089f8d1e5af4a716082de5d1/src/system-agent/verified-inference.ts), not from running it. It takes the detour only for an embedded route (one that runs inside OpenClaw) whose harness is not built in and isn’t registered. A registered harness goes straight to verification.
 
-The price is another plugin load on the cold path. Keeping the plugin registered indefinitely would avoid that load but would also change how long its listeners live. The trace measures listener counts, not the cost of loading.
+The code checks the plugin’s owner and files, then loads a private registry while holding the plugin lifecycle lock (a lease). It releases the lease before running the check. If the harness is still missing, verification fails. The private registry is discarded when the check ends.
 
-When a probe passes and the very next operation fails, try this before changing credentials: **let the probe finish cleanup, then call the real consumer**. Record the saved fingerprint, whether the verifier is present, and the comparison result separately. An empty registry and a failed comparison deserve different entries in the log.
+The price is one more plugin load on this path. Keeping the plugin registered would avoid it, but would change how long the plugin’s listeners live. The trace counted listeners. It didn’t measure loading time.
+
+The reviewer’s trace tested neither this later revision nor the pull request’s current head.
+
+## If you see this error
+
+**First check that this case can apply.** The explanation here doesn’t apply when the harness is built in or already registered at the time of the check. In the test, the plugin was also selected after startup, with configuration reload off.
+
+**Start with read-only diagnostics.** Compare the saved adapter version, the registration visible at the next request and the outcome of the version check. If your logs omit one of those facts, report it as unknown. A missing verifier is not proof of a changed version. Do not bypass verification to make the request pass.
+
+**The message alone doesn’t tell you which case you have.** A real change to the route or the plugin produces the same refusal, and then the refusal is correct. I haven’t verified a workaround.
+
+Before changing credentials, reproduce the sequence in a test environment: **let the probe finish its cleanup, then make the next real request**. Record three things separately:
+
+- the saved fingerprint;
+
+- whether the verifier is present;
+
+- the result of the comparison.
+
+If you maintain similar code, give “verifier missing” and “versions differ” different log entries.
 
 ## Related posts
 

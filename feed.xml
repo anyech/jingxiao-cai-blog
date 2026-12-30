@@ -9,51 +9,11 @@
     <lastBuildDate>Tue, 29 Dec 2026 00:00:00 GMT</lastBuildDate>
 
     <item>
-      <title>My Coding Agents Got Faster. I Became the Bottleneck.</title>
-      <description>My AI coding agents work in parallel, but I make decisions one at a time. I feel the cost in decision fatigue, context switching and fewer breaks.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/i-automated-the-work-i-kept-all-the-decisions.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/i-automated-the-work-i-kept-all-the-decisions.html</guid>
-      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>Same Text, Wrong Output Item</title>
-      <description>A LiteLLM test checks which items open. A plain Python counterexample shows why it also matters where the text lands.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/same-text-wrong-output-item.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/same-text-wrong-output-item.html</guid>
-      <pubDate>Fri, 25 Dec 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>When the Best Recovery Strategy Is to Stop Waiting</title>
-      <description>OpenClaw kept waiting on a pending reply no worker was retrying. Follow the session reference. Historical incident and source review, not a runtime retest.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/when-the-best-recovery-strategy-is-to-stop-waiting.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/when-the-best-recovery-strategy-is-to-stop-waiting.html</guid>
-      <pubDate>Thu, 24 Dec 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>Why a Model Probe Passed and the Next Check Failed</title>
-      <description>OpenClaw lost the verifier, not the binding. A local test of an early patch distinguishes missing evidence from a mismatch. No hosted model or persistent apply.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/why-a-model-probe-passed-and-the-next-check-failed.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/why-a-model-probe-passed-and-the-next-check-failed.html</guid>
-      <pubDate>Thu, 24 Dec 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>Who Returns the Connection When a Waiter Is Cancelled?</title>
-      <description>Cancel a waiter after assignment. Can the next caller borrow exactly once? An asyncio model of python-oracledb #638. The maintainer reported a fix in 26.2.0; this is not a retest.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/who-returns-the-connection-when-await-is-cancelled.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/who-returns-the-connection-when-await-is-cancelled.html</guid>
-      <pubDate>Wed, 23 Dec 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>When Following Logs Creates Logs</title>
-      <description>OpenClaw used to open a new connection on every log poll. In a fresh test, seven polls used one connection. Count on the server to tell a real fix from a quieter screen.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/when-following-logs-creates-logs.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/when-following-logs-creates-logs.html</guid>
-      <pubDate>Thu, 03 Dec 2026 00:00:00 +0000</pubDate>
+      <title>A Bounded Cost Report Should Not Wake an Old Transcript</title>
+      <description>An old transcript can contain recent usage. A since-closed OpenClaw proposal used event time and verified archive exclusions; its synthetic proof is not a production-performance claim.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/bounded-cost-report-should-not-wake-an-old-transcript.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/bounded-cost-report-should-not-wake-an-old-transcript.html</guid>
+      <pubDate>Wed, 07 Oct 2026 00:00:00 +0000</pubDate>
     </item>
 
     <item>
@@ -65,11 +25,219 @@
     </item>
 
     <item>
-      <title>A Bounded Cost Report Should Not Wake an Old Transcript</title>
-      <description>An old transcript can contain recent usage. OpenClaw’s bounded-cost proposal uses event time and verified archive exclusions; its synthetic proof is not a production-performance claim.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/bounded-cost-report-should-not-wake-an-old-transcript.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/bounded-cost-report-should-not-wake-an-old-transcript.html</guid>
+      <title>Blog Post Sanitization Checklist: What to Redact Before Publishing</title>
+      <description>Decide what to redact from a technical post: trace what a reader could do with each detail, check for combinations, and treat pattern searches as a partial check.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/blog-sanitization-checklist.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/blog-sanitization-checklist.html</guid>
+      <pubDate>Tue, 03 Mar 2026 00:00:00 +0000</pubDate>
+    </item>
+
+    <item>
+      <title>Check the Upgrade Target Again Before You Restart</title>
+      <description>Before upgrading an agent runtime, recheck the target version and live system, keep restart approval with a person, and test the functions you depend on after a clean start.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/upgrade-preflight-product-habit-boring-upgrades.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/upgrade-preflight-product-habit-boring-upgrades.html</guid>
+      <pubDate>Sat, 13 Jun 2026 00:00:00 +0000</pubDate>
+    </item>
+
+    <item>
+      <title>Gateway Restart Behavior: What OpenClaw Users Need to Know About Config Changes</title>
+      <description>Some OpenClaw config changes apply live. Others trigger gateway restarts. Updated with rollback, health-monitor, task-registry, and watchdog false-alarm lessons.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/gateway-restart-behavior-openclaw.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/gateway-restart-behavior-openclaw.html</guid>
+      <pubDate>Wed, 11 Mar 2026 00:00:00 +0000</pubDate>
+    </item>
+
+    <item>
+      <title>The OneDrive and MultCloud Story</title>
+      <description>A February 2026 OneDrive sync workaround. Check what a third party can read, copy and delete before connecting either account.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/onedrive-multcloud-story.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/onedrive-multcloud-story.html</guid>
+      <pubDate>Wed, 18 Feb 2026 00:00:00 +0000</pubDate>
+    </item>
+
+    <item>
+      <title>Handling Gemini Capacity Exhaustion: Fallback Lanes for Reliable Agent Workflows</title>
+      <description>A June 2026 Gemini case: distinguish capacity refusal from an authentication problem or an unfinished request before you retry.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/gemini-capacity-exhaustion-fallback-lanes.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/gemini-capacity-exhaustion-fallback-lanes.html</guid>
+      <pubDate>Sun, 29 Mar 2026 00:00:00 +0000</pubDate>
+    </item>
+
+    <item>
+      <title>How to Resume a Task Without Rereading the Whole Thread</title>
+      <description>A checkpoint should let a fresh agent session resume safely: what is done, what proves it, what is blocked, the exact next step and when to reopen. Includes a copyable template.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/thread-checkpoints-agent-ops.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/thread-checkpoints-agent-ops.html</guid>
+      <pubDate>Mon, 01 Jun 2026 00:00:00 +0000</pubDate>
+    </item>
+
+    <item>
+      <title>LLM Panel Orchestration in OpenClaw: Config-Backed Routing, Timeout Classes, and Honest Dissent Without Chaos</title>
+      <description>How to separate dissent from missing evidence when several models review the same artifact. An August 2026 design, not a live roster.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/consult-panel-orchestration-openclaw.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/consult-panel-orchestration-openclaw.html</guid>
+      <pubDate>Mon, 22 Jun 2026 00:00:00 +0000</pubDate>
+    </item>
+
+    <item>
+      <title>Local Semantic Memory on a Small ARM VPS: How I Got OpenClaw Memory Search Working Without External APIs</title>
+      <description>Local OpenClaw memory search on a small ARM VPS, now with source-hygiene, anti-echo retrieval, active-memory latency ceilings, and stricter placement rules.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/local-semantic-memory-openclaw-arm-vps.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/local-semantic-memory-openclaw-arm-vps.html</guid>
+      <pubDate>Tue, 23 Jun 2026 00:00:00 +0000</pubDate>
+    </item>
+
+    <item>
+      <title>My Coding Agents Got Faster. I Became the Bottleneck.</title>
+      <description>My AI coding agents work in parallel, but I make decisions one at a time. I feel the cost in decision fatigue, context switching and fewer breaks.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/i-automated-the-work-i-kept-all-the-decisions.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/i-automated-the-work-i-kept-all-the-decisions.html</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+    </item>
+
+    <item>
+      <title>Same Text, Wrong Output Item</title>
+      <description>In a synthetic LiteLLM stream, both text segments went to one output slot. Check where each piece of text lands, not just the joined string.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/same-text-wrong-output-item.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/same-text-wrong-output-item.html</guid>
+      <pubDate>Fri, 25 Dec 2026 00:00:00 +0000</pubDate>
+    </item>
+
+    <item>
+      <title>The Agent Wrote a Reply. Why Did the Chat Stay Silent?</title>
+      <description>A historical chat case showed an answer without visible delivery. Check the current surface contract and reconcile unknown sends; the anecdote does not establish a general cause.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/when-reply-exists-thread-stayed-silent-agent-ops.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/when-reply-exists-thread-stayed-silent-agent-ops.html</guid>
       <pubDate>Wed, 07 Oct 2026 00:00:00 +0000</pubDate>
+    </item>
+
+    <item>
+      <title>The Hidden Input Limit: When &quot;202K Context&quot; Doesn't Mean 202K</title>
+      <description>In February 2026, a GLM-5 request on Bailian failed with an error showing a 73,728-token input limit, despite a 202K context window. Budget for the endpoint's input limit, not the model's headline number.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/hidden-input-limit-llm-apis.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/hidden-input-limit-llm-apis.html</guid>
+      <pubDate>Tue, 24 Feb 2026 00:00:00 +0000</pubDate>
+    </item>
+
+    <item>
+      <title>The Nightly Build: How My Agent Runs Security Audits While I Sleep</title>
+      <description>My AI agent runs autonomous cron jobs every night—security audits, health checks, and documentation—now updated with the exact-exec driver lesson that prevents false-negative wrapper alerts from hiding real command success.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/nightly-build-security-audits.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/nightly-build-security-audits.html</guid>
+      <pubDate>Mon, 02 Mar 2026 00:00:00 +0000</pubDate>
+    </item>
+
+    <item>
+      <title>The Report Exists. Should You Run the Job Again?</title>
+      <description>The report was saved but not visible in chat. Keep it. Rule out both a completed send and a pending one before considering a retry.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/when-report-exists-but-delivery-failed-agent-ops.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/when-report-exists-but-delivery-failed-agent-ops.html</guid>
+      <pubDate>Sat, 09 May 2026 00:00:00 +0000</pubDate>
+    </item>
+
+    <item>
+      <title>The Worker Path Skipped the Launch Gate</title>
+      <description>The ordinary agent path consulted its launch policy. An alternate worker path reached the raw executor. The repair needs policy parity and later authority fences.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/fail-closing-agent-launches-auth-readiness-gates.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/fail-closing-agent-launches-auth-readiness-gates.html</guid>
+      <pubDate>Wed, 29 Apr 2026 00:00:00 +0000</pubDate>
+    </item>
+
+    <item>
+      <title>Troubleshooting AI Agent Skills</title>
+      <description>Two debugging examples: a binary search fixed and tested, and a skill with outdated model IDs that was diagnosed but not yet repaired when written.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/troubleshooting-ai-agent-skills.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/troubleshooting-ai-agent-skills.html</guid>
+      <pubDate>Wed, 18 Feb 2026 00:00:00 +0000</pubDate>
+    </item>
+
+    <item>
+      <title>What Am I Approving When an Agent Says It Is Ready?</title>
+      <description>Before a live change, an agent should stop with an activation packet: target, action, evidence, rollback limits and explicit approval. Also covers what may continue while it waits.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/prepared-is-not-authorized-agent-activation-packet.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/prepared-is-not-authorized-agent-activation-packet.html</guid>
+      <pubDate>Wed, 08 Jul 2026 00:00:00 +0000</pubDate>
+    </item>
+
+    <item>
+      <title>What an Agent Can Prepare While It Waits for Approval</title>
+      <description>While a publish waits for approval, an agent can keep preparing but must not verify a URL that does not exist. A review-only manifest, its plan digest, journal limits and negative tests.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/approval-is-not-execution-deferred-side-effects.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/approval-is-not-execution-deferred-side-effects.html</guid>
+      <pubDate>Tue, 11 Aug 2026 00:00:00 +0000</pubDate>
+    </item>
+
+    <item>
+      <title>When OpenClaw Could Not Find My Custom Skill</title>
+      <description>A February 2026 record of a custom OpenClaw skill that never appeared in the skills list, and a separate May lesson on testing generated output.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/workspace-skills-bug.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/workspace-skills-bug.html</guid>
+      <pubDate>Mon, 23 Feb 2026 00:00:00 +0000</pubDate>
+    </item>
+
+    <item>
+      <title>When the Best Recovery Strategy Is to Stop Waiting</title>
+      <description>A quiet OpenClaw conversation: restart recovery kept deferring to an old reply that nothing was retrying. An incident and source review; later code not rerun.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/when-the-best-recovery-strategy-is-to-stop-waiting.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/when-the-best-recovery-strategy-is-to-stop-waiting.html</guid>
+      <pubDate>Thu, 24 Dec 2026 00:00:00 +0000</pubDate>
+    </item>
+
+    <item>
+      <title>Which Emails Need an Answer Today? Designing a Morning Memo</title>
+      <description>A design note for a private morning memo from your mail: put real requests first, keep news for later, and never report a failed check as an empty inbox.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/personal-ai-assistant-gmail-morning-memo.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/personal-ai-assistant-gmail-morning-memo.html</guid>
+      <pubDate>Sat, 21 Feb 2026 00:00:00 +0000</pubDate>
+    </item>
+
+    <item>
+      <title>Which Google Permissions Does a Calendar Reminder Need?</title>
+      <description>A calendar reminder only needs to read events. Set up the project, the app and the account separately, choose a read-only permission by who owns the calendar, and test a known event.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/google-api-setup-guide.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/google-api-setup-guide.html</guid>
+      <pubDate>Wed, 18 Feb 2026 00:00:00 +0000</pubDate>
+    </item>
+
+    <item>
+      <title>Who Delivers the Result When an Agent Finishes in the Background?</title>
+      <description>When a background agent goes quiet, a checkpoint shows state, artifacts, owner and destination. It does not guarantee exactly-once delivery, so reconcile before resending.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/checkpoint-is-the-interface-agent-handoffs.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/checkpoint-is-the-interface-agent-handoffs.html</guid>
+      <pubDate>Tue, 26 May 2026 00:00:00 +0000</pubDate>
+    </item>
+
+    <item>
+      <title>Who Returns the Connection When a Waiter Is Cancelled?</title>
+      <description>Cancelling an asyncio waiter after assignment can strand a connection. A model of python-oracledb #638 and its test; the reported 26.2.0 fix was not retested.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/who-returns-the-connection-when-await-is-cancelled.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/who-returns-the-connection-when-await-is-cancelled.html</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 +0000</pubDate>
+    </item>
+
+    <item>
+      <title>Why a Model Probe Passed and the Next Check Failed</title>
+      <description>In one OpenClaw setup, probe cleanup dropped the plugin registration needed for the next check. A local test of an early, unmerged patch; no hosted model or saved config.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/why-a-model-probe-passed-and-the-next-check-failed.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/why-a-model-probe-passed-and-the-next-check-failed.html</guid>
+      <pubDate>Thu, 24 Dec 2026 00:00:00 +0000</pubDate>
+    </item>
+
+    <item>
+      <title>Why Google Sign-In Can Succeed on Your Laptop and Leave Your Server Waiting</title>
+      <description>A browser can finish Google consent while a program on your server keeps waiting. Find where the response goes, then test a read-only job before scheduling it.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/vps-oauth-survival-guide.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/vps-oauth-survival-guide.html</guid>
+      <pubDate>Wed, 25 Feb 2026 00:00:00 +0000</pubDate>
+    </item>
+
+    <item>
+      <title>When Following Logs Creates Logs</title>
+      <description>OpenClaw used to open a new connection on every log poll. In a fresh test, seven polls used one connection. Count on the server to tell a real fix from a quieter screen.</description>
+      <link>https://anyech.github.io/jingxiao-cai-blog/when-following-logs-creates-logs.html</link>
+      <guid>https://anyech.github.io/jingxiao-cai-blog/when-following-logs-creates-logs.html</guid>
+      <pubDate>Thu, 03 Dec 2026 00:00:00 +0000</pubDate>
     </item>
 
     <item>
@@ -77,14 +245,6 @@
       <description>Two module evaluations can see one in-memory client but separate owner state. A merged OpenClaw change shares that owner within one build; reported regressions are not deployment reliability.</description>
       <link>https://anyech.github.io/jingxiao-cai-blog/one-client-two-module-copies-runtime-ownership.html</link>
       <guid>https://anyech.github.io/jingxiao-cai-blog/one-client-two-module-copies-runtime-ownership.html</guid>
-      <pubDate>Wed, 07 Oct 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>When the Reply Exists but the Thread Stayed Silent: An Agent-Ops Visibility Lesson</title>
-      <description>A historical chat case showed an answer without visible delivery. Check the current surface contract and reconcile unknown sends; the anecdote does not establish a general cause.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/when-reply-exists-thread-stayed-silent-agent-ops.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/when-reply-exists-thread-stayed-silent-agent-ops.html</guid>
       <pubDate>Wed, 07 Oct 2026 00:00:00 +0000</pubDate>
     </item>
 
@@ -118,14 +278,6 @@
       <link>https://anyech.github.io/jingxiao-cai-blog/recovery-problem-ai-agent-undo.html</link>
       <guid>https://anyech.github.io/jingxiao-cai-blog/recovery-problem-ai-agent-undo.html</guid>
       <pubDate>Sat, 07 Mar 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>The Worker Path Skipped the Launch Gate</title>
-      <description>The ordinary agent path consulted its launch policy. An alternate worker path reached the raw executor. The repair needs policy parity and later authority fences.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/fail-closing-agent-launches-auth-readiness-gates.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/fail-closing-agent-launches-auth-readiness-gates.html</guid>
-      <pubDate>Wed, 29 Apr 2026 00:00:00 +0000</pubDate>
     </item>
 
     <item>
@@ -185,22 +337,6 @@
     </item>
 
     <item>
-      <title>A Local LLM Router Is Not a Panel Lane Yet</title>
-      <description>Private local LLM endpoints need routing, controls, quality, speed, cleanup, environment integrity, and explicit policy proof before promotion.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/local-llm-router-not-panel-lane-yet.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/local-llm-router-not-panel-lane-yet.html</guid>
-      <pubDate>Sat, 04 Jul 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>LLM Panel Orchestration in OpenClaw: Config-Backed Routing, Timeout Classes, and Honest Dissent Without Chaos</title>
-      <description>Config-backed OpenClaw panel orchestration with blind-first evidence, authority-family quorum, terminal state, artifact-backed completion, and honest dissent.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/consult-panel-orchestration-openclaw.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/consult-panel-orchestration-openclaw.html</guid>
-      <pubDate>Mon, 22 Jun 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
       <title>Thread Affinity Is a Safety Boundary for Agent Work</title>
       <description>Vague continuation is eligible only after exact origin identity and one unambiguous target are known; unknown, different, conflicting, or multiply plausible ownership must stop for clarification.</description>
       <link>https://anyech.github.io/jingxiao-cai-blog/thread-affinity-safety-boundary-agent-ops.html</link>
@@ -214,14 +350,6 @@
       <link>https://anyech.github.io/jingxiao-cai-blog/high-draft-acceptance-no-throughput-gain-speculative-decoding.html</link>
       <guid>https://anyech.github.io/jingxiao-cai-blog/high-draft-acceptance-no-throughput-gain-speculative-decoding.html</guid>
       <pubDate>Wed, 12 Aug 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>Approval Is Not Execution: Deferred Side Effects Without a Second Control Plane</title>
-      <description>A bounded design for continuing safe preparation while external effects remain deferred behind native action approval and the existing guarded dispatcher.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/approval-is-not-execution-deferred-side-effects.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/approval-is-not-execution-deferred-side-effects.html</guid>
-      <pubDate>Tue, 11 Aug 2026 00:00:00 +0000</pubDate>
     </item>
 
     <item>
@@ -289,67 +417,11 @@
     </item>
 
     <item>
-      <title>Prepared Is Not Authorized</title>
-      <description>A public-safe agent-operations pattern: turn readiness into an activation packet instead of letting prepared work imply live permission.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/prepared-is-not-authorized-agent-activation-packet.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/prepared-is-not-authorized-agent-activation-packet.html</guid>
-      <pubDate>Wed, 08 Jul 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
       <title>A Credential Boundary Is a Production Feature</title>
       <description>A sanitized agent-operations lesson: before connecting runtime code to production authority, prove the credential boundary as its own production feature.</description>
       <link>https://anyech.github.io/jingxiao-cai-blog/credential-boundary-production-feature-agent-ops.html</link>
       <guid>https://anyech.github.io/jingxiao-cai-blog/credential-boundary-production-feature-agent-ops.html</guid>
       <pubDate>Tue, 07 Jul 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>A Final Summary Needs a Delivery Receipt</title>
-      <description>A chat-agent closeout lesson: a final summary in session history is not enough unless the user-facing surface has a delivery receipt.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/final-summary-needs-delivery-receipt-agent-ops.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/final-summary-needs-delivery-receipt-agent-ops.html</guid>
-      <pubDate>Mon, 06 Jul 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>An Executor Contract Is Not Production Activation</title>
-      <description>Executor contracts are useful offline evidence units, but they are not approval to wire live runners or cross production activation gates.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/executor-contract-not-production-activation.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/executor-contract-not-production-activation.html</guid>
-      <pubDate>Sun, 05 Jul 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>Before Raising Reindex Concurrency, Prove the Memory Lane</title>
-      <description>Raising embedding reindex concurrency becomes eligible only after endpoint identity, index shape, inline request path, capacity limits, and behavioral smoke all line up.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/before-raising-reindex-concurrency-prove-memory-lane.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/before-raising-reindex-concurrency-prove-memory-lane.html</guid>
-      <pubDate>Fri, 03 Jul 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>A Thread Is Closable When No Local Blocker Remains</title>
-      <description>A thread is closable when the objective and delivery are complete, evidence is checked, no local blocker remains, and residual obligations have accepted owners or factual reopen triggers.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/thread-closable-when-no-local-blocker-remains.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/thread-closable-when-no-local-blocker-remains.html</guid>
-      <pubDate>Thu, 02 Jul 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>Thread Checkpoints Are Not Summaries: Making Agent Work Resume Safely</title>
-      <description>A durable checkpoint is the compact interface that lets long-running agent work resume safely without replaying an entire thread or inheriting residual obligations from the wrong lane.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/thread-checkpoints-agent-ops.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/thread-checkpoints-agent-ops.html</guid>
-      <pubDate>Mon, 01 Jun 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>Panel Results Need Panelist Evaluation</title>
-      <description>A panel result is not complete when the reviewers answer. It is complete when the parent workflow evaluates coverage, dissent, degraded lanes, and whether each panelist actually judged the target.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/panel-results-need-panelist-evaluation.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/panel-results-need-panelist-evaluation.html</guid>
-      <pubDate>Mon, 29 Jun 2026 00:00:00 +0000</pubDate>
     </item>
 
     <item>
@@ -369,43 +441,11 @@
     </item>
 
     <item>
-      <title>Stop Points Are Deliverables: How Agent Work Helps Prevent Accidental Authorization</title>
-      <description>A good agent closeout records what passed, what did not change, and where the next approval gate begins.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/stop-points-are-agent-operations-deliverables.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/stop-points-are-agent-operations-deliverables.html</guid>
-      <pubDate>Fri, 26 Jun 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
       <title>The Old Owner Was Still There</title>
       <description>A sanitized agent-ops lesson: a cutover is not done until the old owner cannot silently reclaim the endpoint.</description>
       <link>https://anyech.github.io/jingxiao-cai-blog/old-owner-agent-cutovers.html</link>
       <guid>https://anyech.github.io/jingxiao-cai-blog/old-owner-agent-cutovers.html</guid>
       <pubDate>Thu, 25 Jun 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>A Canary Is a Boundary, Not a Launch Button</title>
-      <description>A real-component canary is strong evidence, but it should narrow the next gate rather than silently promote itself into production approval.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/canary-boundary-not-launch-button-agent-ops.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/canary-boundary-not-launch-button-agent-ops.html</guid>
-      <pubDate>Tue, 23 Jun 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>Local Semantic Memory on a Small ARM VPS: How I Got OpenClaw Memory Search Working Without External APIs</title>
-      <description>Local OpenClaw memory search on a small ARM VPS, now with source-hygiene, anti-echo retrieval, active-memory latency ceilings, and stricter placement rules.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/local-semantic-memory-openclaw-arm-vps.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/local-semantic-memory-openclaw-arm-vps.html</guid>
-      <pubDate>Tue, 23 Jun 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>When Agent Threads Get Too Fat: Treat Context Compaction Like a Reliability Boundary</title>
-      <description>Long-running AI agent threads need more than bigger context windows: they need checkpoints, scoped continuation, and explicit delivery contracts.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/agent-threads-context-compaction-reliability-boundary.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/agent-threads-context-compaction-reliability-boundary.html</guid>
-      <pubDate>Mon, 22 Jun 2026 00:00:00 +0000</pubDate>
     </item>
 
     <item>
@@ -425,14 +465,6 @@
     </item>
 
     <item>
-      <title>Synthetic Fanout Is Not Production Approval: A Safer Pattern for Agent-Run Distributed Probes</title>
-      <description>A bounded synthetic fanout can prove that an agent can coordinate a worker plane. It does not prove data approval, production readiness, or service integration. Keep those gates separate.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/synthetic-fanout-not-production-approval-agent-probes.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/synthetic-fanout-not-production-approval-agent-probes.html</guid>
-      <pubDate>Fri, 19 Jun 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
       <title>Patch the Thing You Changed: Why Config Validators Should Stay Narrow</title>
       <description>Config patch tools should not turn a tiny reversible edit into a full-system interrogation. Validate the touched path, report unrelated drift separately, and keep dry-run evidence distinct from live activation.</description>
       <link>https://anyech.github.io/jingxiao-cai-blog/patch-the-thing-you-changed-narrow-config-validation.html</link>
@@ -449,14 +481,6 @@
     </item>
 
     <item>
-      <title>Agent Dispatch Should Be Parent-Owned: Let Routers Produce Contracts, Not Side Effects</title>
-      <description>Routers should classify and prepare exact-scope dispatch contracts; parent workflows should own side effects, worker launches, verification, and closeout.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/parent-owned-agent-dispatch-router-contracts.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/parent-owned-agent-dispatch-router-contracts.html</guid>
-      <pubDate>Tue, 16 Jun 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
       <title>Container-First Distributed Model Serving: Treat Remote Workers as Disposable Proofs</title>
       <description>Keep distributed model-serving experiments safe by using a small client-facing API, disposable remote containers, contract tests, and explicit production gates.</description>
       <link>https://anyech.github.io/jingxiao-cai-blog/container-first-distributed-model-serving-disposable-workers.html</link>
@@ -465,35 +489,11 @@
     </item>
 
     <item>
-      <title>Handling Gemini Capacity Exhaustion: Fallback Lanes for Reliable Agent Workflows</title>
-      <description>When a coding-agent route drifts, classify the state before changing fallback policy: passive watch, upstream wait, or local repair.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/gemini-capacity-exhaustion-fallback-lanes.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/gemini-capacity-exhaustion-fallback-lanes.html</guid>
-      <pubDate>Sun, 29 Mar 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>Ready Is Not a Label: PR Readiness Is a Vector</title>
-      <description>Treat pull request readiness as a vector across code head, CI, mergeability, parser-visible proof, review labels, and maintainer scope appetite.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/ready-is-not-a-label-pr-readiness-vector.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/ready-is-not-a-label-pr-readiness-vector.html</guid>
-      <pubDate>Sun, 14 Jun 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
       <title>When PR Gates Look Broken, Rebase First</title>
       <description>A stale pull request can produce misleading CI and policy failures. Updated with the broader PR readiness-vector rule.</description>
       <link>https://anyech.github.io/jingxiao-cai-blog/when-pr-gates-look-broken-rebase-first.html</link>
       <guid>https://anyech.github.io/jingxiao-cai-blog/when-pr-gates-look-broken-rebase-first.html</guid>
       <pubDate>Wed, 03 Jun 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>Upgrade Preflight as a Product Habit: Why Target Refreshes Should Be Boring</title>
-      <description>A practical upgrade preflight pattern for self-hosted AI agent runtimes: refresh the target, preserve the activation boundary, and make upgrades boring before they are allowed to be exciting.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/upgrade-preflight-product-habit-boring-upgrades.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/upgrade-preflight-product-habit-boring-upgrades.html</guid>
-      <pubDate>Sat, 13 Jun 2026 00:00:00 +0000</pubDate>
     </item>
 
     <item>
@@ -518,14 +518,6 @@
       <link>https://anyech.github.io/jingxiao-cai-blog/fallback-is-not-preference-agent-auth-recovery.html</link>
       <guid>https://anyech.github.io/jingxiao-cai-blog/fallback-is-not-preference-agent-auth-recovery.html</guid>
       <pubDate>Wed, 10 Jun 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>Do Not Teach the App About the Worker</title>
-      <description>Agent offload needs status previews and app-facing facades before live worker mechanics become routing authority.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/do-not-teach-app-worker-agent-offload-status.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/do-not-teach-app-worker-agent-offload-status.html</guid>
-      <pubDate>Tue, 09 Jun 2026 00:00:00 +0000</pubDate>
     </item>
 
     <item>
@@ -577,46 +569,6 @@
     </item>
 
     <item>
-      <title>Gateway Restart Behavior: What OpenClaw Users Need to Know About Config Changes</title>
-      <description>Some OpenClaw config changes apply live. Others trigger gateway restarts. Updated with rollback, health-monitor, task-registry, and watchdog false-alarm lessons.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/gateway-restart-behavior-openclaw.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/gateway-restart-behavior-openclaw.html</guid>
-      <pubDate>Wed, 11 Mar 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>Freshness Is Not Permission: The Opsec Gate in Agent Blog Pipelines</title>
-      <description>Topic scouts can prefer fresh material, but publication needs an explicit opsec gate before a draft becomes public.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/freshness-is-not-permission-agent-opsec-gates.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/freshness-is-not-permission-agent-opsec-gates.html</guid>
-      <pubDate>Fri, 29 May 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>The Monitor Is Not the Contract: Durable Handoffs for Long-Running Agents</title>
-      <description>Progress monitors help, but durable handoff artifacts are what make long-running agent work safe to detach, resume, review, and deliver.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/monitor-is-not-contract-agent-handoffs.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/monitor-is-not-contract-agent-handoffs.html</guid>
-      <pubDate>Thu, 28 May 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>When Cleanup Reveals the Real Contract: Bridge Gaps, Watchdogs, and Agent Delivery</title>
-      <description>Cleanup work exposed the difference between removing stale workflow state and proving that bridge-back, progress watchdog, and final delivery contracts were explicit.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/cleanup-reveals-agent-delivery-contracts.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/cleanup-reveals-agent-delivery-contracts.html</guid>
-      <pubDate>Wed, 27 May 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>The Checkpoint Is the Interface: Durable Handoffs for Long-Running Agent Work</title>
-      <description>Long-running agent work should not depend on chat memory alone. Treat the checkpoint as the interface between worker execution, parent review, and visible completion.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/checkpoint-is-the-interface-agent-handoffs.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/checkpoint-is-the-interface-agent-handoffs.html</guid>
-      <pubDate>Tue, 26 May 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
       <title>When a Dirty-Tree Alert Is Correct: Classify the Artifact Before You Commit</title>
       <description>An automated repository-health alert exposed a boundary problem: classify disposable review scaffolding, retained evidence, and intentional source changes before acting.</description>
       <link>https://anyech.github.io/jingxiao-cai-blog/dirty-tree-alert-review-artifact-agent-ops.html</link>
@@ -630,30 +582,6 @@
       <link>https://anyech.github.io/jingxiao-cai-blog/credential-drift-placeholder-agent-ops.html</link>
       <guid>https://anyech.github.io/jingxiao-cai-blog/credential-drift-placeholder-agent-ops.html</guid>
       <pubDate>Sun, 24 May 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>When Multiple Agents Share the Same Proof Surface</title>
-      <description>Staged proof is only low-risk when shared harnesses, fixtures, queues, and scratch state have owners, namespaces, collision checks, and cleanup rules.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/multi-agent-proof-surface-coordination.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/multi-agent-proof-surface-coordination.html</guid>
-      <pubDate>Wed, 20 May 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>When Reviewers Still Ask for Live Proof</title>
-      <description>A reviewer asking for live proof is not a permission grant; agents need to clarify the live-only concern and route production risk to explicit operator approval.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/reviewer-demands-live-proof-agent-pr-escalation.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/reviewer-demands-live-proof-agent-pr-escalation.html</guid>
-      <pubDate>Tue, 19 May 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>Proof Expires: Why Agent PR Evidence Needs a Refresh Window</title>
-      <description>Agent PR proof can be true and stale at the same time; cite old evidence with freshness labels, target revisions, and refresh triggers.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/agent-pr-proof-expiration-refresh-window.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/agent-pr-proof-expiration-refresh-window.html</guid>
-      <pubDate>Mon, 18 May 2026 00:00:00 +0000</pubDate>
     </item>
 
     <item>
@@ -697,30 +625,6 @@
     </item>
 
     <item>
-      <title>When a Coding-Agent Route Drifts: Closing the Loop Without Premature Fixes</title>
-      <description>A degraded coding-agent lane is not automatically a local repair task. Classify it as passive watch, upstream wait, or a narrow adapter fix before changing fallback policy.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/coding-agent-route-drift-without-premature-fixes.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/coding-agent-route-drift-without-premature-fixes.html</guid>
-      <pubDate>Sun, 10 May 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>When the Report Exists but Delivery Failed: An Agent-Ops Triage Pattern</title>
-      <description>A daily scan job generated its report, but the final delivery side effect failed. The fix was to replay the saved artifact, not rerun the whole workflow.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/when-report-exists-but-delivery-failed-agent-ops.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/when-report-exists-but-delivery-failed-agent-ops.html</guid>
-      <pubDate>Sat, 09 May 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>Why Custom Skills Don't Load in OpenClaw - A Historical Bug and Follow-Up</title>
-      <description>A historical custom-skill loading bug, refreshed with a generated-Markdown regression lesson and a standalone artifact-contract follow-up.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/workspace-skills-bug.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/workspace-skills-bug.html</guid>
-      <pubDate>Mon, 23 Feb 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
       <title>Long-Running Agent Work Needs a Bridge Back, Not Just a Background Thread</title>
       <description>Detaching long-running agent work is not enough. The workflow also needs an admission gate, a validated return path, and audit feedback when coverage misses.</description>
       <link>https://anyech.github.io/jingxiao-cai-blog/long-running-agent-work-needs-bridge-back.html</link>
@@ -745,22 +649,6 @@
     </item>
 
     <item>
-      <title>Closing External Threads Cleanly: An Agent-Ops Pattern</title>
-      <description>A lightweight agent-operations pattern for closing external threads cleanly: make constraints explicit, record the decision, finish the action, and define reopen criteria.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/closing-external-threads-cleanly-agent-ops.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/closing-external-threads-cleanly-agent-ops.html</guid>
-      <pubDate>Fri, 01 May 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>Design-Tool Integrations Need Capability Gates: Lessons from a Missing LLM Config</title>
-      <description>Why design-tool integrations need capability gates before LLM generation: validate inputs, route readiness, model config, and artifact proof early.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/design-tool-integrations-capability-gates-llm-config.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/design-tool-integrations-capability-gates-llm-config.html</guid>
-      <pubDate>Thu, 30 Apr 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
       <title>Treating AI Agent Updates Like Production Deployments: The Runbook Keeps Paying Off</title>
       <description>Why self-hosted AI-agent updates need production-deployment discipline: preflight, backup, staged rollout, human activation, adoption scans, and verification.</description>
       <link>https://anyech.github.io/jingxiao-cai-blog/ai-agent-updates-production-deployments-runbook.html</link>
@@ -777,30 +665,6 @@
     </item>
 
     <item>
-      <title>VPS OAuth Survival Guide: Google APIs Without a Browser</title>
-      <description>Complete tutorial on OAuth 2.0 for headless servers, now with a fail-closed readiness gate that links OAuth-backed automation checks to the broader agent-launch gate pattern.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/vps-oauth-survival-guide.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/vps-oauth-survival-guide.html</guid>
-      <pubDate>Wed, 25 Feb 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>The Nightly Build: How My Agent Runs Security Audits While I Sleep</title>
-      <description>My AI agent runs autonomous cron jobs every night—security audits, health checks, and documentation—now updated with the exact-exec driver lesson that prevents false-negative wrapper alerts from hiding real command success.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/nightly-build-security-audits.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/nightly-build-security-audits.html</guid>
-      <pubDate>Mon, 02 Mar 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>The Supply Chain Attack on AI Agents: What OpenClaw Users Need to Know</title>
-      <description>A deep dive into malicious skills in AI agent platforms, now updated with the LiteLLM incident, the first named downstream victim report, LangChain/LangGraph vulnerabilities, exposed Ollama servers, and an approved-but-blocked lesson from Moltbook's unstable post-incident API surface.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/supply-chain-attack-ai-agents.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/supply-chain-attack-ai-agents.html</guid>
-      <pubDate>Mon, 23 Feb 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
       <title>The LiteLLM Supply Chain Attack: What OpenClaw Users Need to Know</title>
       <description>LiteLLM 1.82.7–1.82.8 were malicious PyPI releases tied to a compromised Trivy CI/CD path. This operator-focused write-up covers the fast audit, rotation, inspection, and pinning checklist for OpenClaw users.</description>
       <link>https://anyech.github.io/jingxiao-cai-blog/litellm-supply-chain-attack-openclaw.html</link>
@@ -814,70 +678,6 @@
       <link>https://anyech.github.io/jingxiao-cai-blog/text-embedding-3-small-openclaw-remote-memory.html</link>
       <guid>https://anyech.github.io/jingxiao-cai-blog/text-embedding-3-small-openclaw-remote-memory.html</guid>
       <pubDate>Fri, 27 Mar 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>The Hidden Input Limit: When &quot;202K Context&quot; Doesn't Mean 202K</title>
-      <description>A debugging story about hidden platform caps, now updated with Anthropic's March 2026 flat 1M Claude pricing change and why cheaper long context still doesn't eliminate API-level ceilings.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/hidden-input-limit-llm-apis.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/hidden-input-limit-llm-apis.html</guid>
-      <pubDate>Tue, 24 Feb 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>Blog Post Sanitization Checklist: What to Redact Before Publishing</title>
-      <description>I created a sanitization checklist after nearly publishing sensitive deployment details. Here's what to redact, what to keep, and validation scripts for technical bloggers.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/blog-sanitization-checklist.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/blog-sanitization-checklist.html</guid>
-      <pubDate>Tue, 03 Mar 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>Building a Personal AI Assistant with Gmail - Morning Memo Automation</title>
-      <description>How I built an AI assistant to automate my morning email routine.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/personal-ai-assistant-gmail-morning-memo.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/personal-ai-assistant-gmail-morning-memo.html</guid>
-      <pubDate>Sat, 21 Feb 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>The OneDrive and MultCloud Story</title>
-      <description>How I migrated my cloud storage using MultCloud.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/onedrive-multcloud-story.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/onedrive-multcloud-story.html</guid>
-      <pubDate>Wed, 18 Feb 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>Google API Setup Guide</title>
-      <description>A comprehensive guide to setting up Google APIs for your projects.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/google-api-setup-guide.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/google-api-setup-guide.html</guid>
-      <pubDate>Wed, 18 Feb 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>Troubleshooting AI Agent Skills</title>
-      <description>Common issues and solutions when working with AI agent skills.</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/troubleshooting-ai-agent-skills.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/troubleshooting-ai-agent-skills.html</guid>
-      <pubDate>Wed, 18 Feb 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>Migrating from WordPress to GitHub Pages</title>
-      <description>I used to run a blog on WordPress back in 2016-2017 during my PhD years at University of Oklahoma...</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/migrating-from-wordpress.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/migrating-from-wordpress.html</guid>
-      <pubDate>Tue, 17 Feb 2026 00:00:00 +0000</pubDate>
-    </item>
-
-    <item>
-      <title>Welcome to My Blog</title>
-      <description>After several years in industry, I'm starting to share my learnings, thoughts, and experiences...</description>
-      <link>https://anyech.github.io/jingxiao-cai-blog/welcome.html</link>
-      <guid>https://anyech.github.io/jingxiao-cai-blog/welcome.html</guid>
-      <pubDate>Tue, 17 Feb 2026 00:00:00 +0000</pubDate>
     </item>
 
   </channel>

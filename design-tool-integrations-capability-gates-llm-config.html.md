@@ -1,5 +1,7 @@
 # Design-Tool Integrations Need Capability Gates: Lessons from a Missing LLM Config
 
+**Archived.** Historical context only, not current guidance. [Related reading](https://anyech.github.io/jingxiao-cai-blog/reachable-is-not-ready-agent-runtime-offload.html)
+
 URL: https://anyech.github.io/jingxiao-cai-blog/design-tool-integrations-capability-gates-llm-config.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/design-tool-integrations-capability-gates-llm-config.html.md
 Date: 2026-04-30

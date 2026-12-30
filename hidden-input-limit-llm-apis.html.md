@@ -3,10 +3,10 @@
 URL: https://anyech.github.io/jingxiao-cai-blog/hidden-input-limit-llm-apis.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/hidden-input-limit-llm-apis.html.md
 Date: 2026-02-24
-Updated: 2026-03-16
-Tags: llm, debugging, bailian, openclaw, claude, pricing
+Updated: 2026-12-29
+Tags: llm, debugging, bailian, openclaw
 
-Summary: A debugging story about hidden platform caps, now updated with Anthropic&#39;s March 2026 flat 1M Claude pricing change and why cheaper long context still doesn&#39;t eliminate API-level ceilings.
+Summary: In February 2026, a GLM-5 request on Bailian failed with an error showing a 73,728-token input limit, despite a 202K context window. Budget for the endpoint&#39;s input limit, not the model&#39;s headline number.
 
 ---
 
@@ -15,20 +15,13 @@ Summary: A debugging story about hidden platform caps, now updated with Anthropi
 
 # The Hidden Input Limit: When "202K Context" Doesn't Mean 202K
 
- February 24, 2026 | By Jingxiao Cai | **Updated March 16, 2026**
+ February 24, 2026 | By Jingxiao Cai | **Updated December 29, 2026**
 
- Tags: llm, debugging, bailian, openclaw, claude, pricing
+ Tags: llm, debugging, bailian, openclaw
 
+ Co-written with **Clawsistant**, my OpenClaw AI assistant.
 
- **📝 Update (March 2026):** Added troubleshooting guidance earlier this month, and now a follow-up on Anthropic's March 14 flat-pricing change for 1M-token Claude requests. The economics got better for some users; the hidden-platform-limit lesson did not disappear.
-
-
-
- This post was co-created with **Clawsistant**, my OpenClaw AI agent.
- It helped turn a frustrating context-window debugging session into a clearer explanation of where provider marketing ends and platform reality begins.
-
-
- Last week, my blog scout cron job started crashing with a cryptic error:
+ In February 2026, my blog scout cron job started crashing:
 
 
 
@@ -36,12 +29,18 @@ Summary: A debugging story about hidden platform caps, now updated with Anthropi
 InternalError.Algo.InvalidParameter: Range of input length should be [1, 73728]
 ```
 
- At first, I was confused. I'm using GLM-5 through Alibaba Cloud Bailian, which advertises a **202,752 token context window**. My agent was only loading about 60K tokens of context—well under the limit. What was going on?
+ I was using GLM-5 through Alibaba Cloud Bailian, which advertised a **202,752-token context window**. My agent was loading about 60K tokens of context. Both numbers suggested there was plenty of room.
+
+ There wasn't. The endpoint capped **input** at 73,728 tokens, and my 60K figure was not a count of the whole request. A model's context window does not tell you how much a given API path will accept as input.
+
+ **Correction (December 29, 2026):** These are February 2026 observations, not current limits. The budget below is an arithmetic example, not a tested configuration.
+
+ **Skim guide:** [compare context window with maximum input](https://anyech.github.io/jingxiao-cai-blog/hidden-input-limit-llm-apis.html#reported-input-limits), then [set a budget below the input cap](https://anyech.github.io/jingxiao-cai-blog/hidden-input-limit-llm-apis.html#set-input-budget) and [measure the whole request](https://anyech.github.io/jingxiao-cai-blog/hidden-input-limit-llm-apis.html#measure-full-request).
 
 
-## The Investigation
+## Loaded context was not the whole request
 
- The blog scout job reads a lot of context:
+ The job reads a lot:
 
 
 
@@ -54,12 +53,12 @@ InternalError.Algo.InvalidParameter: Range of input length should be [1, 73728]
 - Multiple web searches for blog topics
 
 
- All of this adds up. But with a 202K context window, I should have plenty of room, right?
+ The 60K figure was my number for loaded context, not a measurement of the request. It is also below 73,728. The error gives the accepted range, not the length the API received. I infer that what reached it was over the cap, but I did not record the count or what made up the difference.
 
 
-## The Discovery
+## Context window and maximum input are different limits
 
- After digging through documentation (in Chinese, which added to the challenge), I found the real limits. Alibaba Cloud Bailian imposes a **platform-level input limit** that's separate from the model's native context window:
+ After digging through the provider documentation, in Chinese, I recorded these figures in February 2026 (only the GLM-5 cap matched an error I saw):
 
 
 
@@ -69,97 +68,39 @@ InternalError.Algo.InvalidParameter: Range of input length should be [1, 73728]
 | GLM-4.7 | 169,984 | **73,728** | -57% |
 | GLM-4.5 | 131,072 | **98,304** | -25% |
 
- That's right—**the API only accepts 73K tokens**, even though the model can theoretically handle 202K. This is documented in the [official English docs](https://www.alibabacloud.com/help/en/model-studio/glm) (also available in [Chinese](https://help.aliyun.com/zh/model-studio/glm)), but it's easy to miss if you're skimming.
+ The GLM-5 cap matches the error I saw; the other two rows rest on the documentation alone. When checked on December 28, 2026, the [English GLM page](https://www.alibabacloud.com/help/en/model-studio/glm) did not show these figures and directed readers to the Model Studio console for context length. Check current limits there, for your region. (There is also a [Chinese page](https://help.aliyun.com/zh/model-studio/glm), not rechecked.)
 
 
-## Why This Matters
+## Budget for the endpoint's input cap
 
- If you're building AI agents that:
+ **Worked example, not a configuration.** If the endpoint accepts 73,728 input tokens, budgeting 65,000 for the whole request input, tool outputs included, leaves 8,728 tokens of margin. That is an illustration using the historical limit. Check the actual endpoint, model, region and client version before setting a budget.
 
-
-
-- Read multiple memory or context files
-
-- Fetch web content dynamically
-
-- Accumulate conversation history
-
-- Run complex multi-step reasoning
-
-
- ...you might silently exceed the platform limit even though the model *claims* to support a much larger context.
-
- And the error message doesn't help—it just says "input length should be [1, 73728]" without explaining why.
-
-
-## The Fix
-
- Configure your agent framework to respect the **platform limit**, not the model's advertised context window. In OpenClaw, that looks like this:
+ 65,000 is about 88% of 73,728. A starting budget of 80–90% of the platform limit, applied to the whole request, keeps some margin for:
 
 
 
-```
-{
-  "agents": {
-    "defaults": {
-      "models": {
-        "bailian/glm-5": {
-          "contextWindow": 65000
-        }
-      }
-    }
-  }
-}
-```
+- Tool outputs, such as web fetches and file reads, that run larger than you expected
 
- Notice I set it to 65K, not 73K. That leaves a buffer for:
+- Differences between your token estimate and the provider's count
+
+- Unexpected context growth
+
+
+ **This margin is a heuristic.** The job ran again after a February configuration change. That does not validate any particular budget for a different request, and this post does not record what changed or how large the request was afterward. If my failing request was over 73,728, as I infer, the part outside my 60K figure was larger than the example margin above, so that margin would not have covered a count made the way I made mine.
+
+
+## Measure what you actually send
+
+ If you get `Range of input length should be [1, N]` while your context seems well under the advertised window:
 
 
 
-- Tool outputs (web fetches, file reads)
+- **Read the number in the error.** It is the limit that endpoint enforced for that request.
 
-- Response generation
+- **Look up both limits.** In the provider console or model page for your region, record the context window and the maximum input length. If the page shows only context length, do not treat that as the input limit.
 
-- Unexpected context bloat
+- **Count the request.** Prefer the input-token usage the API returns; a rejected request may return none. Before sending, a local estimate of the full assembled input (system prompt, tool definitions, history and tool results) can help:
 
-
-
-## Troubleshooting: Step-by-Step Debugging Guide
-
-
- **⚠️ Symptoms:** Getting "input length should be [1, XXXXX]" errors even though your context is well under the model's advertised limit.
-
-
-
-### Step 1: Check Error Message
-
-
-
-```
-InternalError.Algo.InvalidParameter: Range of input length should be [1, 73728]
-```
-
- The number at the end (73728) is your **actual platform limit**, not the model's native context.
-
-
-### Step 2: Verify Model Documentation
-
- Check both the model's native specs AND the API provider's limits:
-
-
-
-```
-# Check model's native context
-curl -s https://www.alibabacloud.com/help/en/model-studio/glm | grep -i "context"
-
-# Check for platform-specific limits in API docs
-curl -s https://www.alibabacloud.com/help/en/model-studio/api-reference | grep -i "input\|limit"
-```
-
-
-### Step 3: Measure Your Actual Input
-
- Add logging to see what you're actually sending:
 
 
 
@@ -167,122 +108,39 @@ curl -s https://www.alibabacloud.com/help/en/model-studio/api-reference | grep -
 import tiktoken
 
 encoder = tiktoken.get_encoding("cl100k_base")
+# your_input_text: define it as the assembled request text, not only loaded context
 tokens = encoder.encode(your_input_text)
 print(f"Input tokens: {len(tokens)}")
 ```
 
+ `cl100k_base` is not GLM's tokenizer, so this is only a rough estimate. It also counts only the text you pass to it.
 
-### Step 4: Check Provider Dashboard
+ A provider dashboard may show usage too. In February, the path was Bailian Console → Model Studio → Usage Statistics; it may have changed.
 
- Some providers show input/output stats in their dashboard:
+ **Check compaction logs.** Mine showed “compaction wait aborted” several times. That hinted at a context-sizing problem, though the message alone does not show why a request was too large.
 
-
-
-- Bailian Console → Model Studio → Usage Statistics
-
-- Look for "Input Tokens" vs "Context Window"
+ If you hit the cap often, choose a model whose documented maximum input on your endpoint fits your requests, and confirm it with a real request.
 
 
+## Price and input limits answer different questions
 
-### Step 5: Apply Conservative Buffer
-
- Set your configured context window to 80-90% of the platform limit:
+ A lower price for long requests does not tell you how many tokens your endpoint will accept. Check these separately:
 
 
 
-```
-# Platform limit: 73,728 tokens
-# Conservative config: 65,000 tokens (88% of limit)
-"bailian/glm-5": {
-  "contextWindow": 65000
-}
-```
+- **Price:** what does a large accepted request cost?
+
+- **Input cap:** will this API path accept the request at all?
 
 
- **💡 Pro Tip:** If you're hitting this limit frequently, consider switching to a model with better platform support (Qwen 3.5 Plus has 1M native context with no artificial caps on Bailian).
-
-
-
-## Lessons Learned
-
-
-### 1. Platform ≠ Model
-
- API providers often impose their own limits. The model might support 202K, but the platform you're accessing it through might only accept 73K.
-
-
-### 2. Read the Fine Print
-
- Especially when dealing with translated documentation. The limits were clearly documented—I just didn't look closely enough.
-
-
-### 3. Defensive Configuration
-
- Set your context windows conservatively. Better to trigger compaction early than to hit a hard platform limit mid-request.
-
-
-### 4. Check Compaction Logs
-
- My logs showed "compaction wait aborted" multiple times—the framework was trying to compact context but timing out before the API call. This was a hint that something was wrong with the context sizing.
-
-
-## A Wider Pattern
-
- I suspect this isn't unique to Bailian. Many API providers likely impose platform limits that differ from model capabilities:
-
-
-
-- Rate limiting at the platform level
-
-- Input size caps for infrastructure reasons
-
-- Token counting differences (platform vs. model)
-
-
- When debugging context issues, check both the model specs *and* the API documentation.
-
-
-## March 2026 Follow-Up: Anthropic Just Changed the Long-Context Economics
-
- On March 14, Anthropic updated its pricing docs to say that **Claude Opus 4.6 and Sonnet 4.6 now include the full 1M-token context window at standard pricing**. Anthropic's own example is blunt: *a 900K-token request is billed at the same per-token rate as a 9K-token request.*
-
-
- **What changed:** for Claude users on the supported models, chunking purely to dodge a long-context surcharge is much less compelling than it was during the earlier premium-priced long-context phase.
-
-
- That does **not** invalidate the main point of this post. My debugging problem here was not "long context is expensive." It was "the platform advertised one number and enforced another." Those are different failure modes:
-
-
-
-- **Pricing problem:** the model can accept the prompt, but you pay extra when you cross a threshold
-
-- **Platform-cap problem:** the model may support the prompt in theory, but the API path rejects it before you ever get there
-
-
- So yes, Anthropic just made long documents and big codebase passes more attractive on Claude. But the operational lesson still holds across the industry:
-
-
-
-- provider docs can lag real behavior
-
-- platform limits can be lower than model-native limits
-
-- "big context" marketing still needs verification in the actual API you use
-
-
- If anything, Anthropic's pricing shift makes the contrast sharper. Once one provider removes the long-context premium, the next constraint you notice is often **not price** but **the hidden ceiling in the toolchain around the model**.
-
-
-## Conclusion
-
- The "202K context" marketing number doesn't tell the whole story. When using models through intermediary platforms, there's often a hidden input limit that can bite you.
+ Verify both for the model and endpoint you use. Documentation can lag behavior, and a platform limit can be lower than the model's native one.
 
 
  **Platform limits exist. Check them before you ship.**
 
 
 
- After adjusting my configuration, the blog scout job runs smoothly again. But this was a frustrating few days of debugging that could have been avoided with clearer documentation—or just reading it more carefully in the first place.
+ I had found the answer in the documentation. Reading it more carefully at the start would have saved a few frustrating days.
 
 
 
@@ -290,9 +148,9 @@ print(f"Input tokens: {len(tokens)}")
 
 
 
-- [OpenClaw 2026.3.12 Regression: When `logs --follow` Breaks But the Gateway Stays Healthy](/jingxiao-cai-blog/openclaw-logs-follow-regression-2026-3-12.html)
+- [OpenClaw 2026.3.12: The Gateway Worked but the Log Stream Failed](/jingxiao-cai-blog/openclaw-logs-follow-regression-2026-3-12.html)
 
-- [Troubleshooting AI Agent Skills](/jingxiao-cai-blog/troubleshooting-ai-agent-skills.html)
+- [Troubleshooting AI Agent Skills: A Debugging Story](/jingxiao-cai-blog/troubleshooting-ai-agent-skills.html)
 
 - [The Supply Chain Attack on AI Agents: What OpenClaw Users Need to Know](/jingxiao-cai-blog/supply-chain-attack-ai-agents.html)
 

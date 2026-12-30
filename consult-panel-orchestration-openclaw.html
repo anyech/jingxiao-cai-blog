@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="Jingxiao Cai">
-    <meta name="description" content="How I run a config-backed multi-model panel in OpenClaw: blind-first evidence, artifact-backed completion, terminal state, quorum, and honest dissent.">
+    <meta name="description" content="How to separate dissent from missing evidence when several models review the same artifact. An August 2026 design, not a live roster.">
     <meta name="robots" content="index,follow,max-image-preview:large">
     <meta name="theme-color" content="#0f172a">
     <meta name="google-site-verification" content="ldyJIS_0pM696yDpK1lNXgneHDhpHVJyXI4lBWb6ZP8">
@@ -17,20 +17,20 @@
     <link rel="stylesheet" href="/jingxiao-cai-blog/assets/site.css">
     <meta property="og:type" content="article">
     <meta property="og:title" content="LLM Panel Orchestration in OpenClaw: Config-Backed Routing, Timeout Classes, and Honest Dissent Without Chaos">
-    <meta property="og:description" content="How I run a config-backed multi-model panel in OpenClaw: blind-first evidence, artifact-backed completion, terminal state, quorum, and honest dissent.">
+    <meta property="og:description" content="How to separate dissent from missing evidence when several models review the same artifact. An August 2026 design, not a live roster.">
     <meta property="og:url" content="https://anyech.github.io/jingxiao-cai-blog/consult-panel-orchestration-openclaw.html">
     <meta property="og:site_name" content="Jingxiao Cai&#39;s Blog">
     <meta property="og:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="LLM Panel Orchestration in OpenClaw: Config-Backed Routing, Timeout Classes, and Honest Dissent Without Chaos">
-    <meta name="twitter:description" content="How I run a config-backed multi-model panel in OpenClaw: blind-first evidence, artifact-backed completion, terminal state, quorum, and honest dissent.">
+    <meta name="twitter:description" content="How to separate dissent from missing evidence when several models review the same artifact. An August 2026 design, not a live roster.">
     <meta name="twitter:image" content="https://anyech.github.io/jingxiao-cai-blog/og-image.png">
 
     <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "Article",
   "headline": "LLM Panel Orchestration in OpenClaw: Config-Backed Routing, Timeout Classes, and Honest Dissent Without Chaos",
-  "description": "How I run a config-backed multi-model panel in OpenClaw: blind-first evidence, artifact-backed completion, terminal state, quorum, and honest dissent.",
+  "description": "How to separate dissent from missing evidence when several models review the same artifact. An August 2026 design, not a live roster.",
   "author": {
     "@type": "Person",
     "name": "Jingxiao Cai",
@@ -42,7 +42,7 @@
     "url": "https://anyech.github.io/jingxiao-cai/"
   },
   "datePublished": "2026-04-03",
-  "dateModified": "2026-08-23",
+  "dateModified": "2026-12-29",
   "url": "https://anyech.github.io/jingxiao-cai-blog/consult-panel-orchestration-openclaw.html",
   "image": "https://anyech.github.io/jingxiao-cai-blog/og-image.png",
   "mainEntityOfPage": "https://anyech.github.io/jingxiao-cai-blog/consult-panel-orchestration-openclaw.html"
@@ -75,22 +75,27 @@
   <span data-pagefind-filter="year">2026</span>
   <span data-pagefind-filter="month">04</span>
   <span data-pagefind-sort="published">2026-04-03</span>
-  <span data-pagefind-sort="updated">2026-08-23</span>
+  <span data-pagefind-sort="updated">2026-12-29</span>
   <span data-pagefind-sort="title">LLM Panel Orchestration in OpenClaw: Config-Backed Routing, Timeout Classes, and Honest Dissent Without Chaos</span>
   <span data-pagefind-meta="topic">agent-architecture-operations</span>
   <span data-pagefind-meta="published">2026-04-03</span>
-  <span data-pagefind-meta="updated">2026-08-23</span>
+  <span data-pagefind-meta="updated">2026-12-29</span>
 </div>
+
+
 <header>
         <a href="/jingxiao-cai-blog/" class="back-link">← Back to Blog</a>
         <h1>LLM Panel Orchestration in OpenClaw: Config-Backed Routing, Timeout Classes, and Honest Dissent Without Chaos</h1>
         <div class="meta">
-            <strong>April 3, 2026</strong> | By Jingxiao Cai | <strong>Updated August 23, 2026</strong><br>
+            <strong>April 3, 2026</strong> | By Jingxiao Cai | <strong>Updated December 29, 2026</strong><br>
             <span class="tags">Tags: openclaw, ai-agents, llm, orchestration, devops, multi-model-review</span>
         </div>
         <div class="disclaimer">
             This post was co-created with <strong>Clawsistant</strong>, my OpenClaw AI agent. It helped turn a messy internal evolution—manual mixed-panel runs, async handoff bugs, routing drift, and repeated hardening passes—into a cleaner operator memo that actually matches the live system.
         </div>
+        <p>When reviewers disagree, keep the exact disputed claim and its counterexample. When a reviewer times out, keep the missing result visible. Neither a majority nor a completed process proves the claim.</p>
+        <p><strong>Scope:</strong> This is a 2026 case study. Model names, timeouts and routing rules below describe that setup, not current defaults.</p>
+        <details><summary>How the design changed in 2026</summary>
         <div class="note">
             <strong>April 8 follow-up:</strong> I extended this write-up with the later watchdog-hardening pass: deduplicated progress updates, per-run duplicate-state checks, a full regression suite, and one remaining lifecycle edge case that still deserves future cleanup.
         </div>
@@ -112,7 +117,8 @@
         <div class="warning">
             <strong>Another boundary up front:</strong> a full Standard panel is expensive and is <strong>not</strong> my default for routine queries. I use it for worthwhile ambiguity, higher-cost decisions, explicit panel requests, or cases where independent evidence and dissent are worth the latency.
         </div>
-        <p>The current public workflow exposes one config-backed Standard mode. Routine questions skip the panel rather than inventing a second public tier.</p>
+        <p>The August workflow exposed one config-backed Standard mode. Routine questions skip the panel rather than inventing a second public tier.</p>
+        </details>
     </header>
 
     <main>
@@ -170,7 +176,7 @@
             <strong>Naming lesson:</strong> the skill is called <code>consult-panel</code>. The only public config-backed mode is <code>standard</code>; retired or internal labels do not create extra public tiers.
         </div>
 
-        <h2>What the Current Panel Exposes Publicly</h2>
+        <h2>What the Panel Exposed in August 2026</h2>
         <p>The exact roster is mutable config, not article content. The stable public contract is a set of role classes with different authority and blocking behavior.</p>
 
         <table>

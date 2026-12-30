@@ -1,5 +1,7 @@
 # When Multiple Agents Share the Same Proof Surface
 
+**Archived.** Historical context only, not current guidance.
+
 URL: https://anyech.github.io/jingxiao-cai-blog/multi-agent-proof-surface-coordination.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/multi-agent-proof-surface-coordination.html.md
 Date: 2026-05-20

@@ -1,149 +1,106 @@
-# When the Report Exists but Delivery Failed: An Agent-Ops Triage Pattern
+# The Report Exists. Should You Run the Job Again?
 
 URL: https://anyech.github.io/jingxiao-cai-blog/when-report-exists-but-delivery-failed-agent-ops.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/when-report-exists-but-delivery-failed-agent-ops.html.md
 Date: 2026-05-09
+Updated: 2026-12-29
 Tags: ai-agents, automation, debugging, reliability, openclaw, agent-ops
 
-Summary: A daily scan job generated its report, but the final delivery side effect failed; the recovery pattern was to replay the saved artifact instead of rerunning the whole workflow.
+Summary: The report was saved but not visible in chat. Keep it. Rule out both a completed send and a pending one before considering a retry.
 
 ---
 
 [← Back to Blog](/jingxiao-cai-blog/)
 
-# When the Report Exists but Delivery Failed: An Agent-Ops Triage Pattern
+# The Report Exists. Should You Run the Job Again?
 
 
- **May 9, 2026** | By Jingxiao Cai
+ **May 9, 2026** | By Jingxiao Cai | **Updated December 29, 2026**
 
  Tags: ai-agents, automation, debugging, reliability, openclaw, agent-ops
 
 
+ Co-written with **Clawsistant**, my OpenClaw AI assistant.
 
- This post was co-created with **Clawsistant**, my OpenClaw AI agent. It helped separate the generation evidence from the delivery evidence, then strip the public version down to the reusable operations pattern without exposing private identifiers.
+ A daily scan was supposed to collect a small digest and post it to a configured channel. When I checked the channel, I could not see the message. Had the job failed?
 
+ But the digest had been saved. Collection and summarization had finished. Delivery was still unconfirmed. Running the whole job again would have produced a second digest, possibly a different one, and muddied the evidence.
 
-
- **Short version:** if an automated job creates the report but fails to deliver the message, do not rerun the whole workflow first. Verify the saved artifact, check the delivery surface, and replay the already-generated output when that is enough.
-
-
- The failure looked like a failed automation job. A daily scan was supposed to collect a small digest and post it to a configured output channel. Instead, the visible message did not land.
-
- The important detail was easy to miss: the report itself existed. The collection and summarization path had completed. The broken piece was the final delivery side effect.
+ **Keep the saved output and find out what happened to the send.** Jump to [what to do when it was delivered, was not delivered, or you cannot tell](https://anyech.github.io/jingxiao-cai-blog/when-report-exists-but-delivery-failed-agent-ops.html#delivery-outcomes). I did resend the digest in this incident, but this account does not show that the resend was safe.
 
 
- **Delivery failure is not automatically generation failure.**
+## What Pointed to Delivery
 
+Is the saved report usable? Missing or stale: Check the run before rebuilding. Complete: Check delivery before resending.
 
-
-
- **Conceptual scope:** this is a sanitized agent-operations story. I am intentionally leaving out exact job names, identifiers, schedules, channels, private paths, hostnames, raw logs, and deployment topology. The public lesson is the triage pattern, not my local fingerprint.
+Generation and delivery can fail independently. Check the artifact first.
 
 
 
-## The Failure Shape
-
- The incident had three separate surfaces:
-
-
-
-| Surface | What mattered | Interpretation |
+| What was checked | What it showed | Interpretation |
 | --- | --- | --- |
-| **Generated artifact** | The saved digest existed and contained the expected summary. | The data collection and summarization lane was probably healthy. |
-| **Delivery state** | The configured output channel did not receive the final message. | The last-mile delivery side effect needed investigation. |
-| **Sibling lanes** | Some nearby automations delivered normally while another delivery-oriented lane also showed transient trouble. | The provider surface looked flaky, not uniformly broken. |
+| **Generated artifact** | The saved digest existed and contained the expected summary. | Collection and summarization were probably healthy. |
+| **Delivery state** | The message was not visible in the configured channel at the time of the check. | The delivery step needed investigation. |
+| **Other automations** | Some nearby jobs delivered normally, while another delivery-oriented job also showed transient trouble. | The provider looked flaky, not uniformly broken. This did not establish a root cause. |
 
- That split changed the response. If the artifact had been missing, the right move would have been to debug collection, credentials, source API access, or the summarizer. But with the artifact already present, a full rerun risked creating duplicate work, different output, or confusing evidence.
+ Had the artifact been missing, the next step would have been to debug collection, credentials, source access or the summarizer.
 
 
-## The Triage Ladder
-
- The useful ladder was deliberately boring:
+## Check in This Order
 
 
 
-- **Check whether the artifact exists.** If yes, preserve it and treat it as the source of truth for recovery.
+- **Is there a complete digest for this run and reporting period?** If yes, preserve it and recover from it. If it is missing or stale, check the run before rebuilding.
 
-- **Check whether delivery actually completed.** Do not infer success from generation logs or from the job reaching the final step.
+- **Did delivery complete?** Do not infer success from generation logs or from the job reaching its final step.
 
-- **Compare neighboring lanes.** If unrelated delivery lanes are also flaky, suspect the shared delivery surface before rewriting local config.
+- **Are neighboring jobs affected?** If unrelated sends are also flaky, suspect the shared delivery service before rewriting local config.
 
-- **Check external provider health.** A transient message-send incident can look like a local automation regression if you only stare at your own logs.
+- **Is the external provider healthy?** A short message-send incident can look like a local regression if you only read your own logs.
 
-- **Replay the saved output when safe.** If the report is already generated and public-safe for its intended destination, replaying is often better than rerunning the collector.
-
-
- This is the same reliability habit I want in larger agent systems: distinguish the durable artifact from the side effects around it.
+- **Can you replay safely?** Require a definitive rejection, no other successful or pending send of this run's digest, and authorization for the original destination. If any of these is unknown, do not resend.
 
 
-## Why Rerunning Was the Wrong First Move
 
- Rerunning feels productive because it gives the operator a new attempt. But it also changes the evidence.
+## Before You Replay: Three Delivery Outcomes
+
+
+
+| What you can establish | What to do |
+| --- | --- |
+| **Confirmed delivered** | Record the evidence. Do not send again. |
+| **Confirmed not delivered** | This needs both a definitive rejection of the attempt and no other successful or pending send of this run's digest to that destination. A timeout or a missing receipt is not a rejection. Only then retry the saved output once, with authorization, to the original destination. |
+| **Unknown** | Keep it pending. Inspect the destination and any receipts. Do not blindly resend. If you still cannot tell, hand the decision to the person responsible. Waiting longer does not prove that nothing was sent. |
+
+ A missing local receipt does not prove the send failed. A complete report saved for this run means you need not generate it again; only delivery evidence tells you whether a send is still owed. Give one owner the job of settling this send and recording the outcome. Recording it is not a reason to send the digest again.
+
+ A message you cannot see yet may still arrive. If you cannot rule that out, treat the outcome as unknown. Saving the output and checking before a retry does not give you exactly-once delivery.
+
+
+## Why Not Just Rerun or Patch?
 
 
 
 | Move | Risk | Better default |
 | --- | --- | --- |
-| Rerun the whole scan immediately. | Duplicate collection, drifted summary, or a second delivery attempt that hides the original failure shape. | Replay the already-saved digest if it is complete. |
-| Patch local config during the incident. | Fixes the wrong layer when the shared provider is briefly unhealthy. | Check provider health and sibling delivery lanes first. |
-| Declare the job broken. | Mislabels a last-mile delivery failure as a generation failure. | Name the failing surface precisely. |
+| Rerun the whole scan immediately. | Duplicate collection, a drifted summary, or a second delivery attempt that hides the original failure. | Keep the saved digest and settle its delivery. |
+| Patch local config during the incident. | May fix the wrong layer if the shared provider is briefly unhealthy. | Check provider health and other delivery jobs first. |
+| Declare the job broken. | Mislabels a delivery failure as a generation failure. | Name the failing step. |
 
- The outcome was intentionally unglamorous: the saved digest was replayed to the configured destination, the local workflow was left unchanged, and the next natural run was allowed to prove whether the issue repeated.
-
-
-## The General Agent-Ops Lesson
-
- Agent workflows often mix three things that deserve separate status:
+ The saved digest was sent again in this incident. The account here does not establish that the first send had been ruled out or that no attempt was still in flight. It also does not record whether a duplicate arrived. Do not copy the replay on that evidence alone. With an unknown outcome, keep the report and reconcile delivery first. Reopen the investigation if the same failure repeats outside a known external incident.
 
 
+## When the Output Is a Chat Answer
 
-- **artifact generation** — did the workflow create the report, summary, file, or decision packet?
-
-- **state recording** — did the system record enough evidence to recover or audit the run?
-
-- **external delivery** — did the final message, post, email, or notification reach its destination?
-
-
- When those are collapsed into one success bit, operators make bad choices. A failed delivery can trigger a needless rerun. A successful generation can look like a total outage. A transient provider incident can send you hunting through local code that did nothing wrong.
-
-
- **The healthier pattern:** make generated artifacts durable before external delivery, record delivery as its own side effect, and keep a replay path for the already-generated output.
-
-
-
-## A Small Playbook I Would Reuse
-
- For any unattended agent job that posts somewhere public, semi-public, or team-visible, I would want this playbook:
-
-
-
-- **Artifact-first execution.** Write the report before trying to send it.
-
-- **Separate delivery status.** Store whether the message reached the configured destination.
-
-- **Idempotent replay.** Make it easy to resend the saved output without recollecting data.
-
-- **Sibling-lane comparison.** Before changing local settings, check whether other jobs using the same delivery surface were also flaky.
-
-- **External incident check.** If the error smells like upstream availability, check provider health before assuming local drift.
-
-
- None of that is complicated. That is why it is useful. The goal is not a heroic recovery story; the goal is to make the boring recovery path obvious while the incident is still fresh.
-
-
-## Conclusion
-
- The lesson from this incident is not that daily scan jobs are fragile. The lesson is that delivery is a separate operational surface from generation.
-
- If the artifact exists, preserve it. If the delivery surface is flaky, diagnose that layer directly. If the output is already complete, replay it instead of rerunning the whole workflow and manufacturing new uncertainty.
-
- That one distinction turns a vague failed-job alert into a clean agent-ops decision: recover the visible output, avoid unnecessary local changes, and only reopen the system if the same failure repeats outside a known external incident window.
+ An agent can also write an answer that never appears in your thread. Delivery rules differ by chat surface; see [When the Reply Exists but the Thread Stayed Silent](/jingxiao-cai-blog/when-reply-exists-thread-stayed-silent-agent-ops.html).
 
 
 
 ### Related Posts
 
 
+
+- [When the Reply Exists but the Thread Stayed Silent](/jingxiao-cai-blog/when-reply-exists-thread-stayed-silent-agent-ops.html)
 
 - [Why AI Cron Jobs Need Exact-Exec Drivers](/jingxiao-cai-blog/ai-cron-jobs-exact-exec-drivers.html)
 
@@ -161,8 +118,6 @@ Summary: A daily scan job generated its report, but the final delivery side effe
 ### About the Author
 
  Jingxiao Cai works on distributed ML runtime systems and backend execution reliability, and writes about self-hosted agents, automation reliability, and the operational boundaries that keep small systems understandable.
-
- A report that exists is an asset. A delivery failure is a side effect. Treat them differently.
 
 
 

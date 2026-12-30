@@ -1,5 +1,7 @@
 # When Agent Threads Get Too Fat: Treat Context Compaction Like a Reliability Boundary
 
+**Archived.** Historical context only, not current guidance. [Related reading](https://anyech.github.io/jingxiao-cai-blog/thread-checkpoints-agent-ops.html)
+
 URL: https://anyech.github.io/jingxiao-cai-blog/agent-threads-context-compaction-reliability-boundary.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/agent-threads-context-compaction-reliability-boundary.html.md
 Date: 2026-06-22

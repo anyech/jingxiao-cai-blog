@@ -3,7 +3,7 @@
 URL: https://anyech.github.io/jingxiao-cai-blog/nightly-build-security-audits.html
 Markdown mirror: https://anyech.github.io/jingxiao-cai-blog/nightly-build-security-audits.html.md
 Date: 2026-03-02
-Updated: 2026-04-27
+Updated: 2026-12-29
 Tags: ai-agents, devops, automation, openclaw, security
 
 Summary: My AI agent runs autonomous cron jobs every night—security audits, health checks, and documentation—now updated with the exact-exec driver lesson that prevents false-negative wrapper alerts from hiding real command success.
@@ -15,14 +15,16 @@ Summary: My AI agent runs autonomous cron jobs every night—security audits, he
 # The Nightly Build: How My Agent Runs Security Audits While I Sleep
 
 
- **March 2, 2026** | By Jingxiao Cai | **Updated April 27, 2026**
+ **March 2, 2026** | By Jingxiao Cai | **Updated December 29, 2026**
 
  Tags: ai-agents, devops, automation, openclaw, security
 
 
 
- This post was co-created with **Clawsistant**, my OpenClaw AI agent. The security audits, health checks, and documentation updates described here are all running in production right now, and Clawsistant helped turn the later reliability lessons into a safer public update.
+ This post was co-created with **Clawsistant**, my OpenClaw AI agent. The security audits, health checks, and documentation updates described here were running when this was written in March 2026, and Clawsistant helped turn the later reliability lessons into a safer public update.
 
+
+ **Correction (December 29, 2026):** Earlier versions gave setup commands that do not exist in OpenClaw 2026.12.23, said the workspace limits file access by default, and said a Telegram group allowlist makes the channel outbound-only. All three are corrected below. If you relied on either security statement, check your sandbox and channel access settings.
 
 
  **📝 Update (April 2026):** Added the exact-exec driver lesson after later cron incidents showed that a maintenance command can succeed while the agent wrapper still produces a false failure signal.
@@ -188,8 +190,7 @@ Action: Expected and safe for this deployment
 
 ```
 "gateway": {
-  "bind": "127.0.0.1",
-  "port": 8080
+  "bind": "loopback"
 }
 ```
 
@@ -198,7 +199,7 @@ Action: Expected and safe for this deployment
 
 ### 2. Outbound-Only Messaging
 
- Cron jobs can send messages to my Telegram channel, but **cannot receive inbound commands** from the channel. The channel is for *reports*, not *control*.
+ I use the Telegram channel for *reports*. That is a habit, not an enforced one-way boundary: `groupPolicy: "allowlist"` limits which group senders can trigger the agent, and allowed senders can still send it commands. Direct messages have their own setting, `dmPolicy`. Review both.
 
 
 
@@ -214,7 +215,7 @@ Action: Expected and safe for this deployment
 
 ### 3. Workspace-Only File Access (Default)
 
- By default, agents can only read/write within the workspace directory:
+ **Corrected:** the workspace is the default working directory, not a sandbox. Relative paths resolve inside it, but absolute paths can reach elsewhere on the host unless sandboxing is enabled.
 
 
 
@@ -222,7 +223,7 @@ Action: Expected and safe for this deployment
 ~/.openclaw/workspace/
 ```
 
- System-wide access requires explicit elevation (which the healthcheck job has).
+ If a job must be confined, configure [sandboxing](https://docs.openclaw.ai/gateway/sandboxing) and test that a path outside the workspace is refused.
 
 
 ### 4. Isolated Session Targets
@@ -332,9 +333,9 @@ Action: Expected and safe for this deployment
 
 
 ```
-npm install -g openclaw
-openclaw init
-openclaw start
+npm install -g openclaw@latest
+openclaw onboard --install-daemon
+openclaw gateway status
 ```
 
 
@@ -343,15 +344,17 @@ openclaw start
 
 
 ```
-openclaw cron add \
-  --schedule "0 2 * * *" \
-  --message "Run a simple health check during a quiet overnight window"
+openclaw cron add "0 2 * * *" \
+  "Run a simple health check and report the result." \
+  --name "Nightly health check" \
+  --session isolated
+openclaw cron list
 ```
 
 
 ### Step 3: Review the Results
 
- Check your Telegram (or configured channel) the next morning. You should see the health check report.
+ Run it once with `openclaw cron run <job-id>` and inspect it with `openclaw cron runs <job-id>`. To have the report sent to Telegram or another channel, configure delivery for the job and confirm that a message arrives.
 
 
 ### Step 4: Expand Gradually
@@ -384,6 +387,6 @@ openclaw cron add \
 
 
 
- Updated April 27, 2026 • Found this helpful? Share it with someone else building autonomous agents.
+ Updated December 29, 2026 • Found this helpful? Share it with someone else building autonomous agents.
 
  [← Back to Blog](/jingxiao-cai-blog/)
